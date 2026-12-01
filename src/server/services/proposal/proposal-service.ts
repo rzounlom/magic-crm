@@ -340,7 +340,12 @@ export async function getProposalSet(
 export async function listEligibleCatalogProducts(
   ctx: RequestContext,
   database: Db,
-  input: { proposalSetId: string; search?: string },
+  input: {
+    proposalSetId: string;
+    search?: string;
+    categoryId?: string;
+    kind?: string;
+  },
 ) {
   await requireInquiryManage(ctx, database);
   const set = await database.proposalSet.findFirst({
@@ -351,10 +356,14 @@ export async function listEligibleCatalogProducts(
     throw new ProposalError("NOT_FOUND");
   }
   const search = input.search?.trim();
+  const categoryId = input.categoryId?.trim();
+  const kind = input.kind?.trim();
   return database.product.findMany({
     where: {
       organizationId: ctx.organizationId,
       active: true,
+      ...(categoryId ? { categoryId } : {}),
+      ...(kind ? { kind } : {}),
       AND: [
         set.locationId
           ? { OR: [{ locationId: null }, { locationId: set.locationId }] }
@@ -364,6 +373,7 @@ export async function listEligibleCatalogProducts(
               OR: [
                 { name: { contains: search, mode: "insensitive" } },
                 { slug: { contains: search, mode: "insensitive" } },
+                { shortDescription: { contains: search, mode: "insensitive" } },
               ],
             }
           : {},
@@ -375,6 +385,26 @@ export async function listEligibleCatalogProducts(
     },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     take: 100,
+  });
+}
+
+export async function listProposalCatalogCategories(
+  ctx: RequestContext,
+  database: Db,
+  input: { proposalSetId: string },
+) {
+  await requireInquiryManage(ctx, database);
+  const set = await database.proposalSet.findFirst({
+    where: { organizationId: ctx.organizationId, id: input.proposalSetId },
+    select: { id: true },
+  });
+  if (!set) {
+    throw new ProposalError("NOT_FOUND");
+  }
+  return database.productCategory.findMany({
+    where: { organizationId: ctx.organizationId },
+    select: { id: true, slug: true, name: true, sortOrder: true },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
   });
 }
 
@@ -992,6 +1022,268 @@ export async function markRevisionApprovedInternal(
     throw new ProposalError("VERSION_CONFLICT");
   }
   return database.proposalRevision.findFirstOrThrow({ where: { id: revision.id } });
+}
+
+/**
+ * Administrator-authorized unit-price override on a catalog line.
+ * Reuses `crm.quotes.price_override`; never accepts silent browser price writes.
+ */
+export async function overrideCatalogLineUnitPrice(
+  ctx: RequestContext,
+  database: Db,
+  input: {
+    lineItemId: string;
+    unitPriceCents: number;
+    reason: string;
+    expectedVersion: number;
+  },
+) {
+  await requireInquiryManage(ctx, database);
+  await requirePermission(ctx, PERMISSIONS.CRM_QUOTES_PRICE_OVERRIDE, database);
+  const reason = input.reason.trim();
+  if (!reason) {
+    throw new ProposalError("INVALID_INPUT", "A reason is required for price overrides.");
+  }
+  if (!Number.isInteger(input.unitPriceCents) || input.unitPriceCents < 0) {
+    throw new ProposalError("INVALID_INPUT", "Unit price must be a non-negative integer cent amount.");
+  }
+
+  const line = await database.proposalLineItem.findFirst({
+    where: { organizationId: ctx.organizationId, id: input.lineItemId },
+  });
+  if (!line) {
+    throw new ProposalError("NOT_FOUND");
+  }
+  if (line.origin === PROPOSAL_LINE_ORIGINS.ADHOC) {
+    throw new ProposalError(
+      "ADHOC_MATERIAL_EDIT_FORBIDDEN",
+      "Custom items require custom-item authorization, not price override.",
+    );
+  }
+
+  const revision = await loadDraftRevision(database, ctx.organizationId, line.proposalRevisionId);
+  if (revision.version !== input.expectedVersion) {
+    throw new ProposalError("VERSION_CONFLICT");
+  }
+  if (revision.pricingSource === PROPOSAL_PRICING_SOURCES.APPROVED_PLUGIN_BASELINE) {
+    throw new ProposalError("WP_BASELINE_CATALOG_MIX");
+  }
+
+  const extendedCents = input.unitPriceCents * line.quantity;
+  await database.proposalLineItem.update({
+    where: { id: line.id },
+    data: {
+      unitPriceCents: input.unitPriceCents,
+      extendedCents,
+      pricingSource: PROPOSAL_PRICING_SOURCES.OVERRIDE,
+      overrideReason: reason,
+    },
+  });
+
+  const org = await database.organization.findFirstOrThrow({
+    where: { id: ctx.organizationId },
+    select: { depositPercent: true },
+  });
+  const money = await persistTotals(
+    database,
+    ctx.organizationId,
+    revision.id,
+    org.depositPercent,
+    input.expectedVersion,
+  );
+  await recordSecurityAudit(database, ctx, {
+    action: "proposal.line_price_overridden",
+    resourceType: "proposal_line_item",
+    resourceId: line.id,
+    metadata: {
+      reason,
+      unitPriceCents: input.unitPriceCents,
+      previousUnitPriceCents: line.unitPriceCents,
+    },
+  });
+  return money;
+}
+
+/** Archive a draft proposal alternative (clears recommended pointer when needed). */
+export async function archiveProposalOption(
+  ctx: RequestContext,
+  database: Db,
+  input: { proposalOptionId: string },
+) {
+  await requireInquiryManage(ctx, database);
+  const option = await database.proposalOption.findFirst({
+    where: { organizationId: ctx.organizationId, id: input.proposalOptionId },
+    include: {
+      proposalSet: { select: { id: true, recommendedOptionId: true } },
+      revisions: {
+        where: { status: PROPOSAL_REVISION_STATUSES.DRAFT },
+        take: 1,
+        select: { id: true },
+      },
+    },
+  });
+  if (!option || option.archivedAt) {
+    throw new ProposalError("NOT_FOUND");
+  }
+  // Only draft alternatives may be archived in 13C (approved/sent need explicit supersede path later).
+  if (option.revisions.length === 0) {
+    throw new ProposalError(
+      "INVALID_INPUT",
+      "Only proposals with an editable draft can be archived here.",
+    );
+  }
+
+  await database.$transaction(async (tx) => {
+    await tx.proposalOption.update({
+      where: { id: option.id },
+      data: { archivedAt: new Date() },
+    });
+    if (option.proposalSet.recommendedOptionId === option.id) {
+      await tx.proposalSet.update({
+        where: { id: option.proposalSet.id },
+        data: { recommendedOptionId: null },
+      });
+    }
+  });
+
+  await recordSecurityAudit(database, ctx, {
+    action: "proposal.option_archived",
+    resourceType: "proposal_option",
+    resourceId: option.id,
+  });
+  return { ok: true as const };
+}
+
+/**
+ * Internal employee-only customer preview. Never creates tokens, emails, or delivery state.
+ */
+export async function getProposalCustomerPreview(
+  ctx: RequestContext,
+  database: Db,
+  input: { revisionId: string } | { proposalOptionId: string },
+) {
+  await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_VIEW, database);
+
+  const revision =
+    "revisionId" in input
+      ? await database.proposalRevision.findFirst({
+          where: { organizationId: ctx.organizationId, id: input.revisionId },
+          include: {
+            lineItems: { orderBy: { sortOrder: "asc" } },
+            option: {
+              include: {
+                proposalSet: {
+                  include: {
+                    organization: {
+                      select: {
+                        name: true,
+                        customerFacingName: true,
+                        currency: true,
+                        depositPercent: true,
+                      },
+                    },
+                    inquiry: {
+                      select: {
+                        customerFirstName: true,
+                        customerLastName: true,
+                        eventType: true,
+                        guestCount: true,
+                        desiredDate: true,
+                        desiredStartTime: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        })
+      : await database.proposalOption
+          .findFirst({
+            where: { organizationId: ctx.organizationId, id: input.proposalOptionId },
+            select: { currentRevisionId: true },
+          })
+          .then(async (option) => {
+            if (!option?.currentRevisionId) return null;
+            return database.proposalRevision.findFirst({
+              where: {
+                organizationId: ctx.organizationId,
+                id: option.currentRevisionId,
+              },
+              include: {
+                lineItems: { orderBy: { sortOrder: "asc" } },
+                option: {
+                  include: {
+                    proposalSet: {
+                      include: {
+                        organization: {
+                          select: {
+                            name: true,
+                            customerFacingName: true,
+                            currency: true,
+                            depositPercent: true,
+                          },
+                        },
+                        inquiry: {
+                          select: {
+                            customerFirstName: true,
+                            customerLastName: true,
+                            eventType: true,
+                            guestCount: true,
+                            desiredDate: true,
+                            desiredStartTime: true,
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            });
+          });
+
+  if (!revision) {
+    throw new ProposalError("NOT_FOUND");
+  }
+
+  const org = revision.option.proposalSet.organization;
+  const inquiry = revision.option.proposalSet.inquiry;
+  const businessName = org.customerFacingName?.trim() || org.name;
+
+  return {
+    internalPreview: true as const,
+    notSent: true as const,
+    businessName,
+    proposalTitle: revision.option.title,
+    customerDescription: revision.option.customerDescription,
+    event: {
+      customerName: `${inquiry.customerFirstName ?? ""} ${inquiry.customerLastName ?? ""}`.trim(),
+      eventType: inquiry.eventType,
+      eventDate: revision.eventDate,
+      startTime: revision.startTime,
+      guestCount: revision.guestCount ?? inquiry.guestCount,
+    },
+    lineItems: revision.lineItems.map((line) => ({
+      name: line.name,
+      description: line.description,
+      quantity: line.quantity,
+      durationMinutes: line.durationMinutes,
+      unitLabel: line.unitLabel,
+      unitPriceCents: line.unitPriceCents,
+      extendedCents: line.extendedCents,
+      origin: (line.origin === PROPOSAL_LINE_ORIGINS.ADHOC ? "custom" : "catalog") as
+        | "custom"
+        | "catalog",
+    })),
+    currency: revision.currency || org.currency,
+    subtotalCents: revision.subtotalCents,
+    taxCents: revision.taxCents,
+    totalCents: revision.totalCents,
+    depositPercent: revision.depositPercentSnapshot ?? org.depositPercent,
+    depositPreviewCents: revision.depositPreviewCents,
+    revisionStatus: revision.status,
+    revisionNumber: revision.revisionNumber,
+  };
 }
 
 export function assertAdhocCreateDeniedWithoutPermission() {

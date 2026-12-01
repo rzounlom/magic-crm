@@ -1,0 +1,633 @@
+"use client";
+
+import { unstable_rethrow } from "next/navigation";
+import { useState } from "react";
+
+import { ProposalCatalogPicker } from "@/components/layout/proposal/proposal-catalog-picker";
+import { ProposalCustomItemForm } from "@/components/layout/proposal/proposal-custom-item-form";
+import { ProposalCustomerPreview } from "@/components/layout/proposal/proposal-customer-preview";
+import { ProposalFinancialSummary } from "@/components/layout/proposal/proposal-financial-summary";
+import { ProposalLineEditor } from "@/components/layout/proposal/proposal-line-editor";
+import { ProposalOptionSelector } from "@/components/layout/proposal/proposal-option-selector";
+import {
+  useProposalMutation,
+  type ProposalSaveState,
+} from "@/components/layout/proposal/use-proposal-mutation";
+import { SecurityActionForm } from "@/components/layout/security-action-form";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import {
+  isRevisionEditable,
+  isWpBaselineRevision,
+  moveItem,
+  type ProposalCatalogProductView,
+  type ProposalCustomerPreviewView,
+  type ProposalInquiryContext,
+  type ProposalLineView,
+  type ProposalSetView,
+} from "@/modules/proposals/workspace-model";
+import {
+  addCatalogLineItemAction,
+  archiveProposalOptionAction,
+  createProposalOptionAction,
+  duplicateProposalOptionAction,
+  getProposalCustomerPreviewAction,
+  removeProposalLineAction,
+  reorderProposalLinesAction,
+  reorderProposalOptionsAction,
+  setRecommendedProposalOptionAction,
+  startProposalAction,
+  updateCatalogLineQuantityAction,
+  updateProposalOptionAction,
+} from "@/server/actions/proposals";
+import type { SecurityActionResult } from "@/types/security-action";
+
+export type ProposalWorkspaceProps = {
+  inquiry: ProposalInquiryContext;
+  /** Loaded with `getProposalSet` only when a set already exists. Never auto-created. */
+  initialSet: ProposalSetView | null;
+  canManage: boolean;
+  canManageCustomItems: boolean;
+  canOverridePrice: boolean;
+};
+
+type PreviewState = {
+  open: boolean;
+  loading: boolean;
+  error: string | null;
+  data: ProposalCustomerPreviewView | null;
+};
+
+const CLOSED_PREVIEW: PreviewState = { open: false, loading: false, error: null, data: null };
+
+const fieldClass =
+  "mt-1 block w-full rounded-[var(--radius-control)] border border-border bg-background px-3 py-2 text-sm font-normal text-foreground";
+
+export function ProposalWorkspace({
+  inquiry,
+  initialSet,
+  canManage,
+  canManageCustomItems,
+  canOverridePrice,
+}: ProposalWorkspaceProps) {
+  const mutation = useProposalMutation();
+  const { busy, run, reportResult } = mutation;
+  const set = initialSet;
+  const options = set?.options ?? [];
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectNewOnArrival, setSelectNewOnArrival] = useState(false);
+  const [knownKey, setKnownKey] = useState(() => options.map((option) => option.id).join(","));
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [newAlternativeOpen, setNewAlternativeOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [preview, setPreview] = useState<PreviewState>(CLOSED_PREVIEW);
+
+  // When a create/duplicate lands, move selection to the option that did not exist before.
+  const optionsKey = options.map((option) => option.id).join(",");
+  if (optionsKey !== knownKey) {
+    setKnownKey(optionsKey);
+    if (selectNewOnArrival) {
+      const known = new Set(knownKey.split(",").filter(Boolean));
+      const arrived = options.find((option) => !known.has(option.id));
+      if (arrived) {
+        setSelectedId(arrived.id);
+        setSelectNewOnArrival(false);
+      }
+    }
+  }
+
+  const selected =
+    options.find((option) => option.id === selectedId) ??
+    options.find((option) => option.isRecommended) ??
+    options[0] ??
+    null;
+  const revision = selected?.revision ?? null;
+  const draftEditable = isRevisionEditable(revision);
+  const wpBaseline = isWpBaselineRevision(revision);
+  const selectedIndex = selected ? options.findIndex((option) => option.id === selected.id) : -1;
+
+  if (!canManage) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        You do not have permission to build proposals on this inquiry.
+      </p>
+    );
+  }
+
+  async function addCatalogLine(product: ProposalCatalogProductView, quantity: number) {
+    if (!revision) {
+      return false;
+    }
+    return run(addCatalogLineItemAction, {
+      inquiryId: inquiry.inquiryId,
+      revisionId: revision.id,
+      productId: product.id,
+      quantity,
+      expectedVersion: revision.version,
+    });
+  }
+
+  async function updateQuantity(
+    line: ProposalLineView,
+    quantity: number,
+    durationMinutes: number | null,
+  ) {
+    if (!revision) {
+      return false;
+    }
+    return run(updateCatalogLineQuantityAction, {
+      inquiryId: inquiry.inquiryId,
+      lineItemId: line.id,
+      quantity,
+      durationMinutes,
+      expectedVersion: revision.version,
+    });
+  }
+
+  async function removeLine(line: ProposalLineView) {
+    if (!revision) {
+      return false;
+    }
+    return run(removeProposalLineAction, {
+      inquiryId: inquiry.inquiryId,
+      lineItemId: line.id,
+      expectedVersion: revision.version,
+    });
+  }
+
+  async function reorderLines(orderedLineIds: string[]) {
+    if (!revision) {
+      return false;
+    }
+    return run(reorderProposalLinesAction, {
+      inquiryId: inquiry.inquiryId,
+      revisionId: revision.id,
+      orderedLineItemId: orderedLineIds,
+      expectedVersion: revision.version,
+    });
+  }
+
+  async function moveSelectedOption(direction: -1 | 1) {
+    if (!set || !selected) {
+      return;
+    }
+    const ordered = moveItem(
+      options.map((option) => option.id),
+      selectedIndex,
+      selectedIndex + direction,
+    );
+    await run(reorderProposalOptionsAction, {
+      inquiryId: inquiry.inquiryId,
+      proposalSetId: set.id,
+      orderedOptionId: ordered,
+    });
+  }
+
+  async function openPreview() {
+    if (!selected) {
+      return;
+    }
+    setPreview({ open: true, loading: true, error: null, data: null });
+    try {
+      const result = await getProposalCustomerPreviewAction({ proposalOptionId: selected.id });
+      setPreview(
+        result.ok
+          ? { open: true, loading: false, error: null, data: result.preview }
+          : { open: true, loading: false, error: result.message, data: null },
+      );
+    } catch (error) {
+      unstable_rethrow(error);
+      setPreview({
+        open: true,
+        loading: false,
+        error: "Unable to load the preview. Try again.",
+        data: null,
+      });
+    }
+  }
+
+  function onCreateResult(result: SecurityActionResult) {
+    reportResult(result);
+    if (result.ok) {
+      setSelectNewOnArrival(true);
+      setNewAlternativeOpen(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4" data-proposal-workspace>
+      <div
+        role="note"
+        className="rounded-[var(--radius-control)] border border-info/30 bg-info/5 px-3 py-2 text-sm text-foreground"
+      >
+        <span className="font-semibold">Internal drafts only.</span>{" "}
+        <span className="text-muted-foreground">
+          Nothing here is sent, approved, booked, or charged. Internal approval and customer delivery
+          stay on the Staff quote tab, where delivery remains gated.
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-base font-semibold text-foreground">Proposals</h2>
+          <p className="text-xs text-muted-foreground">
+            {[inquiry.eventDateLabel, inquiry.guestCount ? `${inquiry.guestCount} guests` : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </div>
+        <SaveIndicator state={mutation.state} busy={busy} onReload={mutation.reload} />
+      </div>
+
+      {mutation.state.kind === "conflict" ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-warning/40 bg-warning/10 px-3 py-2 text-sm"
+        >
+          <span>{mutation.state.message}</span>
+          <Button size="sm" variant="secondary" onClick={mutation.reload} loading={busy}>
+            Reload latest
+          </Button>
+        </div>
+      ) : null}
+
+      {options.length === 0 ? (
+        <EmptyProposals
+          inquiryId={inquiry.inquiryId}
+          proposalSetId={set?.id ?? null}
+          onResult={onCreateResult}
+        />
+      ) : (
+        <>
+          <ProposalOptionSelector
+            options={options}
+            selectedOptionId={selected?.id ?? null}
+            onSelect={setSelectedId}
+            onAdd={() => setNewAlternativeOpen((open) => !open)}
+            addDisabled={busy}
+          />
+
+          {newAlternativeOpen && set ? (
+            <SecurityActionForm
+              action={createProposalOptionAction}
+              onResult={onCreateResult}
+              className="grid gap-3 rounded-[var(--radius-control)] border border-border-subtle bg-muted/30 p-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
+              notice={{ successTitle: "Alternative added", errorTitle: "Unable to add alternative" }}
+            >
+              <input type="hidden" name="inquiryId" value={inquiry.inquiryId} />
+              <input type="hidden" name="proposalSetId" value={set.id} />
+              <label className="block text-xs font-semibold text-muted-foreground">
+                Title
+                <input name="title" required maxLength={160} className={fieldClass} placeholder="e.g. Party package" />
+              </label>
+              <label className="block text-xs font-semibold text-muted-foreground">
+                Customer description (optional)
+                <input name="customerDescription" maxLength={4000} className={fieldClass} />
+              </label>
+              <PendingSubmitButton pendingLabel="Adding…" variant="primary" size="sm">
+                Add alternative
+              </PendingSubmitButton>
+            </SecurityActionForm>
+          ) : null}
+
+          {selected && set ? (
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
+              <section
+                aria-label={`Edit ${selected.title}`}
+                className="min-w-0 space-y-4 rounded-[var(--radius-card)] border border-border bg-surface p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold text-foreground">
+                      {selected.title}
+                      {selected.isRecommended ? (
+                        <span className="ml-2 rounded-full bg-success/15 px-1.5 py-0.5 text-[length:var(--text-caption)] font-semibold text-success">
+                          Recommended
+                        </span>
+                      ) : null}
+                    </h3>
+                    {revision && !draftEditable ? (
+                      <p className="text-xs text-muted-foreground">
+                        Revision {revision.revisionNumber} is {revision.status.toLowerCase()} and read-only.
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy || selected.isRecommended}
+                      onClick={() => {
+                        void run(
+                          setRecommendedProposalOptionAction,
+                          {
+                            inquiryId: inquiry.inquiryId,
+                            proposalSetId: set.id,
+                            proposalOptionId: selected.id,
+                          },
+                          { successToast: true },
+                        );
+                      }}
+                    >
+                      Mark recommended
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        setSelectNewOnArrival(true);
+                        void run(
+                          duplicateProposalOptionAction,
+                          { inquiryId: inquiry.inquiryId, proposalOptionId: selected.id },
+                          { successToast: true },
+                        ).then((ok) => {
+                          if (!ok) setSelectNewOnArrival(false);
+                        });
+                      }}
+                    >
+                      Duplicate
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy || selectedIndex <= 0}
+                      aria-label="Move alternative earlier"
+                      onClick={() => {
+                        void moveSelectedOption(-1);
+                      }}
+                    >
+                      ←
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy || selectedIndex < 0 || selectedIndex >= options.length - 1}
+                      aria-label="Move alternative later"
+                      onClick={() => {
+                        void moveSelectedOption(1);
+                      }}
+                    >
+                      →
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => void openPreview()}>
+                      Preview customer view
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      disabled={busy || !draftEditable}
+                      onClick={() => setArchiveOpen(true)}
+                    >
+                      Archive
+                    </Button>
+                  </div>
+                </div>
+
+                <details className="rounded-[var(--radius-control)] border border-border-subtle">
+                  <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-foreground">
+                    Proposal details
+                  </summary>
+                  <SecurityActionForm
+                    key={selected.id}
+                    action={updateProposalOptionAction}
+                    onResult={reportResult}
+                    className="space-y-3 border-t border-border-subtle px-3 py-3"
+                    notice={{
+                      successTitle: "Proposal details saved",
+                      errorTitle: "Unable to save proposal details",
+                    }}
+                  >
+                    <input type="hidden" name="inquiryId" value={inquiry.inquiryId} />
+                    <input type="hidden" name="proposalOptionId" value={selected.id} />
+                    <label className="block text-xs font-semibold text-muted-foreground">
+                      Title
+                      <input name="title" required maxLength={160} defaultValue={selected.title} className={fieldClass} />
+                    </label>
+                    <label className="block text-xs font-semibold text-muted-foreground">
+                      Customer description
+                      <textarea
+                        name="customerDescription"
+                        rows={3}
+                        maxLength={4000}
+                        defaultValue={selected.customerDescription ?? ""}
+                        className={fieldClass}
+                      />
+                    </label>
+                    <label className="block text-xs font-semibold text-muted-foreground">
+                      Internal note (never shown to customers)
+                      <textarea
+                        name="internalNote"
+                        rows={2}
+                        maxLength={2000}
+                        defaultValue={selected.internalNote ?? ""}
+                        className={fieldClass}
+                      />
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <PendingSubmitButton pendingLabel="Saving…" variant="secondary" size="sm">
+                        Save details
+                      </PendingSubmitButton>
+                      <span className="text-xs text-muted-foreground">
+                        Details are saved only when you press Save. Line changes save immediately.
+                      </span>
+                    </div>
+                  </SecurityActionForm>
+                </details>
+
+                {revision ? (
+                  <>
+                    <ProposalLineEditor
+                      inquiryId={inquiry.inquiryId}
+                      revision={revision}
+                      editable={draftEditable}
+                      busy={busy}
+                      canOverridePrice={canOverridePrice}
+                      onReorder={reorderLines}
+                      onUpdateQuantity={updateQuantity}
+                      onRemove={removeLine}
+                      onOverrideResult={reportResult}
+                    />
+                    {draftEditable ? (
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            disabled={busy}
+                            onClick={() => setPickerOpen(true)}
+                          >
+                            Add from catalog
+                          </Button>
+                          {wpBaseline ? (
+                            <span className="text-xs text-muted-foreground">
+                              Uses the approved WordPress pricing baseline; catalog lines cannot be mixed in.
+                            </span>
+                          ) : null}
+                        </div>
+                        {canManageCustomItems ? (
+                          <ProposalCustomItemForm
+                            inquiryId={inquiry.inquiryId}
+                            revisionId={revision.id}
+                            expectedVersion={revision.version}
+                            disabled={busy}
+                            onResult={reportResult}
+                          />
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    This alternative has no draft revision to edit.
+                  </p>
+                )}
+              </section>
+
+              <ProposalFinancialSummary revision={revision} optionTitle={selected.title} />
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {set && revision ? (
+        <ProposalCatalogPicker
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          proposalSetId={set.id}
+          currency={revision.currency || inquiry.currency}
+          disabled={busy || !draftEditable || wpBaseline}
+          disabledReason={
+            wpBaseline
+              ? "This revision uses the approved WordPress pricing baseline. Catalog prices cannot be mixed in silently."
+              : !draftEditable
+                ? "This revision is read-only."
+                : null
+          }
+          onAdd={addCatalogLine}
+        />
+      ) : null}
+
+      <ProposalCustomerPreview
+        open={preview.open}
+        loading={preview.loading}
+        error={preview.error}
+        preview={preview.data}
+        onClose={() => setPreview(CLOSED_PREVIEW)}
+      />
+
+      <ConfirmDialog
+        open={archiveOpen}
+        title="Archive this alternative?"
+        description={`"${selected?.title ?? "This alternative"}" will be hidden from the proposal list. Its history is kept.`}
+        confirmLabel="Archive"
+        confirmPending={busy}
+        confirmPendingLabel="Archiving…"
+        onCancel={() => setArchiveOpen(false)}
+        onConfirm={() => {
+          if (!selected) {
+            return;
+          }
+          void run(
+            archiveProposalOptionAction,
+            { inquiryId: inquiry.inquiryId, proposalOptionId: selected.id },
+            { successToast: true },
+          ).then((ok) => {
+            if (ok) {
+              setArchiveOpen(false);
+              setSelectedId(null);
+            } else {
+              setArchiveOpen(false);
+            }
+          });
+        }}
+      />
+    </div>
+  );
+}
+
+function SaveIndicator({
+  state,
+  busy,
+  onReload,
+}: {
+  state: ProposalSaveState;
+  busy: boolean;
+  onReload: () => void;
+}) {
+  let label: string;
+  let tone = "text-muted-foreground";
+  if (busy) {
+    label = "Saving…";
+  } else if (state.kind === "saved") {
+    label = "Saved";
+    tone = "text-success";
+  } else if (state.kind === "conflict") {
+    label = "Conflict — reload to continue";
+    tone = "text-warning";
+  } else if (state.kind === "error") {
+    label = "Not saved";
+    tone = "text-destructive";
+  } else {
+    label = "Line edits save immediately";
+  }
+  return (
+    <p
+      role="status"
+      aria-live="polite"
+      className={`flex items-center gap-2 text-xs font-semibold ${tone}`}
+      data-proposal-save-state={busy ? "saving" : state.kind}
+    >
+      {label}
+      {state.kind === "error" ? (
+        <button type="button" onClick={onReload} className="cursor-pointer underline">
+          Reload
+        </button>
+      ) : null}
+    </p>
+  );
+}
+
+function EmptyProposals({
+  inquiryId,
+  proposalSetId,
+  onResult,
+}: {
+  inquiryId: string;
+  proposalSetId: string | null;
+  onResult: (result: SecurityActionResult) => void;
+}) {
+  return (
+    <div className="rounded-[var(--radius-card)] border border-dashed border-border px-4 py-6">
+      <h3 className="text-sm font-semibold text-foreground">No proposals yet</h3>
+      <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+        Start a draft to build one or more alternatives from the catalog. Nothing is created until you
+        click New proposal, and nothing is sent to the customer.
+      </p>
+      <SecurityActionForm
+        action={proposalSetId ? createProposalOptionAction : startProposalAction}
+        onResult={onResult}
+        className="mt-4 flex flex-wrap items-end gap-3"
+        notice={{ successTitle: "Proposal created", errorTitle: "Unable to create proposal" }}
+      >
+        <input type="hidden" name="inquiryId" value={inquiryId} />
+        {proposalSetId ? <input type="hidden" name="proposalSetId" value={proposalSetId} /> : null}
+        <label className="block min-w-56 flex-1 text-xs font-semibold text-muted-foreground">
+          Proposal title
+          <input
+            name="title"
+            required
+            maxLength={160}
+            defaultValue="Proposal"
+            className={fieldClass}
+          />
+        </label>
+        <PendingSubmitButton pendingLabel="Creating…" variant="primary">
+          New proposal
+        </PendingSubmitButton>
+      </SecurityActionForm>
+    </div>
+  );
+}

@@ -85,10 +85,12 @@ test.describe(
       await page.keyboard.press("Enter");
       await expect(staff).toHaveAttribute("aria-selected", "true");
 
-      // Form labels on staff quote when draft present
-      const unit = page.locator("input[name^='lineUnitPriceDollars_']").first();
+      // Form labels on staff quote when draft present (scope to quote panel —
+      // Proposals also has a Unit price label inside a hidden/collapsed form).
+      const quotePanel = page.locator("[data-wp-staff-quote-draft]");
+      const unit = quotePanel.locator("input[name^='lineUnitPriceDollars_']").first();
       if ((await unit.count()) > 0) {
-        const label = page.locator("label").filter({ hasText: /Unit price/i }).first();
+        const label = quotePanel.locator("label").filter({ hasText: /Unit price/i }).first();
         await expect(label).toBeVisible();
         await unit.focus();
         await expect(unit).toBeFocused();

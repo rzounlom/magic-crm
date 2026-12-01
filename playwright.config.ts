@@ -14,7 +14,7 @@ config({ path: ".env.e2e", override: true, quiet: true });
  */
 
 const EMPLOYEE_AND_QUOTE_IGNORE =
-  /clerk\.setup\.ts|auth\.setup\.ts|quote-.*\.acceptance\.spec\.ts|employee-.*\.spec\.ts/;
+  /clerk\.setup\.ts|auth\.setup\.ts|quote-.*\.acceptance\.spec\.ts|proposal-.*\.acceptance\.spec\.ts|employee-.*\.spec\.ts/;
 const rawBase = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 if (rawBase.includes("127.0.0.1")) {
   throw new Error(
@@ -91,6 +91,36 @@ export default defineConfig({
       name: "quote-front-desk",
       dependencies: ["setup-auth"],
       testMatch: /quote-front-desk\.acceptance\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: E2E_ROLE_STORAGE.front_desk,
+      },
+    },
+    {
+      name: "proposal-admin",
+      dependencies: ["setup-auth"],
+      testMatch: /proposal-admin\.acceptance\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: E2E_ROLE_STORAGE.administrator,
+      },
+    },
+    {
+      name: "proposal-event-sales",
+      dependencies: ["setup-auth"],
+      testMatch: /proposal-event-sales\.acceptance\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: E2E_ROLE_STORAGE.event_sales,
+      },
+    },
+    {
+      name: "proposal-front-desk",
+      dependencies: ["setup-auth"],
+      testMatch: /proposal-front-desk\.acceptance\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },

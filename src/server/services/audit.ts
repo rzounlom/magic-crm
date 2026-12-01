@@ -90,6 +90,8 @@ export type AuditAction =
   | "proposal.line_added"
   | "proposal.line_updated"
   | "proposal.line_removed"
+  | "proposal.line_price_overridden"
+  | "proposal.option_archived"
   | "proposal.lines_reordered"
   | "proposal.adhoc_created"
   | "proposal.adhoc_updated"
