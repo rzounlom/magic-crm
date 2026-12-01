@@ -3,6 +3,7 @@
 **Date:** 2026-12-01  
 **Branch:** `phase-13d-proposal-ops-foundation` (stacks on Phase 13C)  
 **Depends on:** Phase 13A [#33](https://github.com/rzounlom/magic-crm/pull/33), Phase 13B [#34](https://github.com/rzounlom/magic-crm/pull/34), Phase 13C [#35](https://github.com/rzounlom/magic-crm/pull/35)  
+**PR:** [#36](https://github.com/rzounlom/magic-crm/pull/36) — OPEN, base `phase-13c-employee-proposal-builder`  
 **Nature:** Operational foundation for the employee proposal builder. **No** merge, Production deploy, customer delivery, payment, HOLD allocation, or Scenario Lab.
 
 ---
@@ -222,4 +223,4 @@ Not separately staged as distinct PNGs (covered in UI/integration instead): insu
 
 ## PR status
 
-Implementation PR left **OPEN** — do not merge or deploy automatically. Stack base: `phase-13c-employee-proposal-builder` (PR #35).
+Implementation PR [#36](https://github.com/rzounlom/magic-crm/pull/36) left **OPEN** — do not merge or deploy automatically. Stack base: `phase-13c-employee-proposal-builder` (PR #35).
