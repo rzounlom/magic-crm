@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>9. Selected experience + checkout</title><style>
+:root{--bg:#f4f6f8;--surface:#fff;--fg:#0f172a;--muted:#64748b;--border:#e2e8f0;--primary:#0f766e;--amber:#b45309;--danger:#b91c1c;--radius:12px;--font:"Iowan Old Style",Palatino,Georgia,serif;--sans:"Avenir Next","Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#ecfeff,#f8fafc 45%,#f1f5f9);color:var(--fg);font-family:var(--sans);min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:24px}a.back{color:var(--primary);font-size:.875rem}
+h1{font-family:var(--font);font-size:1.75rem;margin:12px 0 6px}p.lead{color:var(--muted);margin:0 0 20px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap}.chip{font-size:.75rem;padding:4px 8px;border-radius:999px;background:#ccfbf1;color:#115e59}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-weight:600;font-size:.875rem}
+.btn.primary{background:var(--primary);color:#fff;border-color:transparent}.btn.ghost{background:transparent}
+.btn.warn{border-color:#fcd34d;background:#fffbeb;color:var(--amber)}
+.list{list-style:none;padding:0;margin:0}.list li{display:flex;gap:10px;align-items:flex-start;padding:12px;border-bottom:1px solid var(--border)}
+.handle{width:18px;height:28px;border-radius:4px;background:repeating-linear-gradient(#cbd5e1,#cbd5e1 2px,transparent 2px,transparent 5px);opacity:.7;flex:0 0 auto;margin-top:4px}
+.money{font-variant-numeric:tabular-nums;font-weight:700}.muted{color:var(--muted);font-size:.875rem}
+.sticky{position:sticky;bottom:12px;background:#0f172a;color:#fff;border-radius:var(--radius);padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.grid2{display:grid;gap:12px;grid-template-columns:1.4fr .8fr}@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.banner{border:1px solid #fcd34d;background:#fffbeb;color:#92400e;padding:10px 12px;border-radius:10px;font-size:.875rem;margin:12px 0}
+.input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit}
+.reuse{margin-top:20px;font-size:.8rem;color:var(--muted);border-top:1px dashed var(--border);padding-top:12px}
+</style></head><body>
+<div class="wrap"><a class="back" href="index.html">← Concepts</a><h1>9. Selected experience + checkout</h1><p class="lead">Static concept only. Not an operational route.</p>
+<div class="grid2"><div>
+<div class="panel"><h1 style="font-size:1.2rem">Best Match</h1><p class="muted">Inclusions · expandable itinerary · optional extras from catalog</p>
+<label><input type="checkbox" /> I agree to booking & cancellation policy</label></div>
+</div><div class="panel"><div class="muted">Order summary</div><div class="money" style="font-size:1.4rem">$960.00</div>
+<button class="btn primary" style="width:100%;margin-top:8px">Pay deposit (tenant %)</button>
+<button class="btn" style="width:100%;margin-top:8px">Pay full amount</button>
+<p class="muted">Hosted checkout later · no card fields in MagicCRM</p></div></div>
+<p class="reuse"><strong>Reuse:</strong> depositRequiredCents helpers; hosted provider TBD</p></div></body></html>

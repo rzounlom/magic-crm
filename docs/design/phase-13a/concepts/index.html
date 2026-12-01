@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phase 13A — Visual concepts</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --amber: #b45309;
+      --radius: 12px;
+      --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: "Avenir Next", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: linear-gradient(180deg, #ecfeff 0%, var(--bg) 40%); color: var(--fg); font-family: var(--sans); }
+    header { padding: 32px 24px 8px; max-width: 960px; margin: 0 auto; }
+    header h1 { font-family: var(--font); font-size: 2rem; margin: 0 0 8px; }
+    header p { color: var(--muted); margin: 0 0 16px; max-width: 52ch; }
+    .grid { display: grid; gap: 12px; max-width: 960px; margin: 0 auto 48px; padding: 0 24px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    a.card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-decoration: none; color: inherit; box-shadow: 0 1px 2px rgb(15 23 42 / 4%); }
+    a.card:hover { border-color: var(--primary); }
+    a.card strong { display: block; margin-bottom: 6px; }
+    a.card span { color: var(--muted); font-size: 0.875rem; }
+    .reuse { font-size: 0.75rem; color: var(--primary); margin-top: 10px; display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Phase 13A visual concepts</h1>
+    <p>Static MagicCRM-oriented mockups for proposal-to-booking. Inspiration from FEC OPS; not production UI. Component reuse notes on each page.</p>
+  </header>
+  <div class="grid">
+    <a class="card" href="01-inquiry-proposal-workspace.html"><strong>1. Inquiry → proposal workspace</strong><span>Employee shell + tabs</span><span class="reuse">Reuse: EmployeeInquiryTabs, inquiry header</span></a>
+    <a class="card" href="02-multiple-alternatives.html"><strong>2. Multiple alternatives</strong><span>Option cards / tabs</span><span class="reuse">Reuse: team-section-tabs pattern</span></a>
+    <a class="card" href="03-catalog-picker.html"><strong>3. Catalog picker</strong><span>Search + categories</span><span class="reuse">Reuse: Field, PendingSubmitButton</span></a>
+    <a class="card" href="04-line-item-editor.html"><strong>4. Line item editor</strong><span>Qty / duration / money</span><span class="reuse">Reuse: money helpers, PriceBreakdown</span></a>
+    <a class="card" href="05-dnd-ordering.html"><strong>5. Drag-and-drop ordering</strong><span>Handles + keyboard</span><span class="reuse">Future: @dnd-kit; SecurityActionForm N/A</span></a>
+    <a class="card" href="06-admin-custom-item.html"><strong>6. Admin custom item</strong><span>Separate action</span><span class="reuse">Reuse: SecurityActionForm, audit reason</span></a>
+    <a class="card" href="07-customer-email.html"><strong>7. Customer proposal email</strong><span>Static HTML email</span><span class="reuse">Reuse: CommunicationEvent patterns</span></a>
+    <a class="card" href="08-customer-compare.html"><strong>8. Customer comparison</strong><span>Select experience</span><span class="reuse">Reuse: /plan/[token] shell</span></a>
+    <a class="card" href="09-checkout.html"><strong>9. Selected experience + checkout</strong><span>Deposit framing</span><span class="reuse">Reuse: deposit helpers (hosted pay later)</span></a>
+    <a class="card" href="10-modification-request.html"><strong>10. Modification request</strong><span>Return to queue</span><span class="reuse">Reuse: inquiry attention patterns</span></a>
+    <a class="card" href="11-booking-confirmation.html"><strong>11. Booking confirmation</strong><span>Post-pay</span><span class="reuse">Reuse: booking detail chrome</span></a>
+    <a class="card" href="12-mobile.html"><strong>12. Mobile employee + customer</strong><span>375–430</span><span class="reuse">Reuse: employee mobile More sheet</span></a>
+  </div>
+</body>
+</html>
