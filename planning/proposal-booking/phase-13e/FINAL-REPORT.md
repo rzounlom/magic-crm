@@ -3,6 +3,7 @@
 **Date:** 2026-12-01  
 **Branch:** `phase-13e-customer-proposal-experience` (stacks on Phase 13D)  
 **Depends on:** Phase 13A [#33](https://github.com/rzounlom/magic-crm/pull/33), 13B [#34](https://github.com/rzounlom/magic-crm/pull/34), 13C [#35](https://github.com/rzounlom/magic-crm/pull/35), 13D [#36](https://github.com/rzounlom/magic-crm/pull/36)  
+**PR:** [#37](https://github.com/rzounlom/magic-crm/pull/37) — OPEN, base `phase-13d-proposal-ops-foundation`  
 **Nature:** Customer presentation foundation. **No** merge, Production deploy, live delivery, tokens for customers, booking, HOLD, or payment.
 
 ---
@@ -156,4 +157,4 @@ Capture script: `scripts/e2e-capture-proposal-13e-screenshots.ts`.
 
 ## PR status
 
-Implementation PR left **OPEN** — do not merge or deploy.
+Implementation PR [#37](https://github.com/rzounlom/magic-crm/pull/37) left **OPEN** — do not merge or deploy.
