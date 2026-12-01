@@ -68,3 +68,9 @@ export {
   taxCentsForTotals,
   type ProposalTaxOutcome,
 } from "@/server/services/proposal/tax";
+export {
+  getCustomerProposalExperience,
+  getCustomerProposalExperienceForSet,
+  isSyntheticProposalExperienceEnabled,
+  prepareProposalDeliveryManifest,
+} from "@/server/services/proposal/customer-presentation";

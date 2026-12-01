@@ -19,6 +19,7 @@
     "test:e2e:auth": "playwright test --project=setup-clerk --project=setup-auth",
     "test:e2e:quote": "playwright test --project=quote-admin --project=quote-event-sales --project=quote-front-desk",
     "test:e2e:proposals": "playwright test --project=proposal-admin --project=proposal-event-sales --project=proposal-front-desk",
+    "test:e2e:customer-proposals": "playwright test --project=customer-proposals",
     "test:e2e:proposals:admin": "playwright test --project=proposal-admin",
     "test:e2e:proposals:event-sales": "playwright test --project=proposal-event-sales",
     "test:e2e:proposals:front-desk": "playwright test --project=proposal-front-desk",
