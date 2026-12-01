@@ -28,6 +28,14 @@ vi.mock("@/server/actions/proposals", () => ({
   startProposalAction: vi.fn(async () => ok),
   updateCatalogLineQuantityAction: vi.fn(async () => ok),
   updateProposalOptionAction: vi.fn(async () => ok),
+  addItineraryEntryAction: vi.fn(async () => ok),
+  updateItineraryEntryAction: vi.fn(async () => ok),
+  removeItineraryEntryAction: vi.fn(async () => ok),
+  reorderItineraryEntriesAction: vi.fn(async () => ok),
+  checkProposalAvailabilityAction: vi.fn(async () => ok),
+  approveProposalRevisionAction: vi.fn(async () => ok),
+  recalculateProposalTotalsAction: vi.fn(async () => ok),
+  getProposalOpsSummaryAction: vi.fn(async () => ({ ok: false, message: "n/a" })),
   addAdhocProposalLineAction: vi.fn(async () => ok),
   overrideProposalLinePriceAction: vi.fn(async () => ok),
   searchProposalCatalogAction: vi.fn(async () => ({
@@ -87,6 +95,12 @@ function setWithLines(): ProposalSetView {
           depositPercentSnapshot: 50,
           depositPreviewCents: 17_500,
           pricingSource: "catalog",
+          taxPricingIncomplete: false,
+          taxState: null,
+          taxChargeable: false,
+          approvedAt: null,
+          availability: { status: "UNCHECKED", checkedAt: null, reasons: [], note: null },
+          itinerary: [],
           lines: [
             {
               id: "l1",

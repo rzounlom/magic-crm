@@ -707,6 +707,7 @@ export default async function InquiryDetailPage({
               canManage={canManage}
               canManageCustomItems={canManageCustomProposalItems}
               canOverridePrice={canOverrideQuotePricing}
+              canApprove={canApproveQuotes}
             />
           ) : undefined,
           quote: wpIntake ? (

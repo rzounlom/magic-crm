@@ -334,6 +334,9 @@ export const PROPOSAL_ERROR_CODES = [
   "ADHOC_MATERIAL_EDIT_FORBIDDEN",
   "INVALID_ORDERING",
   "UNSUPPORTED_PRICING_METHOD",
+  "ITINERARY_INVALID",
+  "ITINERARY_RESOURCE_CONFLICT",
+  "APPROVAL_NOT_READY",
 ] as const;
 
 export type ProposalErrorCode = (typeof PROPOSAL_ERROR_CODES)[number];
@@ -354,6 +357,10 @@ const PROPOSAL_USER_MESSAGES: Record<ProposalErrorCode, string> = {
     "Changing that custom item requires administrator authorization.",
   INVALID_ORDERING: "The line item order is incomplete or includes unknown items.",
   UNSUPPORTED_PRICING_METHOD: "That pricing method is not supported for automatic calculation yet.",
+  ITINERARY_INVALID: "Check the itinerary entry. Duration must be positive and times must be whole minutes.",
+  ITINERARY_RESOURCE_CONFLICT:
+    "Two itinerary entries use the same exclusive resource at overlapping times.",
+  APPROVAL_NOT_READY: "This proposal is not ready for internal approval yet.",
 };
 
 export class ProposalError extends Error {

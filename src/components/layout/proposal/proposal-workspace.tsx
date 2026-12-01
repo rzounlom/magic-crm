@@ -1,14 +1,21 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { ProposalApprovalPanel } from "@/components/layout/proposal/proposal-approval-panel";
+import { ProposalAvailabilityPanel } from "@/components/layout/proposal/proposal-availability-panel";
 import { ProposalCatalogPicker } from "@/components/layout/proposal/proposal-catalog-picker";
 import { ProposalCustomItemForm } from "@/components/layout/proposal/proposal-custom-item-form";
 import { ProposalCustomerPreview } from "@/components/layout/proposal/proposal-customer-preview";
 import { ProposalFinancialSummary } from "@/components/layout/proposal/proposal-financial-summary";
+import {
+  ProposalItineraryEditor,
+  type ItineraryEntryDraft,
+} from "@/components/layout/proposal/proposal-itinerary-editor";
 import { ProposalLineEditor } from "@/components/layout/proposal/proposal-line-editor";
 import { ProposalOptionSelector } from "@/components/layout/proposal/proposal-option-selector";
+import { ProposalResourceSummary } from "@/components/layout/proposal/proposal-resource-summary";
 import {
   useProposalMutation,
   type ProposalSaveState,
@@ -24,21 +31,31 @@ import {
   type ProposalCatalogProductView,
   type ProposalCustomerPreviewView,
   type ProposalInquiryContext,
+  type ProposalItineraryEntryView,
   type ProposalLineView,
+  type ProposalOpsSummaryView,
   type ProposalSetView,
 } from "@/modules/proposals/workspace-model";
 import {
   addCatalogLineItemAction,
+  addItineraryEntryAction,
+  approveProposalRevisionAction,
   archiveProposalOptionAction,
+  checkProposalAvailabilityAction,
   createProposalOptionAction,
   duplicateProposalOptionAction,
   getProposalCustomerPreviewAction,
+  getProposalOpsSummaryAction,
+  recalculateProposalTotalsAction,
+  removeItineraryEntryAction,
   removeProposalLineAction,
+  reorderItineraryEntriesAction,
   reorderProposalLinesAction,
   reorderProposalOptionsAction,
   setRecommendedProposalOptionAction,
   startProposalAction,
   updateCatalogLineQuantityAction,
+  updateItineraryEntryAction,
   updateProposalOptionAction,
 } from "@/server/actions/proposals";
 import type { SecurityActionResult } from "@/types/security-action";
@@ -50,6 +67,14 @@ export type ProposalWorkspaceProps = {
   canManage: boolean;
   canManageCustomItems: boolean;
   canOverridePrice: boolean;
+  /** Holds crm.quotes.approve. Internal approval only; never send, pay, or book. */
+  canApprove?: boolean;
+};
+
+type OpsState = {
+  key: string;
+  summary: ProposalOpsSummaryView | null;
+  error: string | null;
 };
 
 type PreviewState = {
@@ -70,6 +95,7 @@ export function ProposalWorkspace({
   canManage,
   canManageCustomItems,
   canOverridePrice,
+  canApprove = false,
 }: ProposalWorkspaceProps) {
   const mutation = useProposalMutation();
   const { busy, run, reportResult } = mutation;
@@ -107,6 +133,39 @@ export function ProposalWorkspace({
   const draftEditable = isRevisionEditable(revision);
   const wpBaseline = isWpBaselineRevision(revision);
   const selectedIndex = selected ? options.findIndex((option) => option.id === selected.id) : -1;
+
+  // Resource needs + approval readiness are derived server-side per revision version.
+  const [opsNonce, setOpsNonce] = useState(0);
+  const [ops, setOps] = useState<OpsState | null>(null);
+  const opsRevisionId = revision?.id ?? null;
+  const opsKey = revision ? `${revision.id}:${revision.version}:${opsNonce}` : null;
+  useEffect(() => {
+    if (!opsRevisionId || !opsKey) {
+      return;
+    }
+    let cancelled = false;
+    void getProposalOpsSummaryAction({ revisionId: opsRevisionId })
+      .then((result) => {
+        if (!cancelled) {
+          setOps({
+            key: opsKey,
+            summary: result.ok ? result.summary : null,
+            error: result.ok ? null : result.message,
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        unstable_rethrow(error);
+        if (!cancelled) {
+          setOps({ key: opsKey, summary: null, error: "Unable to load readiness. Try again." });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [opsRevisionId, opsKey]);
+  const opsCurrent = ops && ops.key === opsKey ? ops : null;
+  const opsLoading = opsKey != null && opsCurrent == null;
 
   if (!canManage) {
     return (
@@ -169,6 +228,113 @@ export function ProposalWorkspace({
     });
   }
 
+  function itineraryFields(draft: ItineraryEntryDraft) {
+    return {
+      kind: draft.kind,
+      title: draft.title,
+      description: draft.description,
+      startOffsetMinutes: draft.startOffsetMinutes,
+      durationMinutes: draft.durationMinutes,
+      proposalLineItemId: draft.proposalLineItemId,
+      locationLabel: draft.locationLabel,
+      customerInstructions: draft.customerInstructions,
+      internalNote: draft.internalNote,
+    };
+  }
+
+  async function addItineraryEntry(draft: ItineraryEntryDraft) {
+    if (!revision) {
+      return false;
+    }
+    return run(addItineraryEntryAction, {
+      inquiryId: inquiry.inquiryId,
+      revisionId: revision.id,
+      expectedVersion: revision.version,
+      ...itineraryFields(draft),
+    });
+  }
+
+  async function updateItineraryEntry(entryId: string, draft: ItineraryEntryDraft) {
+    if (!revision) {
+      return false;
+    }
+    return run(updateItineraryEntryAction, {
+      inquiryId: inquiry.inquiryId,
+      entryId,
+      expectedVersion: revision.version,
+      ...itineraryFields(draft),
+    });
+  }
+
+  async function removeItineraryEntry(entry: ProposalItineraryEntryView) {
+    if (!revision) {
+      return false;
+    }
+    return run(removeItineraryEntryAction, {
+      inquiryId: inquiry.inquiryId,
+      entryId: entry.id,
+      expectedVersion: revision.version,
+    });
+  }
+
+  async function reorderItinerary(orderedEntryIds: string[]) {
+    if (!revision) {
+      return false;
+    }
+    return run(reorderItineraryEntriesAction, {
+      inquiryId: inquiry.inquiryId,
+      revisionId: revision.id,
+      orderedEntryId: orderedEntryIds,
+      expectedVersion: revision.version,
+    });
+  }
+
+  async function checkAvailability() {
+    if (!revision) {
+      return false;
+    }
+    return run(
+      checkProposalAvailabilityAction,
+      {
+        inquiryId: inquiry.inquiryId,
+        revisionId: revision.id,
+        expectedVersion: revision.version,
+      },
+      { successToast: true },
+    );
+  }
+
+  async function approveInternally(acknowledgeAdvisoryResources: boolean) {
+    if (!revision) {
+      return false;
+    }
+    return run(
+      approveProposalRevisionAction,
+      {
+        inquiryId: inquiry.inquiryId,
+        revisionId: revision.id,
+        expectedVersion: revision.version,
+        acknowledgeAdvisoryResources: acknowledgeAdvisoryResources ? "true" : "false",
+      },
+      { successToast: true },
+    );
+  }
+
+  async function recalculateTotals() {
+    if (!revision) {
+      return false;
+    }
+    return run(
+      recalculateProposalTotalsAction,
+      {
+        inquiryId: inquiry.inquiryId,
+        revisionId: revision.id,
+        expectedVersion: revision.version,
+      },
+      { successToast: true },
+    );
+  }
+
   async function moveSelectedOption(direction: -1 | 1) {
     if (!set || !selected) {
       return;
@@ -224,8 +390,8 @@ export function ProposalWorkspace({
       >
         <span className="font-semibold">Internal drafts only.</span>{" "}
         <span className="text-muted-foreground">
-          Nothing here is sent, approved, booked, or charged. Internal approval and customer delivery
-          stay on the Staff quote tab, where delivery remains gated.
+          Nothing here is sent, booked, held, or charged. Internal approval only records sign-off;
+          customer delivery stays on the Staff quote tab, where delivery remains gated.
         </span>
       </div>
 
@@ -478,6 +644,16 @@ export function ProposalWorkspace({
                         ) : null}
                       </div>
                     ) : null}
+                    <ProposalItineraryEditor
+                      key={revision.id}
+                      revision={revision}
+                      editable={draftEditable}
+                      busy={busy}
+                      onAdd={addItineraryEntry}
+                      onUpdate={updateItineraryEntry}
+                      onRemove={removeItineraryEntry}
+                      onReorder={reorderItinerary}
+                    />
                   </>
                 ) : (
                   <p className="text-sm text-muted-foreground">
@@ -486,7 +662,32 @@ export function ProposalWorkspace({
                 )}
               </section>
 
-              <ProposalFinancialSummary revision={revision} optionTitle={selected.title} />
+              <div className="min-w-0 space-y-4">
+                <ProposalFinancialSummary revision={revision} optionTitle={selected.title} />
+                {revision ? (
+                  <>
+                    <ProposalResourceSummary summary={opsCurrent?.summary ?? null} loading={opsLoading} />
+                    <ProposalAvailabilityPanel
+                      revision={revision}
+                      editable={draftEditable}
+                      busy={busy}
+                      onCheck={checkAvailability}
+                    />
+                    <ProposalApprovalPanel
+                      key={revision.id}
+                      revision={revision}
+                      summary={opsCurrent?.summary ?? null}
+                      loading={opsLoading}
+                      error={opsCurrent?.error ?? null}
+                      canApprove={canApprove}
+                      busy={busy}
+                      onApprove={approveInternally}
+                      onRecalculate={recalculateTotals}
+                      onRefresh={() => setOpsNonce((value) => value + 1)}
+                    />
+                  </>
+                ) : null}
+              </div>
             </div>
           ) : null}
         </>

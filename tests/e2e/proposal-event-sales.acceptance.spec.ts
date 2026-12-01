@@ -9,6 +9,8 @@ import {
 } from "./helpers/e2e-auth";
 import {
   addFirstCatalogItem,
+  addItineraryEntryViaUi,
+  checkAvailabilityViaUi,
   createBlankProposal,
   prepareProposalWorkspace,
   probeProposalUnauthorized,
@@ -57,6 +59,18 @@ test.describe("Event Sales proposal builder", { tag: ["@proposals", "@proposal-e
     await qty.blur();
     await page.waitForTimeout(1500);
 
+    await addItineraryEntryViaUi(page, {
+      title: `E2E sales arrival ${Date.now().toString(36)}`,
+      durationMinutes: "30",
+      startOffsetMinutes: "0",
+    });
+    const availabilityStatus = await checkAvailabilityViaUi(page);
+    expect(["AVAILABLE", "PARTIAL", "UNAVAILABLE", "INCOMPLETE"]).toContain(availabilityStatus);
+    await expect(
+      workspace.locator("[data-proposal-approval-panel] [data-readiness-item]").first(),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(workspace.getByRole("button", { name: /^(Send|Pay|Book)\b/i })).toHaveCount(0);
+
     await workspace.getByRole("button", { name: /^Duplicate$/i }).click();
     await page.waitForTimeout(2000);
 
@@ -85,6 +99,7 @@ test.describe("Event Sales proposal builder", { tag: ["@proposals", "@proposal-e
       inquiryId: inquiry.fixture.inquiryId,
     });
     expect((snap?.optionCount ?? 0) >= 1).toBeTruthy();
+    expect(snap?.options.some((row) => row.itineraryTitles.length >= 1)).toBeTruthy();
     expect(snap?.options.some((row) => (row.totalCents ?? 0) > 0)).toBeTruthy();
   });
 });

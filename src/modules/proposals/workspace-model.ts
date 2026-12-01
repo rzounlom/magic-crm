@@ -1,7 +1,12 @@
 import {
+  PROPOSAL_AVAILABILITY_STATUSES,
+  PROPOSAL_ITINERARY_KINDS,
   PROPOSAL_LINE_ORIGINS,
   PROPOSAL_PRICING_SOURCES,
   PROPOSAL_REVISION_STATUSES,
+  type ProposalAvailabilityStatus,
+  type ProposalItineraryKind,
+  type ProposalTaxState,
 } from "@/types/proposal";
 
 /**
@@ -25,6 +30,27 @@ export type ProposalLineView = {
   sortOrder: number;
 };
 
+export type ProposalItineraryEntryView = {
+  id: string;
+  kind: ProposalItineraryKind;
+  title: string;
+  description: string | null;
+  startOffsetMinutes: number;
+  durationMinutes: number;
+  proposalLineItemId: string | null;
+  locationLabel: string | null;
+  customerInstructions: string | null;
+  internalNote: string | null;
+  sortOrder: number;
+};
+
+export type ProposalAvailabilityView = {
+  status: ProposalAvailabilityStatus;
+  checkedAt: string | null;
+  reasons: string[];
+  note: string | null;
+};
+
 export type ProposalRevisionView = {
   id: string;
   revisionNumber: number;
@@ -40,7 +66,17 @@ export type ProposalRevisionView = {
   depositPercentSnapshot: number | null;
   depositPreviewCents: number | null;
   pricingSource: string | null;
+  /** Tax is enabled but unresolved: totals exclude tax and tax must not be read as $0. */
+  taxPricingIncomplete: boolean;
+  /** Stored tax state. Null for revisions saved before tax integration. */
+  taxState: ProposalTaxState | null;
+  /** True when calculated tax is added to the total (organization collects tax). */
+  taxChargeable: boolean;
+  approvedAt: string | null;
+  availability: ProposalAvailabilityView;
   lines: ProposalLineView[];
+  /** Chronological schedule. Independent of `lines` order. */
+  itinerary: ProposalItineraryEntryView[];
 };
 
 export type ProposalOptionView = {
@@ -87,6 +123,18 @@ export type ProposalCatalogProductView = {
   referenceUnit: string | null;
 };
 
+export type ProposalCustomerItineraryView = {
+  kind: string;
+  title: string;
+  description: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  startOffsetMinutes: number;
+  durationMinutes: number;
+  locationLabel: string | null;
+  customerInstructions: string | null;
+};
+
 export type ProposalCustomerPreviewView = {
   businessName: string;
   proposalTitle: string;
@@ -107,6 +155,9 @@ export type ProposalCustomerPreviewView = {
     extendedCents: number;
     origin: "custom" | "catalog";
   }>;
+  /** Customer-facing schedule fields only. Internal notes are never included. */
+  itinerary: ProposalCustomerItineraryView[];
+  taxPricingIncomplete: boolean;
   currency: string;
   subtotalCents: number;
   taxCents: number;
@@ -133,6 +184,20 @@ type LineRow = {
   sortOrder: number;
 };
 
+type ItineraryRow = {
+  id: string;
+  kind: string;
+  title: string;
+  description: string | null;
+  startOffsetMinutes: number;
+  durationMinutes: number;
+  proposalLineItemId: string | null;
+  locationLabel: string | null;
+  customerInstructions: string | null;
+  internalNote: string | null;
+  sortOrder: number;
+};
+
 type RevisionRow = {
   id: string;
   revisionNumber: number;
@@ -148,7 +213,13 @@ type RevisionRow = {
   depositPercentSnapshot: number | null;
   depositPreviewCents: number | null;
   pricingSource: string | null;
+  approvedAt?: Date | null;
+  pricingProvenance?: unknown;
+  availabilityStatus?: string | null;
+  availabilityCheckedAt?: Date | null;
+  availabilityResult?: unknown;
   lineItems: LineRow[];
+  itineraryEntries?: ItineraryRow[];
 };
 
 type OptionRow = {
@@ -193,6 +264,68 @@ function mapLine(row: LineRow): ProposalLineView {
   };
 }
 
+const AVAILABILITY_STATUS_VALUES: readonly string[] = Object.values(PROPOSAL_AVAILABILITY_STATUSES);
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+export function readTaxState(provenance: unknown): ProposalTaxState | null {
+  const state = asRecord(asRecord(provenance)?.tax)?.state;
+  return state === "RESOLVED" || state === "UNRESOLVED" || state === "DISABLED" ? state : null;
+}
+
+export function readTaxChargeable(provenance: unknown): boolean {
+  return asRecord(asRecord(provenance)?.tax)?.chargeable === true;
+}
+
+/** Reads the tax-incomplete flag stored on revision pricing provenance. */
+export function readTaxPricingIncompleteFlag(provenance: unknown): boolean {
+  return asRecord(asRecord(provenance)?.tax)?.pricingIncomplete === true;
+}
+
+export function mapAvailability(row: {
+  availabilityStatus?: string | null;
+  availabilityCheckedAt?: Date | null;
+  availabilityResult?: unknown;
+}): ProposalAvailabilityView {
+  const status =
+    row.availabilityStatus && AVAILABILITY_STATUS_VALUES.includes(row.availabilityStatus)
+      ? (row.availabilityStatus as ProposalAvailabilityStatus)
+      : PROPOSAL_AVAILABILITY_STATUSES.UNCHECKED;
+  const result = asRecord(row.availabilityResult);
+  const reasons = Array.isArray(result?.reasons)
+    ? result.reasons.filter((item): item is string => typeof item === "string")
+    : [];
+  return {
+    status,
+    checkedAt: row.availabilityCheckedAt instanceof Date ? row.availabilityCheckedAt.toISOString() : null,
+    reasons,
+    note: typeof result?.note === "string" ? result.note : null,
+  };
+}
+
+function mapItinerary(row: ItineraryRow): ProposalItineraryEntryView {
+  return {
+    id: row.id,
+    kind:
+      row.kind === PROPOSAL_ITINERARY_KINDS.NON_BILLABLE
+        ? PROPOSAL_ITINERARY_KINDS.NON_BILLABLE
+        : PROPOSAL_ITINERARY_KINDS.ACTIVITY,
+    title: row.title,
+    description: row.description,
+    startOffsetMinutes: row.startOffsetMinutes,
+    durationMinutes: row.durationMinutes,
+    proposalLineItemId: row.proposalLineItemId,
+    locationLabel: row.locationLabel,
+    customerInstructions: row.customerInstructions,
+    internalNote: row.internalNote,
+    sortOrder: row.sortOrder,
+  };
+}
+
 function mapRevision(row: RevisionRow): ProposalRevisionView {
   return {
     id: row.id,
@@ -209,7 +342,15 @@ function mapRevision(row: RevisionRow): ProposalRevisionView {
     depositPercentSnapshot: row.depositPercentSnapshot,
     depositPreviewCents: row.depositPreviewCents,
     pricingSource: row.pricingSource,
+    taxPricingIncomplete: readTaxPricingIncompleteFlag(row.pricingProvenance),
+    taxState: readTaxState(row.pricingProvenance),
+    taxChargeable: readTaxChargeable(row.pricingProvenance),
+    approvedAt: row.approvedAt instanceof Date ? row.approvedAt.toISOString() : null,
+    availability: mapAvailability(row),
     lines: [...row.lineItems].sort((a, b) => a.sortOrder - b.sortOrder).map(mapLine),
+    itinerary: [...(row.itineraryEntries ?? [])]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map(mapItinerary),
   };
 }
 
@@ -293,6 +434,8 @@ export function toCustomerPreviewView(preview: {
     guestCount: number | null;
   };
   lineItems: ProposalCustomerPreviewView["lineItems"];
+  itinerary?: ProposalCustomerPreviewView["itinerary"];
+  taxPricingIncomplete?: boolean;
   currency: string;
   subtotalCents: number;
   taxCents: number;
@@ -304,6 +447,8 @@ export function toCustomerPreviewView(preview: {
 }): ProposalCustomerPreviewView {
   return {
     ...preview,
+    itinerary: preview.itinerary ?? [],
+    taxPricingIncomplete: preview.taxPricingIncomplete === true,
     event: {
       ...preview.event,
       eventDate: dateToIsoDay(preview.event.eventDate),
@@ -339,3 +484,129 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
   next.splice(to, 0, moved);
   return next;
 }
+
+// ── Itinerary time helpers (pure; shared by the editor and tests) ───────────
+
+const CLOCK_PATTERN = /^(\d{1,2}):(\d{2})$/;
+
+export function clockToMinutes(value: string | null | undefined): number | null {
+  const match = CLOCK_PATTERN.exec(value?.trim() ?? "");
+  if (!match) {
+    return null;
+  }
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  return hour > 23 || minute > 59 ? null : hour * 60 + minute;
+}
+
+export function minutesToClockLabel(total: number): string {
+  const normalized = ((total % 1440) + 1440) % 1440;
+  return `${String(Math.floor(normalized / 60)).padStart(2, "0")}:${String(normalized % 60).padStart(2, "0")}`;
+}
+
+/** Wall-clock start for an entry, or null when the event has no start time. */
+export function itineraryClock(startTime: string | null, offsetMinutes: number): string | null {
+  const base = clockToMinutes(startTime);
+  return base == null ? null : minutesToClockLabel(base + offsetMinutes);
+}
+
+/** Offset (minutes after event start) for a wall-clock time at or after the start, wrapping past midnight. */
+export function clockToItineraryOffset(startTime: string | null, clock: string): number | null {
+  const base = clockToMinutes(startTime);
+  const target = clockToMinutes(clock);
+  if (base == null || target == null) {
+    return null;
+  }
+  return target >= base ? target - base : target + 1440 - base;
+}
+
+export function formatItineraryDuration(minutes: number): string {
+  if (minutes < 60) {
+    return `${minutes} min`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} hr` : `${hours} hr ${rest} min`;
+}
+
+export const AVAILABILITY_STATUS_COPY: Record<ProposalAvailabilityStatus, { label: string; description: string }> = {
+  AVAILABLE: {
+    label: "Available",
+    description: "Checked against the schedule and hours. Nothing is held or reserved.",
+  },
+  UNAVAILABLE: {
+    label: "Unavailable",
+    description: "A conflict or closed hours were found for this proposal.",
+  },
+  PARTIAL: {
+    label: "Partly checked",
+    description: "No conflict found, but some inventory or hours are not configured, so this is advisory.",
+  },
+  STALE: {
+    label: "Out of date",
+    description: "This proposal changed after the last check. Check availability again.",
+  },
+  UNCHECKED: {
+    label: "Not checked",
+    description: "Availability has not been checked for this proposal.",
+  },
+  INCOMPLETE: {
+    label: "Incomplete",
+    description: "Some items have no resource mapping or the event time is missing, so it cannot be fully checked.",
+  },
+};
+
+/** Money row copy for tax. Never renders unresolved or disabled tax as a verified $0. */
+export function taxDisplay(revision: Pick<
+  ProposalRevisionView,
+  "taxState" | "taxPricingIncomplete" | "taxChargeable"
+>): { kind: "amount" } | { kind: "text"; value: string; note: string } {
+  if (revision.taxPricingIncomplete || revision.taxState === "UNRESOLVED") {
+    return {
+      kind: "text",
+      value: "Not calculated",
+      note: "Tax is enabled but could not be calculated yet. Totals exclude tax until it is resolved.",
+    };
+  }
+  if (revision.taxState === "DISABLED") {
+    return {
+      kind: "text",
+      value: "Not included",
+      note: "Tax calculation is not enabled for this organization.",
+    };
+  }
+  if (revision.taxState === "RESOLVED" && !revision.taxChargeable) {
+    return {
+      kind: "text",
+      value: "Not collected",
+      note: "Tax was calculated but this organization is not collecting it yet, so it is not in the total.",
+    };
+  }
+  return { kind: "amount" };
+}
+
+/** Client-side view of the approval/resource summary returned by `getProposalOpsSummaryAction`. */
+export type ProposalOpsSummaryView = {
+  readiness: {
+    revisionId: string;
+    version: number;
+    ready: boolean;
+    items: Array<{ key: string; label: string; ok: boolean; detail: string }>;
+    blockers: Array<{ key: string; label: string; ok: boolean; detail: string }>;
+    advisoryResourcesAcknowledged: boolean;
+  };
+  resources: {
+    lines: string[];
+    unmappedLines: Array<{ lineId: string; name: string; reason: string }>;
+    incomplete: boolean;
+    needsInventoryConfiguration: boolean;
+    eventDurationMinutes: number;
+  };
+  tax: {
+    state: ProposalTaxState;
+    status: string;
+    pricingIncomplete: boolean;
+    chargeable: boolean;
+    reasons: string[];
+  };
+};

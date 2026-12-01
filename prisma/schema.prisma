@@ -73,6 +73,7 @@ model Organization {
   proposalOptions         ProposalOption[]
   proposalRevisions       ProposalRevision[]
   proposalLineItems       ProposalLineItem[]
+  proposalItineraryEntries ProposalItineraryEntry[]
 
   @@index([onboardingStatus])
   @@map("organizations")
@@ -388,6 +389,7 @@ model UserProfile {
   proposalSetsCreated                ProposalSet[]                  @relation("ProposalSetCreatedBy")
   proposalOptionsCreated             ProposalOption[]               @relation("ProposalOptionCreatedBy")
   proposalRevisionsCreated           ProposalRevision[]             @relation("ProposalRevisionCreatedBy")
+  proposalRevisionsApproved          ProposalRevision[]             @relation("ProposalRevisionApprovedBy")
   proposalAdhocAuthorized            ProposalLineItem[]             @relation("ProposalLineItemAdhocAuthorizedBy")
 
   @@unique([organizationId, id])
@@ -1396,8 +1398,21 @@ model ProposalRevision {
   pricingSourceVersion     String?   @db.VarChar(64)
   /// WP baseline / catalog provenance diagnostics. Not customer-facing.
   pricingProvenance        Json?
+  /// Tax engine diagnostics (status, lines). Null when tax was not run or is disabled.
+  taxBreakdown             Json?
+  /// Immutable pack written on internal approval. Never rewritten in place.
+  approvalSnapshot         Json?
   approvedAt               DateTime?
+  approvedByUserProfileId  String?
   sentAt                   DateTime?
+  /// Last read-only availability check (advisory; never allocates inventory).
+  availabilityCheckedAt    DateTime?
+  /// AVAILABLE | UNAVAILABLE | PARTIAL | STALE | UNCHECKED | INCOMPLETE
+  availabilityStatus       String?   @db.VarChar(24)
+  availabilityFingerprint  String?   @db.VarChar(128)
+  availabilityResult       Json?
+  resourceFingerprint      String?   @db.VarChar(128)
+  resourceRequirementsSnapshot Json?
   createdByUserProfileId   String?
   createdAt                DateTime  @default(now())
   updatedAt                DateTime  @updatedAt
@@ -1405,12 +1420,45 @@ model ProposalRevision {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   option       ProposalOption @relation(fields: [organizationId, proposalOptionId], references: [organizationId, id], onDelete: Restrict)
   createdBy    UserProfile? @relation("ProposalRevisionCreatedBy", fields: [organizationId, createdByUserProfileId], references: [organizationId, id], onDelete: Restrict)
+  approvedBy   UserProfile? @relation("ProposalRevisionApprovedBy", fields: [organizationId, approvedByUserProfileId], references: [organizationId, id], onDelete: Restrict)
   lineItems    ProposalLineItem[]
+  itineraryEntries ProposalItineraryEntry[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, proposalOptionId, revisionNumber])
   @@index([organizationId, proposalOptionId, status])
   @@map("proposal_revisions")
+}
+
+/// Chronological event schedule for one proposal revision. Independent of ProposalLineItem.sortOrder.
+model ProposalItineraryEntry {
+  id                   String   @id @default(cuid(2))
+  organizationId       String
+  proposalRevisionId   String
+  /// ACTIVITY | NON_BILLABLE
+  kind                 String   @db.VarChar(24)
+  title                String   @db.VarChar(160)
+  description          String?  @db.VarChar(2000)
+  /// Minutes from revision.startTime (or event midnight if startTime null).
+  startOffsetMinutes   Int
+  durationMinutes      Int
+  /// Optional link to a catalog/adhoc line; non-billable entries leave this null.
+  proposalLineItemId   String?
+  locationLabel        String?  @db.VarChar(160)
+  customerInstructions String?  @db.VarChar(2000)
+  internalNote         String?  @db.VarChar(2000)
+  /// Chronological display order within the itinerary (not financial line order).
+  sortOrder            Int
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  revision     ProposalRevision @relation(fields: [organizationId, proposalRevisionId], references: [organizationId, id], onDelete: Cascade)
+  lineItem     ProposalLineItem? @relation(fields: [organizationId, proposalLineItemId], references: [organizationId, id], onDelete: SetNull)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, proposalRevisionId, sortOrder])
+  @@map("proposal_itinerary_entries")
 }
 
 /// Catalog or administrator-authorized ad-hoc line. sortOrder is presentation order, not itinerary time.
@@ -1446,6 +1494,7 @@ model ProposalLineItem {
   revision     ProposalRevision @relation(fields: [organizationId, proposalRevisionId], references: [organizationId, id], onDelete: Cascade)
   product      Product?     @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
   adhocAuthorizedBy UserProfile? @relation("ProposalLineItemAdhocAuthorizedBy", fields: [organizationId, adhocAuthorizedByUserProfileId], references: [organizationId, id], onDelete: Restrict)
+  itineraryLinks ProposalItineraryEntry[]
 
   @@unique([organizationId, id])
   @@index([organizationId, proposalRevisionId, sortOrder])

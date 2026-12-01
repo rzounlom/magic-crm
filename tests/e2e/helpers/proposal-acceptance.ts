@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { switchToTestCenterB } from "./quote-acceptance";
 
@@ -22,7 +22,11 @@ export type ProposalDbSnapshot = {
     lineOrigins: string[];
     lineSortOrders: number[];
     unitPriceCents: number[];
+    itineraryTitles: string[];
+    availabilityStatus: string | null;
   }>;
+  approvedRevisionCount: number;
+  reservationCount: number;
 };
 
 function runTsx(scriptRel: string, args: string[]): string {
@@ -125,33 +129,134 @@ export async function prepareProposalWorkspace(
 
 export async function createBlankProposal(page: Page, title = "E2E Proposal A") {
   const workspace = page.locator("[data-proposal-workspace]");
+  const uniqueTitle = `${title} ${Date.now().toString(36)}`;
   if (await workspace.locator("[data-proposal-option-selector]").count()) {
+    await workspace.getByRole("button", { name: /^\+ New alternative$/i }).click();
+    const titleInput = workspace.getByPlaceholder(/e\.g\. Party package/i);
+    await titleInput.waitFor({ timeout: 10_000 });
+    await titleInput.fill(uniqueTitle);
+    await workspace.getByRole("button", { name: /^Add alternative$/i }).click();
+    const chip = workspace
+      .locator("[data-proposal-option-selector] button")
+      .filter({ hasText: uniqueTitle });
+    await chip.waitFor({ timeout: 20_000 });
+    // Workspace auto-selects newly created alternatives; click as a safety net.
+    if ((await chip.getAttribute("aria-pressed")) !== "true") {
+      await chip.click();
+    }
     return;
   }
   const titleInput = workspace.locator('input[name="title"]').first();
   await titleInput.waitFor({ timeout: 10_000 });
-  await titleInput.fill(title);
+  await titleInput.fill(uniqueTitle);
   await workspace.getByRole("button", { name: /^New proposal$/i }).click();
   await workspace.locator("[data-proposal-option-selector]").waitFor({ timeout: 20_000 });
 }
 
 export async function addFirstCatalogItem(page: Page) {
   const workspace = page.locator("[data-proposal-workspace]");
+  const before = await workspace.locator("[data-proposal-line]").count();
   await workspace.getByRole("button", { name: /Add from catalog/i }).click();
   const picker = page.locator("[data-proposal-catalog-picker]");
   await picker.waitFor({ timeout: 10_000 });
   const addButtons = picker.getByRole("button", { name: /^Add$/i });
   await addButtons.first().waitFor({ timeout: 15_000 });
   await addButtons.first().click();
-  await workspace.locator("[data-proposal-line]").first().waitFor({ timeout: 20_000 });
+  await workspace.locator("[data-proposal-line]").nth(before).waitFor({ timeout: 30_000 });
   if (await picker.isVisible().catch(() => false)) {
     await picker.getByRole("button", { name: /Close catalog|Close/i }).click();
   }
   await expectPickerClosed(page);
+  await page
+    .locator('[data-proposal-save-state="saving"]')
+    .waitFor({ state: "hidden", timeout: 20_000 })
+    .catch(() => undefined);
 }
 
 async function expectPickerClosed(page: Page) {
   await page.locator("[data-proposal-catalog-picker]").waitFor({ state: "hidden", timeout: 10_000 }).catch(async () => {
     await page.keyboard.press("Escape");
   });
+}
+
+export async function addItineraryEntryViaUi(
+  page: Page,
+  entry: { title: string; durationMinutes: string; startOffsetMinutes?: string },
+) {
+  const workspace = page.locator("[data-proposal-workspace]");
+  // Close overlays that intercept pointer events (preview / catalog).
+  const preview = page.locator("[data-proposal-customer-preview]");
+  if (await preview.isVisible().catch(() => false)) {
+    await preview.getByRole("button", { name: /^Close$/i }).click();
+    await preview.waitFor({ state: "hidden", timeout: 10_000 });
+  }
+  // Wait out in-flight mutations so itinerary controls are enabled.
+  await page
+    .locator('[data-proposal-save-state="saving"]')
+    .waitFor({ state: "hidden", timeout: 30_000 })
+    .catch(() => undefined);
+  const details = workspace.locator("[data-proposal-itinerary]");
+  await details.waitFor({ timeout: 15_000 });
+  if (!(await details.evaluate((node) => (node as HTMLDetailsElement).open))) {
+    await details.locator("summary").click();
+  }
+  const addButton = details.getByRole("button", { name: /^Add itinerary entry$/i });
+  await expect(addButton).toBeEnabled({ timeout: 30_000 });
+  await addButton.click();
+  const form = details.locator("[data-itinerary-form]").first();
+  await form.waitFor({ timeout: 10_000 });
+  await form.locator('input[name="title"]').fill(entry.title);
+  await form.locator('select[name="kind"]').selectOption("NON_BILLABLE");
+  await form.locator('input[name="durationMinutes"]').fill(entry.durationMinutes);
+  if (entry.startOffsetMinutes !== undefined) {
+    const offset = form.locator('input[name="startOffsetMinutes"]');
+    if (await offset.count()) {
+      await offset.fill(entry.startOffsetMinutes);
+    }
+  }
+  await form.locator('button[type="submit"]').click();
+  await expect(details.locator("[data-itinerary-entry]", { hasText: entry.title }).first()).toBeVisible({
+    timeout: 20_000,
+  });
+}
+
+export async function checkAvailabilityViaUi(page: Page) {
+  const workspace = page.locator("[data-proposal-workspace]");
+  const panel = workspace.locator("[data-proposal-availability-panel]");
+  await panel.waitFor({ timeout: 15_000 });
+  await page
+    .locator('[data-proposal-save-state="saving"]')
+    .waitFor({ state: "hidden", timeout: 30_000 })
+    .catch(() => undefined);
+  const button = panel.getByRole("button", { name: /^Check availability$/i });
+  await expect(button).toBeEnabled({ timeout: 30_000 });
+  const before = (await panel.getAttribute("data-availability-status")) ?? "UNCHECKED";
+  await button.click();
+  await page
+    .locator('[data-proposal-save-state="saving"]')
+    .waitFor({ state: "visible", timeout: 5_000 })
+    .catch(() => undefined);
+  await page
+    .locator('[data-proposal-save-state="saving"]')
+    .waitFor({ state: "hidden", timeout: 45_000 })
+    .catch(() => undefined);
+  try {
+    await page.waitForFunction(
+      () => {
+        const status = document
+          .querySelector("[data-proposal-availability-panel]")
+          ?.getAttribute("data-availability-status");
+        return Boolean(status) && status !== "UNCHECKED" && status !== "STALE";
+      },
+      undefined,
+      { timeout: 45_000 },
+    );
+  } catch {
+    const status = (await panel.getAttribute("data-availability-status")) ?? "UNCHECKED";
+    const saveState = await page.locator("[data-proposal-save-state]").getAttribute("data-proposal-save-state");
+    throw new Error(
+      `Availability check did not complete (status=${status}, saveState=${saveState}, before=${before})`,
+    );
+  }
+  return (await panel.getAttribute("data-availability-status")) ?? "UNCHECKED";
 }

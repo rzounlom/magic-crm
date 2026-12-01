@@ -5,7 +5,10 @@ import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { formatMoneyFromCents } from "@/lib/event-planner/money";
 import { formatEventLocalDateTime } from "@/lib/inquiries/tenant-datetime";
-import type { ProposalCustomerPreviewView } from "@/modules/proposals/workspace-model";
+import {
+  formatItineraryDuration,
+  type ProposalCustomerPreviewView,
+} from "@/modules/proposals/workspace-model";
 
 type ProposalCustomerPreviewProps = {
   open: boolean;
@@ -142,9 +145,44 @@ function PreviewBody({ preview }: { preview: ProposalCustomerPreviewView }) {
         </table>
       )}
 
+      {preview.itinerary.length > 0 ? (
+        <section className="mt-4" aria-label="Event schedule" data-proposal-preview-itinerary>
+          <h4 className="text-sm font-semibold text-foreground">Event schedule</h4>
+          <ol className="mt-2 space-y-2">
+            {preview.itinerary.map((entry, index) => (
+              <li key={`${entry.title}-${index}`} className="text-sm">
+                <p className="font-medium text-foreground">
+                  {entry.startsAt ? (
+                    <span className="tabular-nums text-muted-foreground">{entry.startsAt} </span>
+                  ) : null}
+                  {entry.title}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {formatItineraryDuration(entry.durationMinutes)}
+                  {entry.locationLabel ? ` · ${entry.locationLabel}` : ""}
+                </p>
+                {entry.description ? (
+                  <p className="text-xs text-foreground/80">{entry.description}</p>
+                ) : null}
+                {entry.customerInstructions ? (
+                  <p className="text-xs text-foreground/80">{entry.customerInstructions}</p>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
       <dl className="mt-4 space-y-1 border-t border-border-subtle pt-3 text-sm">
         <PreviewRow label="Subtotal" value={formatMoneyFromCents(preview.subtotalCents, currency)} />
-        <PreviewRow label="Tax" value={formatMoneyFromCents(preview.taxCents, currency)} />
+        <PreviewRow
+          label="Tax"
+          value={
+            preview.taxPricingIncomplete
+              ? "To be calculated"
+              : formatMoneyFromCents(preview.taxCents, currency)
+          }
+        />
         <PreviewRow label="Total" value={formatMoneyFromCents(preview.totalCents, currency)} strong />
         {preview.depositPreviewCents != null ? (
           <PreviewRow

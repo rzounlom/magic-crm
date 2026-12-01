@@ -149,3 +149,52 @@ describe("proposal workspace model", () => {
     ).toBeNull();
   });
 });
+
+describe("tax display and itinerary clock helpers", () => {
+  it("never shows unresolved or disabled tax as a dollar amount", async () => {
+    const { taxDisplay } = await import("@/modules/proposals/workspace-model");
+    expect(taxDisplay({ taxState: "UNRESOLVED", taxPricingIncomplete: true, taxChargeable: false })).toMatchObject({
+      kind: "text",
+      value: "Not calculated",
+    });
+    expect(taxDisplay({ taxState: "DISABLED", taxPricingIncomplete: false, taxChargeable: false })).toMatchObject({
+      kind: "text",
+      value: "Not included",
+    });
+    expect(taxDisplay({ taxState: "RESOLVED", taxPricingIncomplete: false, taxChargeable: false })).toMatchObject({
+      kind: "text",
+      value: "Not collected",
+    });
+    expect(taxDisplay({ taxState: "RESOLVED", taxPricingIncomplete: false, taxChargeable: true })).toEqual({
+      kind: "amount",
+    });
+    expect(taxDisplay({ taxState: null, taxPricingIncomplete: false, taxChargeable: false })).toEqual({
+      kind: "amount",
+    });
+  });
+
+  it("converts between wall clock and offsets", async () => {
+    const { clockToItineraryOffset, itineraryClock } = await import("@/modules/proposals/workspace-model");
+    expect(itineraryClock("16:00", 90)).toBe("17:30");
+    expect(itineraryClock(null, 90)).toBeNull();
+    expect(clockToItineraryOffset("16:00", "17:30")).toBe(90);
+    expect(clockToItineraryOffset("23:00", "00:30")).toBe(90);
+    expect(clockToItineraryOffset(null, "17:30")).toBeNull();
+  });
+
+  it("maps stored availability JSON safely", async () => {
+    const { mapAvailability } = await import("@/modules/proposals/workspace-model");
+    const view = mapAvailability({
+      availabilityStatus: "STALE",
+      availabilityCheckedAt: new Date("2027-01-01T00:00:00Z"),
+      availabilityResult: { reasons: ["a", 5, "b"], note: "n" },
+    });
+    expect(view).toEqual({
+      status: "STALE",
+      checkedAt: "2027-01-01T00:00:00.000Z",
+      reasons: ["a", "b"],
+      note: "n",
+    });
+    expect(mapAvailability({ availabilityStatus: "bogus" }).status).toBe("UNCHECKED");
+  });
+});

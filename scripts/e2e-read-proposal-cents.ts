@@ -7,6 +7,7 @@ import { config } from "dotenv";
 config({ path: ".env", quiet: true });
 config({ path: ".env.local", override: true, quiet: true });
 
+import { Prisma } from "../src/generated/prisma/client";
 import { createPrismaClient } from "../src/lib/db/create-client";
 import { PROPOSAL_REVISION_STATUSES } from "../src/types/proposal";
 
@@ -32,7 +33,10 @@ async function main() {
               where: { status: PROPOSAL_REVISION_STATUSES.DRAFT },
               orderBy: { revisionNumber: "desc" },
               take: 1,
-              include: { lineItems: { orderBy: { sortOrder: "asc" } } },
+              include: {
+                lineItems: { orderBy: { sortOrder: "asc" } },
+                itineraryEntries: { orderBy: { sortOrder: "asc" } },
+              },
             },
           },
         },
@@ -57,10 +61,24 @@ async function main() {
         lineOrigins: revision?.lineItems.map((line) => line.origin) ?? [],
         lineSortOrders: revision?.lineItems.map((line) => line.sortOrder) ?? [],
         unitPriceCents: revision?.lineItems.map((line) => line.unitPriceCents) ?? [],
+        itineraryTitles: revision?.itineraryEntries.map((entry) => entry.title) ?? [],
+        availabilityStatus: revision?.availabilityStatus ?? null,
       };
+    });
+    const approvedRevisionCount = await db.proposalRevision.count({
+      where: {
+        organizationId,
+        proposalOptionId: { in: set.options.map((option) => option.id) },
+        approvalSnapshot: { not: Prisma.DbNull },
+      },
+    });
+    const reservationCount = await db.resourceReservation.count({
+      where: { organizationId, inquiryId },
     });
     console.log(
       JSON.stringify({
+        approvedRevisionCount,
+        reservationCount,
         proposalSetId: set.id,
         recommendedOptionId: set.recommendedOptionId,
         optionCount: options.length,
