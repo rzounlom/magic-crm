@@ -199,4 +199,4 @@ Not captured in this run: dedicated empty-first-open frame, category-filter-only
 
 ## PR status
 
-Implementation PR left **OPEN** — do not merge or deploy automatically.
+Implementation PR: [#35](https://github.com/rzounlom/magic-crm/pull/35) — **OPEN** (base: `phase-13b-proposal-domain-foundation` / Phase 13B [#34](https://github.com/rzounlom/magic-crm/pull/34); stacks with Phase 13A [#33](https://github.com/rzounlom/magic-crm/pull/33)). Do not merge/deploy automatically.
