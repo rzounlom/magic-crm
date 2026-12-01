@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ConfirmationReadinessPanel } from "@/components/layout/confirmation-readiness-panel";
 import { HoldReadinessPanel } from "@/components/layout/hold-readiness-panel";
 import { LiveAgentWorkspace } from "@/components/layout/live-agent-workspace";
+import { ProposalWorkspace } from "@/components/layout/proposal/proposal-workspace";
 import { AcknowledgeInquiryView } from "@/components/layout/acknowledge-inquiry-view";
 import { EmployeeInquiryConversation } from "@/components/layout/employee-inquiry-conversation";
 import { EmployeeInquiryTabs } from "@/components/layout/employee-inquiry-tabs";
@@ -32,6 +33,7 @@ import {
   formatSpacePreference,
 } from "@/lib/event-planner/labels";
 import { formatMoneyFromCents } from "@/lib/event-planner/money";
+import { toProposalSetView, type ProposalSetView } from "@/modules/proposals/workspace-model";
 import {
   employeeInquiryStatusBanner,
   employeeReadyForHumanCopy,
@@ -49,12 +51,18 @@ import {
 } from "@/server/event-planner/wp-parity";
 import { EVENT_PLAN_KINDS } from "@/types/inquiry";
 import { listInquiryActivity, listWorkspaceKnowledge } from "@/server/services/live-agent-service";
-import { isAuthorizationError, isInquiryError, isTenantContextError } from "@/server/errors";
+import {
+  isAuthorizationError,
+  isInquiryError,
+  isProposalError,
+  isTenantContextError,
+} from "@/server/errors";
 import { getRequestContext } from "@/server/get-request-context";
 import { hasPermission } from "@/server/policies/require-permission";
 import { getConfirmationReadiness } from "@/server/services/confirmation-readiness-service";
 import { getHoldReadiness } from "@/server/services/hold-readiness-service";
 import { getCurrentTenantTimezone, getInquiryDetail } from "@/server/services/inquiry-service";
+import { getProposalSet } from "@/server/services/proposal";
 import { getInquiryPlanAvailabilitySnapshot } from "@/server/services/resource-hold-service";
 import { listActiveResourceTypeCounts } from "@/server/services/resource-schedule-service";
 import { BOOKING_STATUSES } from "@/types/booking";
@@ -80,6 +88,9 @@ type InquiryDetailView =
       canCancel: boolean;
       canApproveQuotes: boolean;
       canOverrideQuotePricing: boolean;
+      canManageCustomProposalItems: boolean;
+      /** Existing proposal set only. Never created on page load. */
+      proposalSet: ProposalSetView | null;
       timeZone: string;
       resourceCheck: Awaited<ReturnType<typeof getInquiryPlanAvailabilitySnapshot>> | null;
       knowledge: Awaited<ReturnType<typeof listWorkspaceKnowledge>>;
@@ -103,6 +114,7 @@ async function loadInquiryDetailView(id: string): Promise<InquiryDetailView> {
       canCancel,
       canApproveQuotes,
       canOverrideQuotePricing,
+      canManageCustomProposalItems,
       timeZone,
     ] = await Promise.all([
       getInquiryDetail(ctx, db, id),
@@ -114,6 +126,7 @@ async function loadInquiryDetailView(id: string): Promise<InquiryDetailView> {
       hasPermission(ctx, PERMISSIONS.EVENTS_CANCEL, db),
       hasPermission(ctx, PERMISSIONS.CRM_QUOTES_APPROVE, db),
       hasPermission(ctx, PERMISSIONS.CRM_QUOTES_PRICE_OVERRIDE, db),
+      hasPermission(ctx, PERMISSIONS.CRM_PROPOSALS_CUSTOM_ITEMS_MANAGE, db),
       getCurrentTenantTimezone(ctx, db),
     ]);
     if (!inquiry) {
@@ -128,14 +141,44 @@ async function loadInquiryDetailView(id: string): Promise<InquiryDetailView> {
     const skipAvailability =
       bookingStatus === BOOKING_STATUSES.CONFIRMED || bookingStatus === BOOKING_STATUSES.CANCELLED;
     const planForCheck = skipAvailability ? null : (workingPlan ?? selectedPlan);
-    const [resourceCheck, knowledge, activity, inventoryCounts, confirmationReadiness, holdReadiness] =
-      await Promise.all([
+    // The Live Agent surface does not mount the Proposals tab, so skip the read there.
+    const usesLiveAgentSurface = Boolean(
+      selectedPlan && !(workingPlan && readWpQuoteDraftProvenance(workingPlan.payload)),
+    );
+    const [
+      resourceCheck,
+      knowledge,
+      activity,
+      inventoryCounts,
+      confirmationReadiness,
+      holdReadiness,
+      proposalSet,
+    ] = await Promise.all([
         planForCheck ? getInquiryPlanAvailabilitySnapshot(ctx, db, inquiry, planForCheck) : Promise.resolve(null),
         listWorkspaceKnowledge(ctx, db),
         listInquiryActivity(ctx, db, inquiry.id),
         listActiveResourceTypeCounts(db, ctx.organizationId, inquiry.locationId),
         getConfirmationReadiness(ctx, db, inquiry.id).catch(() => null),
         getHoldReadiness(ctx, db, inquiry.id).catch(() => null),
+        canManage && !usesLiveAgentSurface
+          ? getProposalSet(ctx, db, { inquiryId: inquiry.id })
+              .then((set) => toProposalSetView(set))
+              .catch((error: unknown) => {
+                // Fail soft: proposal workspace can still start empty via New proposal.
+                if (isProposalError(error) && error.code === "NOT_FOUND") {
+                  return null;
+                }
+                console.error(
+                  JSON.stringify({
+                    scope: "magiccrm.proposal",
+                    event: "proposal_set_load_failed",
+                    inquiryId: inquiry.id,
+                    message: error instanceof Error ? error.message : String(error),
+                  }),
+                );
+                return null;
+              })
+          : Promise.resolve(null),
       ]);
     return {
       kind: "ready",
@@ -148,6 +191,8 @@ async function loadInquiryDetailView(id: string): Promise<InquiryDetailView> {
       canCancel,
       canApproveQuotes,
       canOverrideQuotePricing,
+      canManageCustomProposalItems,
+      proposalSet,
       timeZone,
       resourceCheck,
       knowledge,
@@ -189,6 +234,8 @@ export default async function InquiryDetailPage({
     canCancel,
     canApproveQuotes,
     canOverrideQuotePricing,
+    canManageCustomProposalItems,
+    proposalSet,
     timeZone,
     resourceCheck,
     knowledge,
@@ -645,6 +692,23 @@ export default async function InquiryDetailPage({
               ) : null}
             </div>
           ),
+          proposals: canManage ? (
+            <ProposalWorkspace
+              inquiry={{
+                inquiryId: inquiry.id,
+                guestCount: inquiry.guestCount ?? null,
+                eventDateLabel: formatEventLocalDateTime({
+                  date: inquiry.desiredDate,
+                  time: inquiry.desiredStartTime,
+                }),
+                currency: "USD",
+              }}
+              initialSet={proposalSet}
+              canManage={canManage}
+              canManageCustomItems={canManageCustomProposalItems}
+              canOverridePrice={canOverrideQuotePricing}
+            />
+          ) : undefined,
           quote: wpIntake ? (
             <WpStaffQuoteDraftPanel
               inquiryId={inquiry.id}

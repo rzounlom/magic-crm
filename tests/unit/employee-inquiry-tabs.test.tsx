@@ -27,11 +27,15 @@ function QuoteDraftPanel() {
   );
 }
 
-function renderTabs() {
+function renderTabs(options: { withProposals?: boolean } = {}) {
+  const { withProposals = true } = options;
   return render(
     <EmployeeInquiryTabs
       panels={{
         overview: <div data-testid="overview-panel">Overview content</div>,
+        ...(withProposals
+          ? { proposals: <div data-testid="proposals-panel">Proposals content</div> }
+          : {}),
         quote: <QuoteDraftPanel />,
         recommendations: <div data-testid="recommendations-panel">Recommendations content</div>,
         activity: <div data-testid="activity-panel">Activity content</div>,
@@ -74,8 +78,15 @@ describe("EmployeeInquiryTabs keyboard navigation", () => {
     overview.focus();
 
     await user.keyboard("{ArrowRight}");
+    const proposals = expectSelected(/^Proposals$/i);
+    expect(document.activeElement).toBe(proposals);
+
+    await user.keyboard("{ArrowRight}");
     const quote = expectSelected(/Staff quote/i);
     expect(document.activeElement).toBe(quote);
+
+    await user.keyboard("{ArrowLeft}");
+    expect(document.activeElement).toBe(expectSelected(/^Proposals$/i));
 
     await user.keyboard("{ArrowLeft}");
     expect(document.activeElement).toBe(expectSelected(/^Overview$/i));
@@ -98,6 +109,40 @@ describe("EmployeeInquiryTabs keyboard navigation", () => {
 
     await user.keyboard("{Home}");
     expectSelected(/^Overview$/i);
+  });
+
+  it("orders Proposals after Overview and before Staff quote", () => {
+    renderTabs();
+    const labels = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(labels).toEqual([
+      "Overview",
+      "Proposals",
+      "Staff quote",
+      "Recommendations",
+      "Activity & notes",
+    ]);
+  });
+
+  it("omits the Proposals tab when no proposals panel is provided", async () => {
+    const user = userEvent.setup();
+    renderTabs({ withProposals: false });
+    expect(screen.queryByRole("tab", { name: /^Proposals$/i })).toBeNull();
+    screen.getByRole("tab", { name: /^Overview$/i }).focus();
+    await user.keyboard("{ArrowRight}");
+    expectSelected(/Staff quote/i);
+  });
+
+  it("keeps the Proposals panel mounted while another tab is active", async () => {
+    const user = userEvent.setup();
+    renderTabs();
+    await user.click(screen.getByRole("tab", { name: /^Proposals$/i }));
+    expect(
+      (screen.getByTestId("proposals-panel").closest("[role=tabpanel]") as HTMLElement | null)?.hidden,
+    ).toBe(false);
+    await user.click(screen.getByRole("tab", { name: /Staff quote/i }));
+    expect(
+      (screen.getByTestId("proposals-panel").closest("[role=tabpanel]") as HTMLElement | null)?.hidden,
+    ).toBe(true);
   });
 
   it("preserves unsaved quote edits when switching tabs", async () => {

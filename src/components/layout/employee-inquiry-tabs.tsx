@@ -3,6 +3,7 @@
 import {
   useCallback,
   useId,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -11,10 +12,16 @@ import {
 
 import { cn } from "@/lib/ui/cn";
 
-export type EmployeeInquiryTabId = "overview" | "quote" | "recommendations" | "activity";
+export type EmployeeInquiryTabId =
+  | "overview"
+  | "proposals"
+  | "quote"
+  | "recommendations"
+  | "activity";
 
-const TABS: Array<{ id: EmployeeInquiryTabId; label: string }> = [
+const ALL_TABS: Array<{ id: EmployeeInquiryTabId; label: string }> = [
   { id: "overview", label: "Overview" },
+  { id: "proposals", label: "Proposals" },
   { id: "quote", label: "Staff quote" },
   { id: "recommendations", label: "Recommendations" },
   { id: "activity", label: "Activity & notes" },
@@ -22,14 +29,16 @@ const TABS: Array<{ id: EmployeeInquiryTabId; label: string }> = [
 
 type EmployeeInquiryTabsProps = {
   defaultTab?: EmployeeInquiryTabId;
-  panels: Record<EmployeeInquiryTabId, ReactNode>;
+  /**
+   * `proposals` is optional: omit it for users without proposal access and the tab is not rendered.
+   */
+  panels: Record<Exclude<EmployeeInquiryTabId, "proposals">, ReactNode> & {
+    proposals?: ReactNode;
+  };
   /** Optional badges shown next to tab labels (e.g. warning counts). */
   badges?: Partial<Record<EmployeeInquiryTabId, string>>;
 };
 
-function tabIndexOf(id: EmployeeInquiryTabId): number {
-  return TABS.findIndex((tab) => tab.id === id);
-}
 
 /**
  * Progressive-disclosure tabs for the employee inquiry workspace.
@@ -41,18 +50,28 @@ export function EmployeeInquiryTabs({
   panels,
   badges,
 }: EmployeeInquiryTabsProps) {
-  const [active, setActive] = useState<EmployeeInquiryTabId>(defaultTab);
+  const hasProposals = panels.proposals != null;
+  const tabs = useMemo(
+    () => ALL_TABS.filter((tab) => tab.id !== "proposals" || hasProposals),
+    [hasProposals],
+  );
+  const [requested, setActive] = useState<EmployeeInquiryTabId>(defaultTab);
+  const active = tabs.some((tab) => tab.id === requested) ? requested : "overview";
   const baseId = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const activateAt = useCallback((index: number) => {
-    const next = TABS[(index + TABS.length) % TABS.length];
-    if (!next) return;
-    setActive(next.id);
-    queueMicrotask(() => {
-      tabRefs.current[tabIndexOf(next.id)]?.focus();
-    });
-  }, []);
+  const activateAt = useCallback(
+    (index: number) => {
+      const nextIndex = (index + tabs.length) % tabs.length;
+      const next = tabs[nextIndex];
+      if (!next) return;
+      setActive(next.id);
+      queueMicrotask(() => {
+        tabRefs.current[nextIndex]?.focus();
+      });
+    },
+    [tabs],
+  );
 
   const onTabKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -71,13 +90,13 @@ export function EmployeeInquiryTabs({
           break;
         case "End":
           event.preventDefault();
-          activateAt(TABS.length - 1);
+          activateAt(tabs.length - 1);
           break;
         default:
           break;
       }
     },
-    [activateAt],
+    [activateAt, tabs.length],
   );
 
   return (
@@ -88,7 +107,7 @@ export function EmployeeInquiryTabs({
         aria-orientation="horizontal"
         className="flex gap-1 overflow-x-auto rounded-[var(--radius-control)] border border-border bg-muted/40 p-1"
       >
-        {TABS.map((tab, index) => {
+        {tabs.map((tab, index) => {
           const selected = active === tab.id;
           const badge = badges?.[tab.id];
           return (
@@ -124,7 +143,7 @@ export function EmployeeInquiryTabs({
         })}
       </div>
 
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const selected = active === tab.id;
         return (
           <div
@@ -135,7 +154,7 @@ export function EmployeeInquiryTabs({
             hidden={!selected}
             className="mt-5"
           >
-            {panels[tab.id]}
+            {tab.id === "proposals" ? panels.proposals : panels[tab.id]}
           </div>
         );
       })}
