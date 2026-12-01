@@ -17,6 +17,7 @@ const CLEANUP_TABLES_BY_ORG_ID = [
   "operating_hours_staff_exceptions",
   "bookings",
   "organization_booking_sequences",
+  "proposal_itinerary_entries",
   "proposal_line_items",
   "proposal_revisions",
   "proposal_options",

@@ -2,6 +2,7 @@ import { PriceBreakdown } from "@/components/ui/price-breakdown";
 import { formatMoneyFromCents, perPersonCents } from "@/lib/event-planner/money";
 import {
   revisionBalanceCents,
+  taxDisplay,
   type ProposalRevisionView,
 } from "@/modules/proposals/workspace-model";
 
@@ -11,8 +12,9 @@ type ProposalFinancialSummaryProps = {
 };
 
 /**
- * Sticky internal summary. All amounts are authoritative server values stored on the revision;
- * tax is shown as stored (may be $0 until tax integration) and is never computed in the browser.
+ * Sticky internal summary. All amounts are authoritative server values stored on the revision and
+ * are never computed in the browser. Tax that is unresolved or disabled is described in words and
+ * is never shown as a verified $0.
  */
 export function ProposalFinancialSummary({ revision, optionTitle }: ProposalFinancialSummaryProps) {
   if (!revision) {
@@ -30,6 +32,7 @@ export function ProposalFinancialSummary({ revision, optionTitle }: ProposalFina
   const hasLines = revision.lines.length > 0;
   const guestCount = revision.guestCount;
   const balance = revisionBalanceCents(revision);
+  const tax = taxDisplay(revision);
 
   return (
     <aside
@@ -50,7 +53,12 @@ export function ProposalFinancialSummary({ revision, optionTitle }: ProposalFina
       />
       <dl className="mt-3 space-y-1.5 border-t border-border-subtle pt-3 text-sm">
         <SummaryRow label="Subtotal" value={formatMoneyFromCents(revision.subtotalCents, currency)} />
-        <SummaryRow label="Tax" value={formatMoneyFromCents(revision.taxCents, currency)} />
+        <SummaryRow
+          label="Tax"
+          value={
+            tax.kind === "amount" ? formatMoneyFromCents(revision.taxCents, currency) : tax.value
+          }
+        />
         <SummaryRow
           label={
             revision.depositPercentSnapshot != null
@@ -68,6 +76,15 @@ export function ProposalFinancialSummary({ revision, optionTitle }: ProposalFina
           value={balance != null ? formatMoneyFromCents(balance, currency) : "—"}
         />
       </dl>
+      {tax.kind === "text" ? (
+        <p
+          role="note"
+          className={`mt-2 text-xs ${revision.taxPricingIncomplete ? "font-semibold text-warning" : "text-muted-foreground"}`}
+          data-proposal-tax-note
+        >
+          {tax.note}
+        </p>
+      ) : null}
       <p className="mt-3 text-xs text-muted-foreground">
         Revision {revision.revisionNumber} ({revision.status.toLowerCase()}). Deposit uses the percentage saved on this revision. Preview only —
         no payment or invoice is created.

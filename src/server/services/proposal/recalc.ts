@@ -7,7 +7,12 @@ export type ProposalLineMoney = {
   extendedCents: number;
 };
 
-/** Sum line extended amounts. Tax integration remains Phase 13D; taxCents stays 0 unless supplied. */
+/**
+ * Sum line extended amounts and add tax when supplied.
+ * Pass `taxCentsForTotals(outcome)` from `./tax`: it is 0 when tax is unresolved, disabled, or not
+ * collected. A 0 here means "nothing added to the total", not "verified $0 tax" — the revision's
+ * `taxBreakdown` and pricing provenance carry the real tax state.
+ */
 export function recalculateProposalMoney(input: {
   lines: readonly ProposalLineMoney[];
   depositPercent: number | null | undefined;

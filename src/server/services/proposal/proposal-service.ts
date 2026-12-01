@@ -8,7 +8,22 @@ import { AuthorizationError, ProposalError } from "@/server/errors";
 import { hasPermission, requirePermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
 import { recordSecurityAudit } from "@/server/services/audit";
+import {
+  approveProposalRevisionInternal,
+} from "@/server/services/proposal/approval";
+import {
+  staleAvailabilityData,
+  toJsonValue,
+} from "@/server/services/proposal/availability";
+import { copyItineraryEntries } from "@/server/services/proposal/itinerary";
 import { recalculateProposalMoney } from "@/server/services/proposal/recalc";
+import {
+  computeProposalTax,
+  taxCentsForTotals,
+  taxLinesFromRows,
+  type ProposalTaxOutcome,
+} from "@/server/services/proposal/tax";
+import { minutesToClock, parseClockToMinutes } from "@/server/resources/time-window";
 import { PERMISSIONS } from "@/types/permissions";
 import {
   PROPOSAL_LINE_ORIGINS,
@@ -45,20 +60,63 @@ async function loadDraftRevision(database: Db, organizationId: string, revisionI
   return revision;
 }
 
+function withTaxProvenance(existing: unknown, outcome: ProposalTaxOutcome): Record<string, unknown> {
+  const base =
+    existing && typeof existing === "object" && !Array.isArray(existing)
+      ? (existing as Record<string, unknown>)
+      : {};
+  return {
+    ...base,
+    tax: {
+      state: outcome.state,
+      status: outcome.status,
+      engineVersion: outcome.breakdown.engineVersion,
+      // Surfaced so the UI never renders unresolved tax as a verified $0.
+      pricingIncomplete: outcome.pricingIncomplete,
+      chargeable: outcome.chargeable,
+      unresolvedReasons: outcome.unresolvedReasons,
+    },
+  };
+}
+
+/**
+ * Recompute subtotal/tax/total/deposit from stored lines and bump the version.
+ * Tax comes from the tenant tax engine. Unresolved, disabled, or non-collected tax adds 0 to the
+ * total, but the breakdown and an incomplete flag are stored so it is never shown as a verified $0.
+ */
 async function persistTotals(
   database: Db,
   organizationId: string,
   revisionId: string,
   depositPercent: number | null | undefined,
   expectedVersion: number,
+  options: { invalidateAvailability?: boolean } = {},
 ) {
-  const lines = await database.proposalLineItem.findMany({
-    where: { organizationId, proposalRevisionId: revisionId },
-    orderBy: { sortOrder: "asc" },
+  const [revision, lines] = await Promise.all([
+    database.proposalRevision.findFirstOrThrow({
+      where: { organizationId, id: revisionId },
+      select: {
+        eventDate: true,
+        availabilityStatus: true,
+        pricingProvenance: true,
+        option: { select: { proposalSet: { select: { locationId: true } } } },
+      },
+    }),
+    database.proposalLineItem.findMany({
+      where: { organizationId, proposalRevisionId: revisionId },
+      orderBy: { sortOrder: "asc" },
+    }),
+  ]);
+  const tax = await computeProposalTax(database, {
+    organizationId,
+    locationId: revision.option.proposalSet.locationId,
+    eventDate: revision.eventDate ? revision.eventDate.toISOString().slice(0, 10) : null,
+    lines: taxLinesFromRows(lines),
   });
   const money = recalculateProposalMoney({
     lines: lines.map((line) => ({ extendedCents: line.extendedCents })),
     depositPercent,
+    taxCents: taxCentsForTotals(tax),
   });
   const updated = await database.proposalRevision.updateMany({
     where: { organizationId, id: revisionId, version: expectedVersion },
@@ -68,12 +126,45 @@ async function persistTotals(
       totalCents: money.totalCents,
       depositPercentSnapshot: money.depositPercentSnapshot,
       depositPreviewCents: money.depositPreviewCents,
+      taxBreakdown: toJsonValue(tax.breakdown),
+      pricingProvenance: toJsonValue(withTaxProvenance(revision.pricingProvenance, tax)),
+      ...(options.invalidateAvailability ? staleAvailabilityData(revision.availabilityStatus) : {}),
       version: { increment: 1 },
     },
   });
   if (updated.count !== 1) {
     throw new ProposalError("VERSION_CONFLICT");
   }
+  return { ...money, taxState: tax.state, taxPricingIncomplete: tax.pricingIncomplete };
+}
+
+/** Recalculate tax/totals on a draft without changing lines (e.g. after tax settings change). */
+export async function recalculateRevisionTotals(
+  ctx: RequestContext,
+  database: Db,
+  input: { revisionId: string; expectedVersion: number },
+) {
+  await requireInquiryManage(ctx, database);
+  const revision = await loadDraftRevision(database, ctx.organizationId, input.revisionId);
+  if (revision.version !== input.expectedVersion) {
+    throw new ProposalError("VERSION_CONFLICT");
+  }
+  const org = await database.organization.findFirstOrThrow({
+    where: { id: ctx.organizationId },
+    select: { depositPercent: true },
+  });
+  const money = await persistTotals(
+    database,
+    ctx.organizationId,
+    revision.id,
+    org.depositPercent,
+    input.expectedVersion,
+  );
+  await recordSecurityAudit(database, ctx, {
+    action: "proposal.totals_recalculated",
+    resourceType: "proposal_revision",
+    resourceId: revision.id,
+  });
   return money;
 }
 
@@ -325,7 +416,10 @@ export async function getProposalSet(
           revisions: {
             orderBy: { revisionNumber: "desc" },
             take: 5,
-            include: { lineItems: { orderBy: { sortOrder: "asc" } } },
+            include: {
+              lineItems: { orderBy: { sortOrder: "asc" } },
+              itineraryEntries: { orderBy: { sortOrder: "asc" } },
+            },
           },
         },
       },
@@ -458,8 +552,8 @@ export async function addCatalogLineItem(
     revision.eventDate instanceof Date
       ? revision.eventDate.toISOString().slice(0, 10)
       : null;
-  const durationMinutes =
-    input.durationMinutes ?? product.durationMinutes ?? revision.guestCount ?? 60;
+  // Guest count is not a duration. Fall back to the catalog duration, then one hour.
+  const durationMinutes = input.durationMinutes ?? product.durationMinutes ?? 60;
   const quote = priceProduct(
     {
       id: product.id,
@@ -530,6 +624,7 @@ export async function addCatalogLineItem(
     revision.id,
     org.depositPercent,
     input.expectedVersion,
+    { invalidateAvailability: true },
   );
   await recordSecurityAudit(database, ctx, {
     action: "proposal.line_added",
@@ -575,6 +670,11 @@ export async function updateCatalogLineItemQuantity(
     throw new ProposalError("WP_BASELINE_CATALOG_MIX");
   }
 
+  // Replacing the line would null the itinerary link; remember it so the schedule stays attached.
+  const linkedEntries = await database.proposalItineraryEntry.findMany({
+    where: { organizationId: ctx.organizationId, proposalLineItemId: line.id },
+    select: { id: true },
+  });
   await database.proposalLineItem.delete({ where: { id: line.id } });
   const money = await addCatalogLineItem(ctx, database, {
     revisionId: revision.id,
@@ -592,6 +692,15 @@ export async function updateCatalogLineItemQuantity(
     await database.proposalLineItem.update({
       where: { id: newest.id },
       data: { sortOrder: line.sortOrder },
+    });
+  }
+  if (newest && linkedEntries.length > 0) {
+    await database.proposalItineraryEntry.updateMany({
+      where: {
+        organizationId: ctx.organizationId,
+        id: { in: linkedEntries.map((entry) => entry.id) },
+      },
+      data: { proposalLineItemId: newest.id },
     });
   }
   await recordSecurityAudit(database, ctx, {
@@ -630,6 +739,7 @@ export async function removeLineItem(
     revision.id,
     org.depositPercent,
     input.expectedVersion,
+    { invalidateAvailability: true },
   );
   await recordSecurityAudit(database, ctx, {
     action: "proposal.line_removed",
@@ -779,6 +889,7 @@ export async function addAdhocLineItem(
     revision.id,
     org.depositPercent,
     input.expectedVersion,
+    { invalidateAvailability: true },
   );
   await recordSecurityAudit(database, ctx, {
     action: "proposal.adhoc_created",
@@ -847,11 +958,13 @@ export async function duplicateProposalOption(
         pricingSource: sourceRevision.pricingSource,
         pricingSourceVersion: sourceRevision.pricingSourceVersion,
         pricingProvenance: sourceRevision.pricingProvenance ?? undefined,
+        taxBreakdown: sourceRevision.taxBreakdown ?? undefined,
         createdByUserProfileId: ctx.userId,
       },
     });
+    const lineIdMap = new Map<string, string>();
     for (const line of sourceRevision.lineItems) {
-      await tx.proposalLineItem.create({
+      const copied = await tx.proposalLineItem.create({
         data: {
           organizationId: ctx.organizationId,
           proposalRevisionId: revision.id,
@@ -876,7 +989,14 @@ export async function duplicateProposalOption(
           adhocAuthorizedAt: line.adhocAuthorizedAt,
         },
       });
+      lineIdMap.set(line.id, copied.id);
     }
+    await copyItineraryEntries(tx, {
+      organizationId: ctx.organizationId,
+      fromRevisionId: sourceRevision.id,
+      toRevisionId: revision.id,
+      lineIdMap,
+    });
     await tx.proposalOption.update({
       where: { id: option.id },
       data: { currentRevisionId: revision.id },
@@ -947,11 +1067,13 @@ export async function createDraftRevisionFrom(
         pricingSource: from.pricingSource,
         pricingSourceVersion: from.pricingSourceVersion,
         pricingProvenance: from.pricingProvenance ?? undefined,
+        taxBreakdown: from.taxBreakdown ?? undefined,
         createdByUserProfileId: ctx.userId,
       },
     });
+    const lineIdMap = new Map<string, string>();
     for (const line of from.lineItems) {
-      await tx.proposalLineItem.create({
+      const copied = await tx.proposalLineItem.create({
         data: {
           organizationId: ctx.organizationId,
           proposalRevisionId: revision.id,
@@ -976,7 +1098,14 @@ export async function createDraftRevisionFrom(
           adhocAuthorizedAt: line.adhocAuthorizedAt,
         },
       });
+      lineIdMap.set(line.id, copied.id);
     }
+    await copyItineraryEntries(tx, {
+      organizationId: ctx.organizationId,
+      fromRevisionId: from.id,
+      toRevisionId: revision.id,
+      lineIdMap,
+    });
     await tx.proposalOption.update({
       where: { id: input.proposalOptionId },
       data: { currentRevisionId: revision.id },
@@ -993,35 +1122,20 @@ export async function createDraftRevisionFrom(
   return created;
 }
 
-/** Mark a draft as internally approved without sending (delivery remains gated elsewhere). */
+/**
+ * Internal approval (no send). Requires a ready checklist, then writes an immutable approval snapshot.
+ * Delivery, HOLDs, and bookings stay gated elsewhere; `canDeliver` is never changed here.
+ */
 export async function markRevisionApprovedInternal(
   ctx: RequestContext,
   database: Db,
-  input: { revisionId: string; expectedVersion: number },
+  input: {
+    revisionId: string;
+    expectedVersion: number;
+    acknowledgeAdvisoryResources?: boolean;
+  },
 ) {
-  await requirePermission(ctx, PERMISSIONS.CRM_QUOTES_APPROVE, database);
-  await requireInquiryManage(ctx, database);
-  const revision = await loadDraftRevision(database, ctx.organizationId, input.revisionId);
-  if (revision.version !== input.expectedVersion) {
-    throw new ProposalError("VERSION_CONFLICT");
-  }
-  const updated = await database.proposalRevision.updateMany({
-    where: {
-      organizationId: ctx.organizationId,
-      id: revision.id,
-      version: input.expectedVersion,
-      status: PROPOSAL_REVISION_STATUSES.DRAFT,
-    },
-    data: {
-      status: PROPOSAL_REVISION_STATUSES.APPROVED,
-      approvedAt: new Date(),
-      version: { increment: 1 },
-    },
-  });
-  if (updated.count !== 1) {
-    throw new ProposalError("VERSION_CONFLICT");
-  }
-  return database.proposalRevision.findFirstOrThrow({ where: { id: revision.id } });
+  return approveProposalRevisionInternal(ctx, database, input);
 }
 
 /**
@@ -1090,6 +1204,7 @@ export async function overrideCatalogLineUnitPrice(
     revision.id,
     org.depositPercent,
     input.expectedVersion,
+    { invalidateAvailability: true },
   );
   await recordSecurityAudit(database, ctx, {
     action: "proposal.line_price_overridden",
@@ -1170,6 +1285,7 @@ export async function getProposalCustomerPreview(
           where: { organizationId: ctx.organizationId, id: input.revisionId },
           include: {
             lineItems: { orderBy: { sortOrder: "asc" } },
+            itineraryEntries: { orderBy: { sortOrder: "asc" } },
             option: {
               include: {
                 proposalSet: {
@@ -1212,6 +1328,7 @@ export async function getProposalCustomerPreview(
               },
               include: {
                 lineItems: { orderBy: { sortOrder: "asc" } },
+                itineraryEntries: { orderBy: { sortOrder: "asc" } },
                 option: {
                   include: {
                     proposalSet: {
@@ -1275,6 +1392,25 @@ export async function getProposalCustomerPreview(
         | "custom"
         | "catalog",
     })),
+    // Customer-facing fields only: internal notes and ids never leave this mapper.
+    itinerary: revision.itineraryEntries.map((entry) => {
+      const base = parseClockToMinutes(revision.startTime);
+      return {
+        kind: entry.kind,
+        title: entry.title,
+        description: entry.description,
+        startsAt: base == null ? null : minutesToClock(base + entry.startOffsetMinutes),
+        endsAt:
+          base == null
+            ? null
+            : minutesToClock(base + entry.startOffsetMinutes + entry.durationMinutes),
+        startOffsetMinutes: entry.startOffsetMinutes,
+        durationMinutes: entry.durationMinutes,
+        locationLabel: entry.locationLabel,
+        customerInstructions: entry.customerInstructions,
+      };
+    }),
+    taxPricingIncomplete: readTaxPricingIncomplete(revision.pricingProvenance),
     currency: revision.currency || org.currency,
     subtotalCents: revision.subtotalCents,
     taxCents: revision.taxCents,
@@ -1284,6 +1420,18 @@ export async function getProposalCustomerPreview(
     revisionStatus: revision.status,
     revisionNumber: revision.revisionNumber,
   };
+}
+
+/** Reads the tax-incomplete flag persisted on `pricingProvenance` by `persistTotals`. */
+export function readTaxPricingIncomplete(provenance: unknown): boolean {
+  if (!provenance || typeof provenance !== "object" || Array.isArray(provenance)) {
+    return false;
+  }
+  const tax = (provenance as Record<string, unknown>).tax;
+  if (!tax || typeof tax !== "object" || Array.isArray(tax)) {
+    return false;
+  }
+  return (tax as Record<string, unknown>).pricingIncomplete === true;
 }
 
 export function assertAdhocCreateDeniedWithoutPermission() {

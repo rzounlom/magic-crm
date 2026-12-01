@@ -23,20 +23,29 @@ import { getRequestContext } from "@/server/get-request-context";
 import {
   addAdhocLineItem,
   addCatalogLineItem,
+  addItineraryEntry,
+  approveProposalRevisionInternal,
   archiveProposalOption,
+  checkProposalRevisionAvailability,
   createProposalOption,
   duplicateProposalOption,
   ensureProposalSetForInquiry,
   getProposalCustomerPreview,
+  getProposalOpsSummary,
   listEligibleCatalogProducts,
   listProposalCatalogCategories,
   overrideCatalogLineUnitPrice,
+  recalculateRevisionTotals,
+  removeItineraryEntry,
   removeLineItem,
+  reorderItineraryEntries,
   reorderProposalLineItems,
   reorderProposalOptions,
   setRecommendedProposalOption,
   updateCatalogLineItemQuantity,
+  updateItineraryEntry,
   updateProposalOption,
+  type ProposalOpsSummary,
 } from "@/server/services/proposal";
 import type { SecurityActionResult } from "@/types/security-action";
 
@@ -82,14 +91,22 @@ function optionalText(formData: FormData, key: string): string | null {
 async function runMutation(
   formData: FormData,
   title: { success: string; error: string; message?: string },
-  run: (ctx: Awaited<ReturnType<typeof getRequestContext>>, inquiryId: string) => Promise<void>,
+  run: (
+    ctx: Awaited<ReturnType<typeof getRequestContext>>,
+    inquiryId: string,
+  ) => Promise<void | string>,
 ): Promise<SecurityActionResult> {
   try {
     const inquiryId = inquiryIdFrom(formData);
     const ctx = await getRequestContext();
-    await run(ctx, inquiryId);
+    // A returned string overrides the default success message (e.g. soft itinerary warnings).
+    const override = await run(ctx, inquiryId);
     revalidateProposalWorkspace(inquiryId);
-    return { ok: true, title: title.success, message: title.message };
+    return {
+      ok: true,
+      title: title.success,
+      message: typeof override === "string" ? override : title.message,
+    };
   } catch (error) {
     unstable_rethrow(error);
     return toResult(error, title.error);
@@ -372,6 +389,192 @@ export async function overrideProposalLinePriceAction(
   } catch (error) {
     unstable_rethrow(error);
     return toResult(error, "Unable to override price");
+  }
+}
+
+// ── Itinerary ───────────────────────────────────────────────────────────────
+
+const offsetSchema = z.coerce.number().int();
+const durationSchema = z.coerce.number().int();
+
+function optionalFieldText(formData: FormData, key: string): string | null | undefined {
+  // Absent key = leave unchanged; present-but-empty = clear.
+  if (!formData.has(key)) {
+    return undefined;
+  }
+  return optionalText(formData, key);
+}
+
+export async function addItineraryEntryAction(formData: FormData): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    {
+      success: "Itinerary entry added",
+      error: "Unable to add itinerary entry",
+      message: "Schedule entries do not change pricing.",
+    },
+    async (ctx) => {
+      const added = await addItineraryEntry(ctx, db, {
+        revisionId: idSchema.parse(String(formData.get("revisionId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+        kind: idSchema.parse(String(formData.get("kind") ?? "")),
+        title: idSchema.parse(String(formData.get("title") ?? "")),
+        description: optionalText(formData, "description"),
+        startOffsetMinutes: offsetSchema.parse(formData.get("startOffsetMinutes")),
+        durationMinutes: durationSchema.parse(formData.get("durationMinutes")),
+        proposalLineItemId: optionalText(formData, "proposalLineItemId"),
+        locationLabel: optionalText(formData, "locationLabel"),
+        customerInstructions: optionalText(formData, "customerInstructions"),
+        internalNote: optionalText(formData, "internalNote"),
+      });
+      return added.warnings[0]?.message;
+    },
+  );
+}
+
+export async function updateItineraryEntryAction(
+  formData: FormData,
+): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    { success: "Itinerary entry saved", error: "Unable to save itinerary entry" },
+    async (ctx) => {
+      const kind = optionalText(formData, "kind");
+      const title = optionalText(formData, "title");
+      const start = optionalText(formData, "startOffsetMinutes");
+      const duration = optionalText(formData, "durationMinutes");
+      const updated = await updateItineraryEntry(ctx, db, {
+        entryId: idSchema.parse(String(formData.get("entryId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+        ...(kind ? { kind } : {}),
+        ...(title ? { title } : {}),
+        ...(start != null ? { startOffsetMinutes: offsetSchema.parse(start) } : {}),
+        ...(duration != null ? { durationMinutes: durationSchema.parse(duration) } : {}),
+        description: optionalFieldText(formData, "description"),
+        proposalLineItemId: optionalFieldText(formData, "proposalLineItemId"),
+        locationLabel: optionalFieldText(formData, "locationLabel"),
+        customerInstructions: optionalFieldText(formData, "customerInstructions"),
+        internalNote: optionalFieldText(formData, "internalNote"),
+      });
+      return updated.warnings[0]?.message;
+    },
+  );
+}
+
+export async function removeItineraryEntryAction(
+  formData: FormData,
+): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    { success: "Itinerary entry removed", error: "Unable to remove itinerary entry" },
+    async (ctx) => {
+      await removeItineraryEntry(ctx, db, {
+        entryId: idSchema.parse(String(formData.get("entryId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+      });
+    },
+  );
+}
+
+/** `orderedEntryId` repeated in display order. Does not touch priced line order or totals. */
+export async function reorderItineraryEntriesAction(
+  formData: FormData,
+): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    { success: "Itinerary order saved", error: "Unable to reorder itinerary" },
+    async (ctx) => {
+      await reorderItineraryEntries(ctx, db, {
+        revisionId: idSchema.parse(String(formData.get("revisionId") ?? "")),
+        orderedEntryIds: z
+          .array(idSchema)
+          .parse(formData.getAll("orderedEntryId").map((value) => String(value))),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+      });
+    },
+  );
+}
+
+// ── Availability, readiness, approval ───────────────────────────────────────
+
+/** Read-only advisory check. Never places a hold or allocates inventory. */
+export async function checkProposalAvailabilityAction(
+  formData: FormData,
+): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    {
+      success: "Availability checked",
+      error: "Unable to check availability",
+      message: "Advisory only. Nothing was held or reserved.",
+    },
+    async (ctx) => {
+      await checkProposalRevisionAvailability(ctx, db, {
+        revisionId: idSchema.parse(String(formData.get("revisionId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+      });
+    },
+  );
+}
+
+export async function recalculateProposalTotalsAction(
+  formData: FormData,
+): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    { success: "Totals recalculated", error: "Unable to recalculate totals" },
+    async (ctx) => {
+      await recalculateRevisionTotals(ctx, db, {
+        revisionId: idSchema.parse(String(formData.get("revisionId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+      });
+    },
+  );
+}
+
+/** Internal approval only. Does not send, hold, book, or enable delivery. */
+export async function approveProposalRevisionAction(
+  formData: FormData,
+): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    {
+      success: "Proposal approved internally",
+      error: "Unable to approve proposal",
+      message: "Nothing was sent to the customer. Delivery stays gated.",
+    },
+    async (ctx) => {
+      await approveProposalRevisionInternal(ctx, db, {
+        revisionId: idSchema.parse(String(formData.get("revisionId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+        acknowledgeAdvisoryResources: String(formData.get("acknowledgeAdvisoryResources") ?? "") === "true",
+      });
+    },
+  );
+}
+
+export type ProposalOpsSummaryResult =
+  | { ok: true; summary: ProposalOpsSummary }
+  | { ok: false; message: string };
+
+/** Typed read: approval checklist, derived resource needs, and tax state for one revision. */
+export async function getProposalOpsSummaryAction(input: {
+  revisionId: string;
+  expectedVersion?: number;
+  acknowledgeAdvisoryResources?: boolean;
+}): Promise<ProposalOpsSummaryResult> {
+  try {
+    const ctx = await getRequestContext();
+    const summary = await getProposalOpsSummary(ctx, db, {
+      revisionId: idSchema.parse(input.revisionId),
+      expectedVersion: input.expectedVersion,
+      acknowledgeAdvisoryResources: input.acknowledgeAdvisoryResources === true,
+    });
+    return { ok: true, summary };
+  } catch (error) {
+    unstable_rethrow(error);
+    const result = toResult(error, "Unable to load readiness");
+    return { ok: false, message: result.ok ? "Unable to load readiness." : result.message };
   }
 }
 

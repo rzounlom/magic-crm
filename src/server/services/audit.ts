@@ -96,7 +96,13 @@ export type AuditAction =
   | "proposal.adhoc_created"
   | "proposal.adhoc_updated"
   | "proposal.revision_created"
-  | "proposal.totals_recalculated";
+  | "proposal.totals_recalculated"
+  | "proposal.revision_approved"
+  | "proposal.availability_checked"
+  | "proposal.itinerary_entry_added"
+  | "proposal.itinerary_entry_updated"
+  | "proposal.itinerary_entry_removed"
+  | "proposal.itinerary_reordered";
 
 type AuditMetadata = Record<string, string | number | boolean | null>;
 
