@@ -7,6 +7,10 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { parseDollarInputToCents } from "@/lib/event-planner/money";
 import {
+  PROPOSAL_PRESENTATION_CONTEXTS,
+  type CustomerProposalExperience,
+} from "@/modules/proposals/customer-contract";
+import {
   toCatalogProductView,
   toCustomerPreviewView,
   type ProposalCatalogCategoryView,
@@ -30,6 +34,7 @@ import {
   createProposalOption,
   duplicateProposalOption,
   ensureProposalSetForInquiry,
+  getCustomerProposalExperience,
   getProposalCustomerPreview,
   getProposalOpsSummary,
   listEligibleCatalogProducts,
@@ -634,5 +639,43 @@ export async function getProposalCustomerPreviewAction(input: {
     unstable_rethrow(error);
     const result = toResult(error, "Unable to load preview");
     return { ok: false, message: result.ok ? "Unable to load preview." : result.message };
+  }
+}
+
+export type ProposalCustomerExperienceResult =
+  | { ok: true; experience: CustomerProposalExperience }
+  | { ok: false; message: string };
+
+/**
+ * Multi-alternative customer-safe experience for employee internal preview.
+ * Never creates tokens, emails, HOLDs, bookings, or payment sessions.
+ */
+export async function getProposalCustomerExperienceAction(input: {
+  proposalSetId: string;
+  selectedOptionId?: string;
+  approvedOnly?: boolean;
+}): Promise<ProposalCustomerExperienceResult> {
+  try {
+    const ctx = await getRequestContext();
+    const proposalSetId = idSchema.parse(input.proposalSetId);
+    const approvedOnly = input.approvedOnly === true;
+    const experience = await getCustomerProposalExperience(ctx, db, {
+      proposalSetId,
+      approvedOnly,
+      selectedOptionId: input.selectedOptionId
+        ? idSchema.parse(input.selectedOptionId)
+        : null,
+      context: approvedOnly
+        ? PROPOSAL_PRESENTATION_CONTEXTS.INTERNAL_APPROVED
+        : PROPOSAL_PRESENTATION_CONTEXTS.INTERNAL_DRAFT,
+    });
+    return { ok: true, experience };
+  } catch (error) {
+    unstable_rethrow(error);
+    const result = toResult(error, "Unable to load customer experience");
+    return {
+      ok: false,
+      message: result.ok ? "Unable to load customer experience." : result.message,
+    };
   }
 }

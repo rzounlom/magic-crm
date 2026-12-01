@@ -128,6 +128,18 @@ export default defineConfig({
       },
     },
     {
+      name: "customer-proposals",
+      // Reuses existing administrator storage from a prior `pnpm test:e2e:auth` run.
+      // Declaring setup-auth as a hard dependency re-hits Clerk setup on every suite
+      // and amplifies intermittent Clerk API fetch failures during stacked Phase 13 gates.
+      testMatch: /customer-proposal\.acceptance\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: E2E_ROLE_STORAGE.administrator,
+      },
+    },
+    {
       name: "employee-admin",
       dependencies: ["setup-auth"],
       testMatch: /employee-.*\.spec\.ts/,

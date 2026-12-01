@@ -24,12 +24,12 @@ import { SecurityActionForm } from "@/components/layout/security-action-form";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import type { CustomerProposalExperience } from "@/modules/proposals/customer-contract";
 import {
   isRevisionEditable,
   isWpBaselineRevision,
   moveItem,
   type ProposalCatalogProductView,
-  type ProposalCustomerPreviewView,
   type ProposalInquiryContext,
   type ProposalItineraryEntryView,
   type ProposalLineView,
@@ -44,7 +44,7 @@ import {
   checkProposalAvailabilityAction,
   createProposalOptionAction,
   duplicateProposalOptionAction,
-  getProposalCustomerPreviewAction,
+  getProposalCustomerExperienceAction,
   getProposalOpsSummaryAction,
   recalculateProposalTotalsAction,
   removeItineraryEntryAction,
@@ -81,10 +81,15 @@ type PreviewState = {
   open: boolean;
   loading: boolean;
   error: string | null;
-  data: ProposalCustomerPreviewView | null;
+  experience: CustomerProposalExperience | null;
 };
 
-const CLOSED_PREVIEW: PreviewState = { open: false, loading: false, error: null, data: null };
+const CLOSED_PREVIEW: PreviewState = {
+  open: false,
+  loading: false,
+  error: null,
+  experience: null,
+};
 
 const fieldClass =
   "mt-1 block w-full rounded-[var(--radius-control)] border border-border bg-background px-3 py-2 text-sm font-normal text-foreground";
@@ -352,16 +357,20 @@ export function ProposalWorkspace({
   }
 
   async function openPreview() {
-    if (!selected) {
+    if (!selected || !set) {
       return;
     }
-    setPreview({ open: true, loading: true, error: null, data: null });
+    setPreview({ open: true, loading: true, error: null, experience: null });
     try {
-      const result = await getProposalCustomerPreviewAction({ proposalOptionId: selected.id });
+      const result = await getProposalCustomerExperienceAction({
+        proposalSetId: set.id,
+        selectedOptionId: selected.id,
+        approvedOnly: false,
+      });
       setPreview(
         result.ok
-          ? { open: true, loading: false, error: null, data: result.preview }
-          : { open: true, loading: false, error: result.message, data: null },
+          ? { open: true, loading: false, error: null, experience: result.experience }
+          : { open: true, loading: false, error: result.message, experience: null },
       );
     } catch (error) {
       unstable_rethrow(error);
@@ -369,7 +378,7 @@ export function ProposalWorkspace({
         open: true,
         loading: false,
         error: "Unable to load the preview. Try again.",
-        data: null,
+        experience: null,
       });
     }
   }
@@ -541,6 +550,13 @@ export function ProposalWorkspace({
                     <Button size="sm" variant="secondary" onClick={() => void openPreview()}>
                       Preview customer view
                     </Button>
+                    <a
+                      href={`/proposal-preview/${inquiry.inquiryId}`}
+                      className="inline-flex min-h-9 items-center rounded-[var(--radius-control)] border border-border bg-surface px-3 text-sm font-semibold text-foreground hover:border-primary/40"
+                      data-proposal-full-experience-link
+                    >
+                      Full customer page
+                    </a>
                     <Button
                       size="sm"
                       variant="destructive"
@@ -715,7 +731,7 @@ export function ProposalWorkspace({
         open={preview.open}
         loading={preview.loading}
         error={preview.error}
-        preview={preview.data}
+        experience={preview.experience}
         onClose={() => setPreview(CLOSED_PREVIEW)}
       />
 

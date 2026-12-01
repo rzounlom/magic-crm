@@ -21,6 +21,7 @@ vi.mock("@/server/actions/proposals", () => ({
   createProposalOptionAction: vi.fn(async () => ok),
   duplicateProposalOptionAction: vi.fn(async () => ok),
   getProposalCustomerPreviewAction: vi.fn(async () => ({ ok: false, message: "n/a" })),
+  getProposalCustomerExperienceAction: vi.fn(async () => ({ ok: false, message: "n/a" })),
   removeProposalLineAction: vi.fn(async () => ok),
   reorderProposalLinesAction: vi.fn(async () => ok),
   reorderProposalOptionsAction: vi.fn(async () => ok),

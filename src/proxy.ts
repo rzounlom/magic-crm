@@ -5,8 +5,12 @@ import { readClerkMiddlewareKeys } from "@/lib/auth/clerk-keys";
 
 const clerkKeys = readClerkMiddlewareKeys();
 
+function requiresEmployeeSession(pathname: string): boolean {
+  return pathname.startsWith("/app") || pathname.startsWith("/proposal-preview");
+}
+
 function passthrough(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/app")) {
+  if (requiresEmployeeSession(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
   }
 
@@ -15,7 +19,7 @@ function passthrough(request: NextRequest) {
 
 export default clerkKeys.configured
   ? clerkMiddleware(async (auth, request) => {
-      if (request.nextUrl.pathname.startsWith("/app")) {
+      if (requiresEmployeeSession(request.nextUrl.pathname)) {
         await auth.protect({
           unauthenticatedUrl: new URL("/sign-in", request.url).toString(),
         });
