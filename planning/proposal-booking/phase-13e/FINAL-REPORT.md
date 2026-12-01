@@ -78,7 +78,7 @@ Allowlisted fields only (business name, event context, alternatives, lines, itin
 | Build | **Pass** (`/proposal-preview/[inquiryId]`, `/synthetic/proposal-experience/[proposalSetId]`) |
 | Customer E2E `pnpm test:e2e:customer-proposals` | **2 passed** (workflow). Suite intentionally omits hard `setup-auth` dependency to avoid amplifying intermittent Clerk API fetch failures; requires a prior successful `pnpm test:e2e:auth`. |
 | Proposal E2E | **7 passed** |
-| Quote E2E | Intermittent Clerk `setup-auth` fetch failures observed during this phase; last clean Phase 13D run was **7 passed**. Re-run when Clerk API is healthy. |
+| Quote E2E | **6 passed / 1 failed** on re-run after Clerk recovered (admin dollar reload assertion against shared fixture pollution risk). Phase 13D clean baseline was **7 passed**. Not a customer-presentation regression. |
 | Employee E2E | Not re-run in full for 13E; 13D findings + targeted flake investigation documented above. |
 
 ---
