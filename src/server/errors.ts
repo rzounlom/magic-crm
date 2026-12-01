@@ -319,3 +319,57 @@ export class CatalogSyncError extends Error {
 export function isCatalogSyncError(error: unknown): error is CatalogSyncError {
   return error instanceof CatalogSyncError;
 }
+
+export const PROPOSAL_ERROR_CODES = [
+  "FORBIDDEN",
+  "NOT_FOUND",
+  "INVALID_INPUT",
+  "REVISION_NOT_EDITABLE",
+  "VERSION_CONFLICT",
+  "CROSS_TENANT",
+  "CATALOG_ITEM_INELIGIBLE",
+  "PRICING_INCOMPLETE",
+  "WP_BASELINE_CATALOG_MIX",
+  "ADHOC_FORBIDDEN",
+  "ADHOC_MATERIAL_EDIT_FORBIDDEN",
+  "INVALID_ORDERING",
+  "UNSUPPORTED_PRICING_METHOD",
+] as const;
+
+export type ProposalErrorCode = (typeof PROPOSAL_ERROR_CODES)[number];
+
+const PROPOSAL_USER_MESSAGES: Record<ProposalErrorCode, string> = {
+  FORBIDDEN: "You don't have permission to perform this proposal action.",
+  NOT_FOUND: "That proposal could not be found.",
+  INVALID_INPUT: "Check the proposal details and try again.",
+  REVISION_NOT_EDITABLE: "This proposal revision can no longer be edited. Create a new draft revision.",
+  VERSION_CONFLICT: "This proposal was updated by someone else. Reload the latest draft and try again.",
+  CROSS_TENANT: "That proposal does not belong to this organization.",
+  CATALOG_ITEM_INELIGIBLE: "That catalog item is not available for this proposal.",
+  PRICING_INCOMPLETE: "An authoritative price could not be resolved for that item.",
+  WP_BASELINE_CATALOG_MIX:
+    "This proposal uses the approved WordPress pricing baseline. Catalog prices cannot be mixed in silently.",
+  ADHOC_FORBIDDEN: "Only authorized administrators can create custom proposal line items.",
+  ADHOC_MATERIAL_EDIT_FORBIDDEN:
+    "Changing that custom item requires administrator authorization.",
+  INVALID_ORDERING: "The line item order is incomplete or includes unknown items.",
+  UNSUPPORTED_PRICING_METHOD: "That pricing method is not supported for automatic calculation yet.",
+};
+
+export class ProposalError extends Error {
+  readonly code: ProposalErrorCode;
+
+  constructor(code: ProposalErrorCode, message?: string) {
+    super(message ?? PROPOSAL_USER_MESSAGES[code]);
+    this.name = "ProposalError";
+    this.code = code;
+  }
+
+  get userMessage(): string {
+    return this.message;
+  }
+}
+
+export function isProposalError(error: unknown): error is ProposalError {
+  return error instanceof ProposalError;
+}

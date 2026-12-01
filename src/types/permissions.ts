@@ -13,6 +13,11 @@ export const PERMISSIONS = {
   CRM_QUOTES_APPROVE: "crm.quotes.approve",
   /** Change quote unit prices / totals away from the approved calculation baseline. */
   CRM_QUOTES_PRICE_OVERRIDE: "crm.quotes.price_override",
+  /**
+   * Create or materially edit administrator-authorized ad-hoc proposal line items.
+   * Not implied by price override or catalog.manage. Default system Administrators only.
+   */
+  CRM_PROPOSALS_CUSTOM_ITEMS_MANAGE: "crm.proposals.custom_items.manage",
   CRM_CUSTOMERS_VIEW: "crm.customers.view",
   CRM_CUSTOMERS_MANAGE: "crm.customers.manage",
   EVENTS_VIEW: "events.view",
@@ -76,6 +81,13 @@ const CATALOG: readonly PermissionCatalogEntry[] = [
     module: "crm",
     name: "Override quote pricing",
     description: "Change quote line prices away from the approved calculation baseline.",
+  },
+  {
+    key: PERMISSIONS.CRM_PROPOSALS_CUSTOM_ITEMS_MANAGE,
+    module: "crm",
+    name: "Manage proposal custom items",
+    description:
+      "Create or materially edit administrator-authorized ad-hoc proposal line items that are not catalog products.",
   },
   { key: PERMISSIONS.CRM_CUSTOMERS_VIEW, module: "crm", name: "View customers", description: "See customer records." },
   { key: PERMISSIONS.CRM_CUSTOMERS_MANAGE, module: "crm", name: "Manage customers", description: "Create and update customer records." },

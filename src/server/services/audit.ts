@@ -82,7 +82,19 @@ export type AuditAction =
   | "scheduling.hours_policy_verified"
   | "scheduling.hours_policy_demoted"
   | "scheduling.hours_exception_date_saved"
-  | "scheduling.hours_exception_date_deleted";
+  | "scheduling.hours_exception_date_deleted"
+  | "proposal.set_created"
+  | "proposal.option_created"
+  | "proposal.option_updated"
+  | "proposal.option_duplicated"
+  | "proposal.line_added"
+  | "proposal.line_updated"
+  | "proposal.line_removed"
+  | "proposal.lines_reordered"
+  | "proposal.adhoc_created"
+  | "proposal.adhoc_updated"
+  | "proposal.revision_created"
+  | "proposal.totals_recalculated";
 
 type AuditMetadata = Record<string, string | number | boolean | null>;
 

@@ -69,6 +69,10 @@ model Organization {
   operatingHoursWindows  LocationOperatingHoursWindow[]
   operatingHoursExceptions LocationOperatingHoursException[]
   operatingHoursStaffExceptions OperatingHoursStaffException[]
+  proposalSets            ProposalSet[]
+  proposalOptions         ProposalOption[]
+  proposalRevisions       ProposalRevision[]
+  proposalLineItems       ProposalLineItem[]
 
   @@index([onboardingStatus])
   @@map("organizations")
@@ -101,6 +105,7 @@ model Location {
   operatingHoursWindows  LocationOperatingHoursWindow[]
   operatingHoursExceptions LocationOperatingHoursException[]
   operatingHoursStaffExceptions OperatingHoursStaffException[]
+  proposalSets           ProposalSet[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, slug])
@@ -380,6 +385,10 @@ model UserProfile {
   inquirySeen                 InquirySeen[]
   operatingHoursExceptionsAuthorized OperatingHoursStaffException[] @relation("OperatingHoursStaffExceptionAuthorizedBy")
   operatingHoursExceptionsRevoked    OperatingHoursStaffException[] @relation("OperatingHoursStaffExceptionRevokedBy")
+  proposalSetsCreated                ProposalSet[]                  @relation("ProposalSetCreatedBy")
+  proposalOptionsCreated             ProposalOption[]               @relation("ProposalOptionCreatedBy")
+  proposalRevisionsCreated           ProposalRevision[]             @relation("ProposalRevisionCreatedBy")
+  proposalAdhocAuthorized            ProposalLineItem[]             @relation("ProposalLineItemAdhocAuthorizedBy")
 
   @@unique([organizationId, id])
   @@unique([organizationId, clerkUserId])
@@ -601,6 +610,7 @@ model Inquiry {
   aiUsage              AiUsage[]
   notificationSeen     InquirySeen[]
   operatingHoursStaffExceptions OperatingHoursStaffException[]
+  proposalSet          ProposalSet?
 
   @@unique([organizationId, id])
   @@index([organizationId, status, createdAt])
@@ -879,6 +889,7 @@ model Product {
   attractionInterestProducts AttractionInterestProduct[]
   taxClassifications ProductTaxClassification[]
   bundleTaxPolicy  ProductBundleTaxPolicy?
+  proposalLineItems ProposalLineItem[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, slug])
@@ -1309,4 +1320,135 @@ model AiUsage {
 
   @@index([organizationId, createdAt])
   @@map("ai_usage")
+}
+
+/// Employee-authored multi-option proposal collection for one inquiry. Additive; does not replace EventPlanRecommendation.
+model ProposalSet {
+  id                       String    @id @default(cuid(2))
+  organizationId           String
+  inquiryId                String
+  locationId               String?
+  recommendedOptionId      String?
+  archivedAt               DateTime?
+  createdByUserProfileId   String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inquiry      Inquiry      @relation(fields: [organizationId, inquiryId], references: [organizationId, id], onDelete: Restrict)
+  location     Location?    @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict)
+  createdBy    UserProfile? @relation("ProposalSetCreatedBy", fields: [organizationId, createdByUserProfileId], references: [organizationId, id], onDelete: Restrict)
+  options      ProposalOption[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, inquiryId])
+  @@index([organizationId, archivedAt])
+  @@map("proposal_sets")
+}
+
+/// One customer-facing alternative inside a proposal set. Labels are presentation, not fixed tiers.
+model ProposalOption {
+  id                       String    @id @default(cuid(2))
+  organizationId           String
+  proposalSetId            String
+  title                    String    @db.VarChar(160)
+  customerDescription      String?   @db.VarChar(4000)
+  internalNote             String?   @db.VarChar(2000)
+  displayOrder             Int
+  currentRevisionId        String?
+  archivedAt               DateTime?
+  createdByUserProfileId   String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  proposalSet  ProposalSet  @relation(fields: [organizationId, proposalSetId], references: [organizationId, id], onDelete: Restrict)
+  createdBy    UserProfile? @relation("ProposalOptionCreatedBy", fields: [organizationId, createdByUserProfileId], references: [organizationId, id], onDelete: Restrict)
+  revisions    ProposalRevision[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, proposalSetId, displayOrder])
+  @@map("proposal_options")
+}
+
+/// Immutable when status is APPROVED or SENT. Edits require a new DRAFT revision.
+model ProposalRevision {
+  id                       String    @id @default(cuid(2))
+  organizationId           String
+  proposalOptionId         String
+  revisionNumber           Int
+  /// DRAFT | APPROVED | SENT | SUPERSEDED
+  status                   String    @db.VarChar(24)
+  /// Optimistic concurrency token for draft edits.
+  version                  Int       @default(1)
+  eventDate                DateTime? @db.Date
+  startTime                String?   @db.VarChar(16)
+  endTime                  String?   @db.VarChar(16)
+  guestCount               Int?
+  currency                 String    @db.VarChar(3)
+  subtotalCents            Int       @default(0)
+  taxCents                 Int       @default(0)
+  totalCents               Int       @default(0)
+  depositPercentSnapshot   Int?
+  depositPreviewCents      Int?
+  /// e.g. approved_plugin_baseline | tenant_live | catalog | mixed | incomplete
+  pricingSource            String?   @db.VarChar(64)
+  pricingSourceVersion     String?   @db.VarChar(64)
+  /// WP baseline / catalog provenance diagnostics. Not customer-facing.
+  pricingProvenance        Json?
+  approvedAt               DateTime?
+  sentAt                   DateTime?
+  createdByUserProfileId   String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  option       ProposalOption @relation(fields: [organizationId, proposalOptionId], references: [organizationId, id], onDelete: Restrict)
+  createdBy    UserProfile? @relation("ProposalRevisionCreatedBy", fields: [organizationId, createdByUserProfileId], references: [organizationId, id], onDelete: Restrict)
+  lineItems    ProposalLineItem[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, proposalOptionId, revisionNumber])
+  @@index([organizationId, proposalOptionId, status])
+  @@map("proposal_revisions")
+}
+
+/// Catalog or administrator-authorized ad-hoc line. sortOrder is presentation order, not itinerary time.
+model ProposalLineItem {
+  id                            String   @id @default(cuid(2))
+  organizationId                String
+  proposalRevisionId            String
+  /// CATALOG | ADHOC
+  origin                        String   @db.VarChar(16)
+  productId                     String?
+  productSlugSnapshot           String?  @db.VarChar(80)
+  name                          String   @db.VarChar(160)
+  description                   String?  @db.VarChar(2000)
+  quantity                      Int      @default(1)
+  durationMinutes               Int?
+  unitLabel                     String?  @db.VarChar(40)
+  pricingMethod                 String?  @db.VarChar(48)
+  unitPriceCents                Int
+  extendedCents                 Int
+  /// catalog | approved_plugin_baseline | adhoc | override
+  pricingSource                 String   @db.VarChar(64)
+  pricingSourceVersion          String?  @db.VarChar(64)
+  taxTreatment                  String?  @db.VarChar(40)
+  sortOrder                     Int
+  overrideReason                String?  @db.VarChar(500)
+  adhocReason                   String?  @db.VarChar(500)
+  adhocAuthorizedByUserProfileId String?
+  adhocAuthorizedAt             DateTime?
+  createdAt                     DateTime @default(now())
+  updatedAt                     DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  revision     ProposalRevision @relation(fields: [organizationId, proposalRevisionId], references: [organizationId, id], onDelete: Cascade)
+  product      Product?     @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  adhocAuthorizedBy UserProfile? @relation("ProposalLineItemAdhocAuthorizedBy", fields: [organizationId, adhocAuthorizedByUserProfileId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, proposalRevisionId, sortOrder])
+  @@index([organizationId, productId])
+  @@map("proposal_line_items")
 }
