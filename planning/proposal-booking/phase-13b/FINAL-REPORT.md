@@ -103,4 +103,4 @@ Same as 13A defaults in use; confirm ad-hoc permission key, frozen custom-line d
 
 ## PR status
 
-Implementation PR: **leave OPEN** for review. Do not merge/deploy automatically.
+Implementation PR: [#34](https://github.com/rzounlom/magic-crm/pull/34) — **OPEN** (stacked on Phase 13A docs [#33](https://github.com/rzounlom/magic-crm/pull/33)). Do not merge/deploy automatically.
