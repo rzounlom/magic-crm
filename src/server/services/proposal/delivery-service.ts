@@ -58,6 +58,7 @@ import {
   PROPOSAL_COMMUNICATION_KINDS,
 } from "@/types/communications";
 import { PERMISSIONS } from "@/types/permissions";
+import { toEmployeeCheckoutView, type EmployeeCheckoutAttemptView } from "@/server/services/proposal/checkout-view";
 import {
   PROPOSAL_DELIVERY_MANIFEST_STATUSES,
   PROPOSAL_REVISION_STATUSES,
@@ -217,6 +218,9 @@ export function narrowExperienceToAlternatives(
     })),
     recommendedOptionId,
     selectedOptionId: recommendedOptionId,
+    optionalEnhancements: (experience.optionalEnhancements ?? []).filter((item) =>
+      bound.some((entry) => item.compatibleOptionIds.includes(entry.optionId)),
+    ),
   };
 }
 
@@ -865,6 +869,7 @@ export type ProposalInboundMessageView = {
 
 export type InquiryProposalCommunications = {
   manifests: ProposalDeliveryManifestView[];
+  checkoutAttempts: EmployeeCheckoutAttemptView[];
   events: ProposalCommunicationEventView[];
   requests: ProposalCustomerRequestView[];
   inboundMessages: ProposalInboundMessageView[];
@@ -891,7 +896,7 @@ export async function listInquiryProposalCommunications(
     throw new ProposalError("FORBIDDEN");
   }
   const where = { organizationId: ctx.organizationId, inquiryId: input.inquiryId };
-  const [manifests, events, requests, inbound] = await Promise.all([
+  const [manifests, events, requests, inbound, attempts] = await Promise.all([
     database.proposalDeliveryManifest.findMany({ where, orderBy: { createdAt: "desc" }, take: 50 }),
     database.communicationEvent.findMany({
       where: { ...where, kind: { in: [...PROPOSAL_COMMUNICATION_KINDS] } },
@@ -900,9 +905,11 @@ export async function listInquiryProposalCommunications(
     }),
     database.proposalCustomerRequest.findMany({ where, orderBy: { createdAt: "desc" }, take: 100 }),
     database.proposalInboundMessage.findMany({ where, orderBy: { createdAt: "desc" }, take: 50 }),
+    database.proposalCheckoutAttempt.findMany({ where, orderBy: { createdAt: "desc" }, take: 50 }),
   ]);
   return {
     manifests: manifests.map(toManifestView),
+    checkoutAttempts: attempts.map(toEmployeeCheckoutView),
     events: events.map((row) => ({
       id: row.id,
       kind: row.kind,

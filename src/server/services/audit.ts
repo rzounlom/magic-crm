@@ -111,7 +111,21 @@ export type AuditAction =
   | "proposal.customer_request_submitted"
   | "proposal.customer_request_responded"
   | "proposal.customer_request_resolved"
-  | "proposal.inbound_reply_accepted";
+  | "proposal.inbound_reply_accepted"
+  | "proposal.enhancement_added"
+  | "proposal.enhancement_removed"
+  | "proposal.enhancements_reordered"
+  | "proposal.checkout_initiated"
+  | "proposal.checkout_reserved"
+  | "proposal.checkout_payment_session_created"
+  | "proposal.checkout_payment_event"
+  | "proposal.checkout_confirmed"
+  | "proposal.checkout_failed"
+  | "proposal.checkout_canceled"
+  | "proposal.checkout_expired"
+  | "proposal.checkout_reconciliation_required"
+  | "proposal.checkout_confirmation_email_failed"
+  | "proposal.checkout_requests_resolved";
 
 type AuditMetadata = Record<string, string | number | boolean | null>;
 

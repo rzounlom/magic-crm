@@ -77,6 +77,9 @@ model Organization {
   proposalDeliveryManifests ProposalDeliveryManifest[]
   proposalCustomerRequests  ProposalCustomerRequest[]
   proposalInboundMessages   ProposalInboundMessage[]
+  proposalOptionalEnhancements ProposalOptionalEnhancement[]
+  proposalCheckoutAttempts  ProposalCheckoutAttempt[]
+  proposalPaymentEvents     ProposalPaymentEvent[]
 
   @@index([onboardingStatus])
   @@map("organizations")
@@ -620,6 +623,7 @@ model Inquiry {
   proposalDeliveryManifests ProposalDeliveryManifest[]
   proposalCustomerRequests  ProposalCustomerRequest[]
   proposalInboundMessages   ProposalInboundMessage[]
+  proposalCheckoutAttempts  ProposalCheckoutAttempt[]
 
   @@unique([organizationId, id])
   @@index([organizationId, status, createdAt])
@@ -899,6 +903,7 @@ model Product {
   taxClassifications ProductTaxClassification[]
   bundleTaxPolicy  ProductBundleTaxPolicy?
   proposalLineItems ProposalLineItem[]
+  proposalOptionalEnhancements ProposalOptionalEnhancement[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, slug])
@@ -1271,6 +1276,7 @@ model Booking {
   reservations ResourceReservation[]
   communicationEvents CommunicationEvent[]
   operatingHoursStaffExceptions OperatingHoursStaffException[]
+  proposalCheckoutAttempts ProposalCheckoutAttempt[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, inquiryId])
@@ -1431,6 +1437,8 @@ model ProposalRevision {
   approvedBy   UserProfile? @relation("ProposalRevisionApprovedBy", fields: [organizationId, approvedByUserProfileId], references: [organizationId, id], onDelete: Restrict)
   lineItems    ProposalLineItem[]
   itineraryEntries ProposalItineraryEntry[]
+  optionalEnhancements ProposalOptionalEnhancement[]
+  checkoutAttempts ProposalCheckoutAttempt[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, proposalOptionId, revisionNumber])
@@ -1550,6 +1558,7 @@ model ProposalDeliveryManifest {
   createdBy        UserProfile?              @relation("ProposalDeliveryManifestCreatedBy", fields: [organizationId, createdByUserProfileId], references: [organizationId, id], onDelete: Restrict)
   customerRequests ProposalCustomerRequest[]
   inboundMessages  ProposalInboundMessage[]
+  checkoutAttempts ProposalCheckoutAttempt[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, idempotencyKey])
@@ -1615,4 +1624,123 @@ model ProposalInboundMessage {
   @@index([organizationId, inquiryId, createdAt])
   @@index([organizationId, manifestId])
   @@map("proposal_inbound_messages")
+}
+
+/// Employee-configured optional add-on offered with one proposal revision (Phase 13G).
+/// References a catalog product only; prices are server-resolved and frozen with the revision.
+/// Editable only while the revision is DRAFT. Customer selections live on ProposalCheckoutAttempt.
+model ProposalOptionalEnhancement {
+  id                           String   @id @default(cuid(2))
+  organizationId               String
+  proposalRevisionId           String
+  productId                    String
+  name                         String   @db.VarChar(160)
+  description                  String?  @db.VarChar(2000)
+  unitLabel                    String?  @db.VarChar(40)
+  /// Integer cents for one enhancement unit (one catalog quote at the revision guest count).
+  unitPriceCents               Int
+  /// Tax added to the total per unit. 0 when tax is disabled or not collected.
+  unitTaxCents                 Int      @default(0)
+  pricingMethod                String?  @db.VarChar(48)
+  currency                     String   @db.VarChar(3)
+  minQuantity                  Int      @default(0)
+  maxQuantity                  Int      @default(1)
+  defaultQuantity              Int      @default(0)
+  durationMinutes              Int?
+  displayOrder                 Int
+  taxTreatment                 String?  @db.VarChar(40)
+  resourceRequirementsSnapshot Json?
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  revision     ProposalRevision @relation(fields: [organizationId, proposalRevisionId], references: [organizationId, id], onDelete: Cascade)
+  product      Product          @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, proposalRevisionId, productId])
+  @@index([organizationId, proposalRevisionId, displayOrder])
+  @@map("proposal_optional_enhancements")
+}
+
+/// Customer checkout lifecycle for one issued manifest alternative (Phase 13G, synthetic only).
+/// INITIATED | VALIDATED | RESERVED | PAYMENT_PENDING | PAYMENT_VERIFIED | CONFIRMED |
+/// FAILED | CANCELED | EXPIRED | RECONCILIATION_REQUIRED.
+/// At most one RESERVED/PAYMENT_PENDING/PAYMENT_VERIFIED attempt per inquiry
+/// (partial unique index `proposal_checkout_attempts_active_inquiry_unique`).
+model ProposalCheckoutAttempt {
+  id                         String    @id @default(cuid(2))
+  organizationId             String
+  locationId                 String?
+  inquiryId                  String
+  manifestId                 String
+  proposalRevisionId         String
+  proposalOptionId           String
+  status                     String    @db.VarChar(32)
+  /// Customer enhancement selections (enhancement id + product id + quantity). Never mutates the revision.
+  selectedEnhancements       Json
+  /// Integer-cent totals computed on the server from the issued snapshot.
+  financialSnapshot          Json
+  /// Synthetic policy fixture version + acknowledgedAt.
+  policyAcknowledgment       Json?
+  /// DEPOSIT | FULL
+  paymentOption              String    @db.VarChar(16)
+  amountDueCents             Int
+  currency                   String    @db.VarChar(3)
+  reservationGroupId         String?   @db.VarChar(64)
+  holdExpiresAt              DateTime?
+  paymentSessionId           String?   @db.VarChar(120)
+  paymentProvider            String?   @db.VarChar(32)
+  paymentStatus              String?   @db.VarChar(32)
+  verifiedPaymentAmountCents Int?
+  verifiedPaymentCurrency    String?   @db.VarChar(3)
+  verifiedPaymentAt          DateTime?
+  providerEventId            String?   @db.VarChar(160)
+  bookingId                  String?
+  idempotencyKey             String    @db.VarChar(120)
+  failureCode                String?   @db.VarChar(64)
+  failureMessage             String?   @db.VarChar(500)
+  /// sha256 of the customer access token used to start checkout. Never the raw token.
+  accessTokenHash            String?   @db.VarChar(128)
+  expiresAt                  DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  organization  Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inquiry       Inquiry                  @relation(fields: [organizationId, inquiryId], references: [organizationId, id], onDelete: Restrict)
+  manifest      ProposalDeliveryManifest @relation(fields: [organizationId, manifestId], references: [organizationId, id], onDelete: Restrict)
+  revision      ProposalRevision         @relation(fields: [organizationId, proposalRevisionId], references: [organizationId, id], onDelete: Restrict)
+  booking       Booking?                 @relation(fields: [organizationId, bookingId], references: [organizationId, id], onDelete: Restrict)
+  paymentEvents ProposalPaymentEvent[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, idempotencyKey])
+  @@unique([organizationId, paymentSessionId])
+  @@index([organizationId, inquiryId, createdAt])
+  @@index([organizationId, status])
+  @@index([organizationId, manifestId])
+  @@map("proposal_checkout_attempts")
+}
+
+/// Idempotent record of verified payment-provider events. Duplicate provider event ids are no-ops.
+model ProposalPaymentEvent {
+  id                String   @id @default(cuid(2))
+  organizationId    String
+  checkoutAttemptId String
+  providerEventId   String   @db.VarChar(160)
+  sessionId         String   @db.VarChar(120)
+  status            String   @db.VarChar(32)
+  amountCents       Int
+  currency          String   @db.VarChar(3)
+  payload           Json
+  processedAt       DateTime?
+  createdAt         DateTime @default(now())
+
+  organization    Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  checkoutAttempt ProposalCheckoutAttempt @relation(fields: [organizationId, checkoutAttemptId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, providerEventId])
+  @@index([organizationId, checkoutAttemptId, createdAt])
+  @@map("proposal_payment_events")
 }

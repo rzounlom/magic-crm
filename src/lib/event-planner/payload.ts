@@ -81,6 +81,7 @@ export function readEventPlanPayload(value: unknown): EventPlanPayload {
     selectionAvailability: payload.selectionAvailability,
     wpQuoteDraft: payload.wpQuoteDraft,
     employeeApprovedQuote: payload.employeeApprovedQuote,
+    proposalCheckout: payload.proposalCheckout,
   };
 }
 

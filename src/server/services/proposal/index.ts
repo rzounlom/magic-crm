@@ -124,3 +124,31 @@ export {
   signInboundPayload,
   verifyInboundSignature,
 } from "@/server/services/proposal/inbound-email-foundation";
+export {
+  addOptionalEnhancement,
+  listRevisionEnhancements,
+  removeOptionalEnhancement,
+  reorderOptionalEnhancements,
+} from "@/server/services/proposal/optional-enhancements";
+export {
+  CHECKOUT_ELIGIBILITY_CODES,
+  cancelProposalCheckout,
+  checkoutHoldMinutes,
+  confirmProposalCheckoutBooking,
+  evaluateAlternativeCheckoutEligibility,
+  evaluateCheckoutEnvironment,
+  expireStaleCheckoutAttempts,
+  getCustomerCheckoutState,
+  getProposalCheckoutAttempt,
+  initiateProposalCheckout,
+  isFullPaymentAllowed,
+  processSyntheticPaymentEvent,
+  quoteProposalCheckout,
+  submitSyntheticPaymentOutcome,
+  summarizeCheckoutReconciliation,
+  type CheckoutEligibility,
+  type CustomerCheckoutAttemptView,
+  type CustomerCheckoutFinancials,
+  type CustomerCheckoutState,
+} from "@/server/services/proposal/checkout-service";
+export { toEmployeeCheckoutView, type EmployeeCheckoutAttemptView } from "@/server/services/proposal/checkout-view";

@@ -16,6 +16,7 @@ import {
   toJsonValue,
 } from "@/server/services/proposal/availability";
 import { copyItineraryEntries } from "@/server/services/proposal/itinerary";
+import { copyOptionalEnhancements } from "@/server/services/proposal/optional-enhancements";
 import { recalculateProposalMoney } from "@/server/services/proposal/recalc";
 import {
   computeProposalTax,
@@ -419,6 +420,7 @@ export async function getProposalSet(
             include: {
               lineItems: { orderBy: { sortOrder: "asc" } },
               itineraryEntries: { orderBy: { sortOrder: "asc" } },
+              optionalEnhancements: { orderBy: { displayOrder: "asc" } },
             },
           },
         },
@@ -502,6 +504,86 @@ export async function listProposalCatalogCategories(
   });
 }
 
+type CatalogProductForQuote = {
+  id: string;
+  slug: string;
+  name: string;
+  kind: string;
+  audience: string;
+  durationMinutes: number | null;
+  minGuests: number | null;
+  maxGuests: number | null;
+  weekendOnly: boolean;
+  fulfillmentGroup: string | null;
+  prices: Parameters<typeof catalogPriceFromRow>[0][];
+};
+
+/**
+ * Authoritative catalog price for `quantity` of a product on one revision (server-resolved only).
+ * Fixed/platter/combo strategies scale by explicit quantity; per-guest strategies price the group.
+ */
+export function quoteCatalogProductForRevision(input: {
+  product: CatalogProductForQuote;
+  revision: { eventDate: Date | null; startTime: string | null; guestCount: number | null };
+  timeZone: string;
+  quantity: number;
+  durationMinutes?: number | null;
+}): { unitPriceCents: number; extendedCents: number; unitLabel: string | null; pricingMethod: string | null } {
+  const { product, revision } = input;
+  const eventDate =
+    revision.eventDate instanceof Date
+      ? revision.eventDate.toISOString().slice(0, 10)
+      : null;
+  // Guest count is not a duration. Fall back to the catalog duration, then one hour.
+  const durationMinutes = input.durationMinutes ?? product.durationMinutes ?? 60;
+  const quote = priceProduct(
+    {
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      kind: product.kind,
+      audience: product.audience,
+      durationMinutes: product.durationMinutes,
+      minGuests: product.minGuests,
+      maxGuests: product.maxGuests,
+      weekendOnly: product.weekendOnly,
+      fulfillmentGroup: product.fulfillmentGroup,
+      serving: null,
+      prices: product.prices.map(catalogPriceFromRow),
+    },
+    {
+      guestCount: revision.guestCount && revision.guestCount > 0 ? revision.guestCount : input.quantity,
+      eventDate,
+      startTime: revision.startTime,
+      timeZone: input.timeZone,
+      durationMinutes: typeof durationMinutes === "number" && durationMinutes > 0 ? durationMinutes : 60,
+    },
+  );
+  if (!quote.pricingComplete || quote.lineItems.length === 0) {
+    throw new ProposalError("PRICING_INCOMPLETE");
+  }
+  const primary = quote.lineItems[0]!;
+  const strategy = product.prices[0]?.strategy ?? "";
+  const scalesByExplicitQuantity =
+    strategy.includes("FIXED") ||
+    strategy === "FOOD_PER_PLATTER" ||
+    strategy === "FOOD_PER_COMBO";
+  const unitPriceCents = primary.unitPriceCents;
+  const extendedCents = scalesByExplicitQuantity
+    ? unitPriceCents * input.quantity
+    : quote.totalCents;
+  // Never invent a zero for incomplete quotes; pricingComplete already gated above.
+  if (extendedCents < 0) {
+    throw new ProposalError("PRICING_INCOMPLETE");
+  }
+  return {
+    unitPriceCents,
+    extendedCents,
+    unitLabel: primary.unitLabel ?? null,
+    pricingMethod: product.prices[0]?.strategy ?? null,
+  };
+}
+
 export async function addCatalogLineItem(
   ctx: RequestContext,
   database: Db,
@@ -548,52 +630,13 @@ export async function addCatalogLineItem(
     select: { depositPercent: true, timezone: true },
   });
 
-  const eventDate =
-    revision.eventDate instanceof Date
-      ? revision.eventDate.toISOString().slice(0, 10)
-      : null;
-  // Guest count is not a duration. Fall back to the catalog duration, then one hour.
-  const durationMinutes = input.durationMinutes ?? product.durationMinutes ?? 60;
-  const quote = priceProduct(
-    {
-      id: product.id,
-      slug: product.slug,
-      name: product.name,
-      kind: product.kind,
-      audience: product.audience,
-      durationMinutes: product.durationMinutes,
-      minGuests: product.minGuests,
-      maxGuests: product.maxGuests,
-      weekendOnly: product.weekendOnly,
-      fulfillmentGroup: product.fulfillmentGroup,
-      serving: null,
-      prices: product.prices.map(catalogPriceFromRow),
-    },
-    {
-      guestCount: revision.guestCount && revision.guestCount > 0 ? revision.guestCount : input.quantity,
-      eventDate,
-      startTime: revision.startTime,
-      timeZone: org.timezone,
-      durationMinutes: typeof durationMinutes === "number" && durationMinutes > 0 ? durationMinutes : 60,
-    },
-  );
-  if (!quote.pricingComplete || quote.lineItems.length === 0) {
-    throw new ProposalError("PRICING_INCOMPLETE");
-  }
-  const primary = quote.lineItems[0]!;
-  const strategy = product.prices[0]?.strategy ?? "";
-  const scalesByExplicitQuantity =
-    strategy.includes("FIXED") ||
-    strategy === "FOOD_PER_PLATTER" ||
-    strategy === "FOOD_PER_COMBO";
-  const unitPriceCents = primary.unitPriceCents;
-  const extendedCents = scalesByExplicitQuantity
-    ? unitPriceCents * input.quantity
-    : quote.totalCents;
-  if (extendedCents < 0) {
-    throw new ProposalError("PRICING_INCOMPLETE");
-  }
-  // Never invent a zero for incomplete quotes; pricingComplete already gated above.
+  const { unitPriceCents, extendedCents, unitLabel } = quoteCatalogProductForRevision({
+    product,
+    revision,
+    timeZone: org.timezone,
+    quantity: input.quantity,
+    durationMinutes: input.durationMinutes,
+  });
 
   const sortOrder =
     revision.lineItems.reduce((max, row) => Math.max(max, row.sortOrder), -1) + 1;
@@ -609,7 +652,7 @@ export async function addCatalogLineItem(
       description: product.shortDescription,
       quantity: input.quantity,
       durationMinutes: input.durationMinutes ?? product.durationMinutes,
-      unitLabel: primary.unitLabel ?? null,
+      unitLabel,
       pricingMethod: product.prices[0]?.strategy ?? null,
       unitPriceCents,
       extendedCents,
@@ -997,6 +1040,11 @@ export async function duplicateProposalOption(
       toRevisionId: revision.id,
       lineIdMap,
     });
+    await copyOptionalEnhancements(tx, {
+      organizationId: ctx.organizationId,
+      fromRevisionId: sourceRevision.id,
+      toRevisionId: revision.id,
+    });
     await tx.proposalOption.update({
       where: { id: option.id },
       data: { currentRevisionId: revision.id },
@@ -1105,6 +1153,11 @@ export async function createDraftRevisionFrom(
       fromRevisionId: from.id,
       toRevisionId: revision.id,
       lineIdMap,
+    });
+    await copyOptionalEnhancements(tx, {
+      organizationId: ctx.organizationId,
+      fromRevisionId: from.id,
+      toRevisionId: revision.id,
     });
     await tx.proposalOption.update({
       where: { id: input.proposalOptionId },

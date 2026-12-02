@@ -34,7 +34,8 @@ function EmployeeDashboard({ dashboard }: { dashboard: EmployeeDashboardReady })
     ? attention.awaitingStaffReview +
       attention.pendingConfirmation +
       attention.unreadCount +
-      attention.proposalRequests.openCount
+      attention.proposalRequests.openCount +
+      attention.checkoutReconciliation.count
     : 0;
   const showAttention = dashboard.canViewInquiries && attention != null;
   const todayBookings = dashboard.todayBookings;
@@ -107,6 +108,14 @@ function EmployeeDashboard({ dashboard }: { dashboard: EmployeeDashboardReady })
                     title="Proposal requests"
                     detail="Customer questions or changes awaiting a reply"
                     href={attention.proposalRequests.href}
+                  />
+                ) : null}
+                {attention.checkoutReconciliation.count > 0 ? (
+                  <AttentionTile
+                    count={attention.checkoutReconciliation.count}
+                    title="Checkout reconciliation"
+                    detail="Synthetic payments received without a confirmed booking"
+                    href={attention.checkoutReconciliation.href}
                   />
                 ) : null}
               </div>

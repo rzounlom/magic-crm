@@ -9,6 +9,7 @@ import {
   loadRevisionOpsContext,
   toJsonValue,
 } from "@/server/services/proposal/availability";
+import { listRevisionEnhancements } from "@/server/services/proposal/optional-enhancements";
 import { describeResourceRequirement } from "@/server/services/proposal/resources";
 import {
   computeProposalTax,
@@ -305,6 +306,7 @@ export async function approveProposalRevisionInternal(
     );
   }
 
+  const optionalEnhancements = await listRevisionEnhancements(database, ctx.organizationId, revision.id);
   const approvedAt = new Date();
   const snapshot = {
     schemaVersion: 1,
@@ -382,6 +384,8 @@ export async function approveProposalRevisionInternal(
       allocatesInventory: false,
     },
     readiness: readiness.items.map((item) => ({ key: item.key, ok: item.ok })),
+    // Frozen checkout price authority for customer-selectable add-ons (Phase 13G).
+    optionalEnhancements,
   };
 
   const updated = await database.proposalRevision.updateMany({

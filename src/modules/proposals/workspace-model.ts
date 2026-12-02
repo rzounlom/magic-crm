@@ -30,6 +30,18 @@ export type ProposalLineView = {
   sortOrder: number;
 };
 
+/** Customer-selectable add-on attached to a revision. Never part of the base totals. */
+export type ProposalEnhancementView = {
+  id: string;
+  name: string;
+  unitLabel: string | null;
+  unitPriceCents: number;
+  unitTaxCents: number;
+  minQuantity: number;
+  maxQuantity: number;
+  defaultQuantity: number;
+};
+
 export type ProposalItineraryEntryView = {
   id: string;
   kind: ProposalItineraryKind;
@@ -77,6 +89,7 @@ export type ProposalRevisionView = {
   lines: ProposalLineView[];
   /** Chronological schedule. Independent of `lines` order. */
   itinerary: ProposalItineraryEntryView[];
+  enhancements: ProposalEnhancementView[];
 };
 
 export type ProposalOptionView = {
@@ -220,7 +233,10 @@ type RevisionRow = {
   availabilityResult?: unknown;
   lineItems: LineRow[];
   itineraryEntries?: ItineraryRow[];
+  optionalEnhancements?: EnhancementRow[];
 };
+
+type EnhancementRow = ProposalEnhancementView & { displayOrder: number };
 
 type OptionRow = {
   id: string;
@@ -351,6 +367,18 @@ function mapRevision(row: RevisionRow): ProposalRevisionView {
     itinerary: [...(row.itineraryEntries ?? [])]
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map(mapItinerary),
+    enhancements: [...(row.optionalEnhancements ?? [])]
+      .sort((a, b) => a.displayOrder - b.displayOrder)
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        unitLabel: item.unitLabel,
+        unitPriceCents: item.unitPriceCents,
+        unitTaxCents: item.unitTaxCents,
+        minQuantity: item.minQuantity,
+        maxQuantity: item.maxQuantity,
+        defaultQuantity: item.defaultQuantity,
+      })),
   };
 }
 

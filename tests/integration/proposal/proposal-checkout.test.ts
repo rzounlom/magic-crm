@@ -1,0 +1,505 @@
+import { afterAll, afterEach, describe, expect, it } from "vitest";
+
+import { createMemoryRateLimiter } from "@/lib/ai/rate-limiter";
+import { createPaymentProvider, SYNTHETIC_PAYMENT_OUTCOMES } from "@/server/payments/payment-provider";
+import { resolveRequestContext } from "@/server/request-context";
+import { createPublicInquiry } from "@/server/services/inquiry-service";
+import { provisionOrganization } from "@/server/services/provision-organization";
+import {
+  addCatalogLineItem,
+  addOptionalEnhancement,
+  approveProposalRevisionInternal,
+  checkProposalRevisionAvailability,
+  createProposalOption,
+  ensureProposalSetForInquiry,
+  getCustomerCheckoutState,
+  getIssuedExperienceByAccessToken,
+  getProposalCheckoutAttempt,
+  getProposalSet,
+  initiateProposalCheckout,
+  issueSyntheticProposalDelivery,
+  prepareDeliveryManifest,
+  processSyntheticPaymentEvent,
+  revokeManifestAccess,
+  submitProposalCustomerRequest,
+  submitSyntheticPaymentOutcome,
+} from "@/server/services/proposal";
+import { checkoutHoldReason } from "@/server/services/proposal/checkout-service";
+import { SYNTHETIC_CHECKOUT_POLICY_VERSION } from "@/modules/proposals/checkout-policy";
+import { PRODUCT_KINDS, PRODUCT_PRICE_STRATEGIES, PRODUCT_QUANTITY_RULES } from "@/types/catalog";
+import { RESOURCE_RESERVATION_SOURCES, RESOURCE_RESERVATION_STATUSES } from "@/types/resource-schedule";
+import { deleteTestOrganizations } from "../../helpers/cleanup-test-organizations";
+import { futureEventDate } from "../../helpers/future-event-date";
+import { assertTestDatabaseClient, createTestPrismaClient } from "../../helpers/test-database";
+
+const db = createTestPrismaClient();
+assertTestDatabaseClient(db);
+const createdOrganizationIds: string[] = [];
+const limiter = createMemoryRateLimiter();
+const EVENT_DATE = futureEventDate(40);
+const T = 240_000;
+const SECRET = "integration-synthetic-payment-secret";
+
+afterEach(async () => {
+  await deleteTestOrganizations(db, createdOrganizationIds);
+  createdOrganizationIds.length = 0;
+}, 90_000);
+
+afterAll(async () => {
+  await db.$disconnect();
+});
+
+type Tenant = Awaited<ReturnType<typeof provisionTenant>>;
+
+async function provisionTenant(name: string, laneUnits = 1) {
+  const result = await provisionOrganization(
+    {
+      clerkUserId: `user_checkout_${crypto.randomUUID()}`,
+      clerkOrganizationId: `clerk_org_checkout_${crypto.randomUUID()}`,
+      organizationName: name,
+      organizationSlug: `${name.toLowerCase().replace(/\s+/g, "-")}-${crypto.randomUUID()}`,
+      isClerkOrganizationAdmin: true,
+    },
+    db,
+  );
+  createdOrganizationIds.push(result.organizationId);
+  await db.organization.update({ where: { id: result.organizationId }, data: { depositPercent: 25 } });
+  const organization = await db.organization.findFirstOrThrow({
+    where: { id: result.organizationId },
+    include: { locations: true },
+  });
+  const locationId = organization.locations[0]!.id;
+  const profile = await db.userProfile.findFirstOrThrow({ where: { id: result.userProfileId } });
+  const ctx = await resolveRequestContext(
+    { clerkUserId: profile.clerkUserId, clerkOrganizationId: organization.clerkOrganizationId },
+    db,
+  );
+  const category = await db.productCategory.create({
+    data: { organizationId: organization.id, slug: "general", name: "General", sortOrder: 0 },
+  });
+  const product = async (slug: string, name: string, amountCents: number, durationMinutes: number | null) => {
+    const row = await db.product.create({
+      data: {
+        organizationId: organization.id,
+        locationId,
+        categoryId: category.id,
+        slug,
+        name,
+        kind: PRODUCT_KINDS.ADD_ON,
+        audience: "ALL",
+        durationMinutes,
+        active: true,
+        sortOrder: 0,
+      },
+    });
+    await db.productPrice.create({
+      data: {
+        organizationId: organization.id,
+        productId: row.id,
+        strategy: PRODUCT_PRICE_STRATEGIES.FOOD_FIXED_SET,
+        amountCents,
+        unitLabel: "each",
+      },
+    });
+    return row;
+  };
+  const lane = await product("lane", "Bowling lane", 10_000, 60);
+  const pizza = await product("pizza", "Pizza", 2_000, null);
+  const laneType = await db.resourceType.create({
+    data: { organizationId: organization.id, name: "Lane", slug: "lane", inventoryConfigured: true },
+  });
+  const lanes = [];
+  for (let index = 0; index < laneUnits; index += 1) {
+    lanes.push(
+      await db.resource.create({
+        data: {
+          organizationId: organization.id,
+          resourceTypeId: laneType.id,
+          locationId,
+          name: `Lane ${index + 1}`,
+          displayOrder: index + 1,
+        },
+      }),
+    );
+  }
+  await db.productResourceRequirement.create({
+    data: {
+      organizationId: organization.id,
+      productId: lane.id,
+      resourceTypeId: laneType.id,
+      quantityRule: PRODUCT_QUANTITY_RULES.FIXED,
+      quantity: 1,
+      durationMinutes: 60,
+    },
+  });
+  const policy = await db.locationOperatingHoursPolicy.create({
+    data: {
+      organizationId: organization.id,
+      locationId,
+      verificationStatus: "VERIFIED",
+      approvedAt: new Date("2026-10-01T00:00:00.000Z"),
+      approvedByNote: "Synthetic test approval",
+    },
+  });
+  await db.locationOperatingHoursWindow.createMany({
+    data: [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
+      organizationId: organization.id,
+      locationId,
+      policyId: policy.id,
+      dayOfWeek,
+      startMinute: 6 * 60,
+      endMinute: 24 * 60,
+    })),
+  });
+  const env = {
+    NODE_ENV: "test",
+    MAGICCRM_SYNTHETIC_PROPOSAL_EXPERIENCE: "1",
+    MAGICCRM_SYNTHETIC_DELIVERY_ORGANIZATION_IDS: organization.id,
+    MAGICCRM_SYNTHETIC_CHECKOUT: "1",
+    MAGICCRM_SYNTHETIC_PAYMENT_SECRET: SECRET,
+    EMAIL_PROVIDER: "capture",
+    APP_URL: "http://localhost:3000",
+  };
+  return { ctx, organization, locationId, laneId: lane.id, pizzaId: pizza.id, lanes, env };
+}
+
+async function issuedProposal(tenant: Tenant, options: { withEnhancement?: boolean } = {}) {
+  const inquiry = await createPublicInquiry(
+    db,
+    {
+      organizationSlug: tenant.organization.slug,
+      rateLimitKey: `${tenant.organization.slug}:${crypto.randomUUID()}`,
+      firstName: "Pat",
+      lastName: "Customer",
+      email: `pat.${crypto.randomUUID()}@example.com`,
+      eventType: "Private Group",
+      preferredDate: EVENT_DATE,
+      startTime: "16:00",
+      guestCount: 20,
+      guestMix: "mostly_adults",
+      desiredDurationMinutes: 120,
+      budgetBand: "1500_3000",
+      eventGoal: "Celebration",
+      diningPreference: "pizza_light",
+      spacePreference: "no_preference",
+      attractionInterestIds: [],
+      attractionMode: "recommend",
+      submissionId: `sub_${crypto.randomUUID()}`,
+    },
+    undefined,
+    limiter,
+  );
+  const set = await ensureProposalSetForInquiry(tenant.ctx, db, { inquiryId: inquiry.inquiryId });
+  const option = await createProposalOption(tenant.ctx, db, { proposalSetId: set.id, title: "Lanes" });
+  const loaded = await getProposalSet(tenant.ctx, db, { proposalSetId: set.id });
+  const revisionId = loaded.options.find((row) => row.id === option.id)!.revisions[0]!.id;
+  const version = async () => (await db.proposalRevision.findFirstOrThrow({ where: { id: revisionId } })).version;
+  await addCatalogLineItem(tenant.ctx, db, { revisionId, productId: tenant.laneId, quantity: 1, expectedVersion: await version() });
+  if (options.withEnhancement) {
+    await addOptionalEnhancement(tenant.ctx, db, {
+      revisionId,
+      productId: tenant.pizzaId,
+      expectedVersion: await version(),
+      minQuantity: 0,
+      maxQuantity: 5,
+      defaultQuantity: 0,
+    });
+  }
+  await checkProposalRevisionAvailability(tenant.ctx, db, { revisionId, expectedVersion: await version() });
+  await approveProposalRevisionInternal(tenant.ctx, db, { revisionId, expectedVersion: await version() });
+  const prepared = await prepareDeliveryManifest(tenant.ctx, db, {
+    proposalSetId: set.id,
+    optionIds: [option.id],
+    subject: "Your proposal",
+    introduction: null,
+    env: tenant.env,
+  });
+  const issued = await issueSyntheticProposalDelivery(tenant.ctx, db, { manifestId: prepared.id, env: tenant.env });
+  if (issued.status !== "issued") throw new Error(`expected issued, got ${issued.status}`);
+  const token = decodeURIComponent(new URL(issued.accessUrl).pathname.split("/").pop() ?? "");
+  return { inquiryId: inquiry.inquiryId, optionId: option.id, revisionId, manifestId: prepared.id, token };
+}
+
+function startInput(tenant: Tenant, proposal: { token: string; optionId: string }, overrides: Partial<Parameters<typeof initiateProposalCheckout>[1]> = {}) {
+  return {
+    token: proposal.token,
+    optionId: proposal.optionId,
+    selections: [],
+    paymentOption: "DEPOSIT",
+    policyVersion: SYNTHETIC_CHECKOUT_POLICY_VERSION,
+    policyAccepted: true,
+    idempotencyKey: `idem_${crypto.randomUUID()}`,
+    env: tenant.env,
+    ...overrides,
+  };
+}
+
+async function activeHolds(organizationId: string, inquiryId: string) {
+  return db.resourceReservation.findMany({
+    where: { organizationId, inquiryId, status: RESOURCE_RESERVATION_STATUSES.HOLD, releasedAt: null },
+  });
+}
+
+describe("proposal checkout (postgres)", () => {
+  it(
+    "reserves, verifies a synthetic payment, and confirms one booking through the booking engine",
+    async () => {
+      const tenant = await provisionTenant("Checkout Happy");
+      const proposal = await issuedProposal(tenant, { withEnhancement: true });
+      const access = await getIssuedExperienceByAccessToken(db, proposal.token, { env: tenant.env });
+      if (access.status !== "ok") throw new Error(access.status);
+      const [enhancement] = access.experience.optionalEnhancements;
+      expect(enhancement).toMatchObject({ name: "Pizza", unitPriceCents: 2_000, compatibleOptionIds: [proposal.optionId] });
+      expect(JSON.stringify(access.experience.optionalEnhancements)).not.toContain("productId");
+
+      const state = await getCustomerCheckoutState(db, { token: proposal.token, env: tenant.env });
+      expect(state.environment).toEqual({ eligible: true });
+      expect(state.alternatives[proposal.optionId]).toEqual({ eligible: true });
+
+      const input = startInput(tenant, proposal, {
+        selections: [{ enhancementId: enhancement!.enhancementId, quantity: 2 }],
+      });
+      const attempt = await initiateProposalCheckout(db, input);
+      expect(attempt.status).toBe("PAYMENT_PENDING");
+      expect(attempt.financials).toMatchObject({ baseSubtotalCents: 10_000, enhancementsSubtotalCents: 4_000, totalCents: 14_000 });
+      expect(attempt.financials?.amountDueTodayCents).toBe(3_500);
+      const holds = await activeHolds(tenant.organization.id, proposal.inquiryId);
+      expect(holds).toHaveLength(1);
+      expect(holds[0]!.reason).toBe(checkoutHoldReason(attempt.id));
+
+      // Replaying the same idempotency key returns the same attempt.
+      expect((await initiateProposalCheckout(db, input)).id).toBe(attempt.id);
+
+      const request = await submitProposalCustomerRequest(
+        db,
+        { token: proposal.token, kind: "QUESTION", message: "Is parking free?" },
+        { env: tenant.env },
+      );
+
+      const confirmed = await submitSyntheticPaymentOutcome(db, {
+        token: proposal.token,
+        attemptId: attempt.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+        env: tenant.env,
+      });
+      expect(confirmed.status).toBe("CONFIRMED");
+      expect(confirmed.bookingNumber).toBeTruthy();
+
+      const booking = await db.booking.findFirstOrThrow({ where: { organizationId: tenant.organization.id, inquiryId: proposal.inquiryId } });
+      expect(booking).toMatchObject({ status: "CONFIRMED", totalCents: 14_000, depositPaidCents: 3_500 });
+      expect(booking.payload).toMatchObject({
+        proposalCheckout: { checkoutAttemptId: attempt.id, manifestId: proposal.manifestId, synthetic: true },
+      });
+      const booked = await db.resourceReservation.findMany({
+        where: { organizationId: tenant.organization.id, inquiryId: proposal.inquiryId, status: RESOURCE_RESERVATION_STATUSES.BOOKED, releasedAt: null },
+      });
+      expect(booked).toHaveLength(1);
+      expect(booked[0]!.id).toBe(holds[0]!.id);
+      expect(await activeHolds(tenant.organization.id, proposal.inquiryId)).toHaveLength(0);
+
+      const email = await db.communicationEvent.findFirstOrThrow({
+        where: { organizationId: tenant.organization.id, kind: "PROPOSAL_BOOKING_CONFIRMATION" },
+      });
+      expect(email).toMatchObject({ status: "SENT", bookingId: booking.id, inquiryId: proposal.inquiryId });
+      const settled = await db.proposalCustomerRequest.findFirstOrThrow({ where: { id: request.requestId } });
+      expect(settled.status).toBe("RESOLVED");
+      expect(settled.resolvedAt).not.toBeNull();
+
+      // Duplicate acceptance returns the existing confirmation instead of a second booking.
+      const again = await initiateProposalCheckout(db, startInput(tenant, proposal));
+      expect(again).toMatchObject({ id: attempt.id, status: "CONFIRMED" });
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id } })).toBe(1);
+
+      // A late failure after confirmation is recorded and ignored.
+      const row = await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: attempt.id } });
+      const provider = createPaymentProvider(tenant.env);
+      const late = provider.buildSignedEvent({
+        sessionId: row.paymentSessionId!,
+        organizationId: row.organizationId,
+        checkoutAttemptId: row.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.FAILURE,
+        amountCents: row.amountDueCents,
+        currency: row.currency,
+      });
+      expect(await processSyntheticPaymentEvent(db, { ...late, env: tenant.env, provider })).toMatchObject({
+        status: "processed",
+        attemptStatus: "CONFIRMED",
+      });
+      expect(await processSyntheticPaymentEvent(db, { ...late, env: tenant.env, provider })).toMatchObject({ status: "duplicate" });
+    },
+    T,
+  );
+
+  it(
+    "rejects unsigned, tampered, and cross-tenant payment events",
+    async () => {
+      const tenant = await provisionTenant("Checkout Signatures");
+      const proposal = await issuedProposal(tenant);
+      const attempt = await initiateProposalCheckout(db, startInput(tenant, proposal));
+      const row = await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: attempt.id } });
+      const provider = createPaymentProvider(tenant.env);
+      const signed = provider.buildSignedEvent({
+        sessionId: row.paymentSessionId!,
+        organizationId: row.organizationId,
+        checkoutAttemptId: row.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+        amountCents: row.amountDueCents,
+        currency: row.currency,
+      });
+      expect(await processSyntheticPaymentEvent(db, { rawBody: signed.rawBody, signature: null, env: tenant.env })).toEqual({
+        status: "rejected",
+        reason: "INVALID_SIGNATURE",
+      });
+      const crossTenant = provider.buildSignedEvent({
+        sessionId: row.paymentSessionId!,
+        organizationId: "org_other",
+        checkoutAttemptId: row.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+        amountCents: row.amountDueCents,
+        currency: row.currency,
+      });
+      expect(
+        (await processSyntheticPaymentEvent(db, { ...crossTenant, env: tenant.env })).status,
+      ).toBe("rejected");
+      expect(
+        await processSyntheticPaymentEvent(db, { ...signed, env: { ...tenant.env, NODE_ENV: "production" } }),
+      ).toEqual({ status: "rejected", reason: "NOT_CONFIGURED" });
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id, status: "CONFIRMED" } })).toBe(0);
+      await expect(
+        initiateProposalCheckout(db, startInput(tenant, proposal, { env: { ...tenant.env, NODE_ENV: "production" } })),
+      ).rejects.toMatchObject({ code: "ACCESS_DENIED" });
+    },
+    T,
+  );
+
+  it(
+    "lets only one of two concurrent checkouts hold the last lane",
+    async () => {
+      const tenant = await provisionTenant("Checkout Concurrency", 1);
+      const first = await issuedProposal(tenant);
+      const second = await issuedProposal(tenant);
+      const results = await Promise.all([
+        initiateProposalCheckout(db, startInput(tenant, first)),
+        initiateProposalCheckout(db, startInput(tenant, second)),
+      ]);
+      const statuses = results.map((row) => row.status).sort();
+      expect(statuses).toEqual(["FAILED", "PAYMENT_PENDING"]);
+      expect(
+        await db.resourceReservation.count({
+          where: { organizationId: tenant.organization.id, status: RESOURCE_RESERVATION_STATUSES.HOLD, releasedAt: null },
+        }),
+      ).toBe(1);
+    },
+    T,
+  );
+
+  it(
+    "keeps a verified payment in reconciliation when the slot is lost before confirmation",
+    async () => {
+      const tenant = await provisionTenant("Checkout Conflict", 1);
+      const proposal = await issuedProposal(tenant);
+      const attempt = await initiateProposalCheckout(db, startInput(tenant, proposal));
+      const [hold] = await activeHolds(tenant.organization.id, proposal.inquiryId);
+      await db.resourceReservation.update({ where: { id: hold!.id }, data: { releasedAt: new Date() } });
+      await db.resourceReservation.create({
+        data: {
+          organizationId: hold!.organizationId,
+          locationId: hold!.locationId,
+          resourceId: hold!.resourceId,
+          status: RESOURCE_RESERVATION_STATUSES.BOOKED,
+          slotDate: hold!.slotDate,
+          startMinute: hold!.startMinute,
+          endMinute: hold!.endMinute,
+          startsAt: hold!.startsAt,
+          endsAt: hold!.endsAt,
+          sourceType: RESOURCE_RESERVATION_SOURCES.MANUAL,
+          reason: "Staff block",
+        },
+      });
+
+      const result = await submitSyntheticPaymentOutcome(db, {
+        token: proposal.token,
+        attemptId: attempt.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+        env: tenant.env,
+      });
+      expect(result.status).toBe("RECONCILIATION_REQUIRED");
+      const row = await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: attempt.id } });
+      expect(row.verifiedPaymentAmountCents).toBe(row.amountDueCents);
+      expect(row.failureCode).toMatch(/^BOOKING_/);
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id, status: "CONFIRMED" } })).toBe(0);
+    },
+    T,
+  );
+
+  it(
+    "expires stale holds and still confirms an out-of-order success when inventory is free",
+    async () => {
+      const tenant = await provisionTenant("Checkout Expiry", 1);
+      const proposal = await issuedProposal(tenant);
+      const attempt = await initiateProposalCheckout(db, startInput(tenant, proposal));
+      const later = new Date(Date.now() + 30 * 60_000);
+      const expired = await getProposalCheckoutAttempt(db, { token: proposal.token, attemptId: attempt.id, env: tenant.env, now: later });
+      expect(expired.status).toBe("EXPIRED");
+      expect(await activeHolds(tenant.organization.id, proposal.inquiryId)).toHaveLength(0);
+
+      const confirmed = await submitSyntheticPaymentOutcome(db, {
+        token: proposal.token,
+        attemptId: attempt.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+        env: tenant.env,
+      });
+      expect(confirmed.status).toBe("CONFIRMED");
+    },
+    T,
+  );
+
+  it(
+    "releases holds on failure and blocks checkout after revocation while preserving late payments",
+    async () => {
+      const tenant = await provisionTenant("Checkout Revoke", 1);
+      const proposal = await issuedProposal(tenant);
+      const failed = await initiateProposalCheckout(db, startInput(tenant, proposal));
+      const afterFailure = await submitSyntheticPaymentOutcome(db, {
+        token: proposal.token,
+        attemptId: failed.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.FAILURE,
+        env: tenant.env,
+      });
+      expect(afterFailure.status).toBe("FAILED");
+      expect(await activeHolds(tenant.organization.id, proposal.inquiryId)).toHaveLength(0);
+
+      const retry = await initiateProposalCheckout(db, startInput(tenant, proposal));
+      expect(retry.status).toBe("PAYMENT_PENDING");
+      await revokeManifestAccess(tenant.ctx, db, { manifestId: proposal.manifestId });
+      await expect(initiateProposalCheckout(db, startInput(tenant, proposal))).rejects.toMatchObject({
+        code: "MANIFEST_REVOKED",
+      });
+      const late = await submitSyntheticPaymentOutcome(db, {
+        token: proposal.token,
+        attemptId: retry.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+        env: tenant.env,
+      }).catch((error: unknown) => error);
+      // Revoked links cannot drive the synthetic page; a provider webhook still lands in reconciliation.
+      if (late instanceof Error) {
+        const row = await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: retry.id } });
+        const provider = createPaymentProvider(tenant.env);
+        const signed = provider.buildSignedEvent({
+          sessionId: row.paymentSessionId!,
+          organizationId: row.organizationId,
+          checkoutAttemptId: row.id,
+          outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+          amountCents: row.amountDueCents,
+          currency: row.currency,
+        });
+        await processSyntheticPaymentEvent(db, { ...signed, env: tenant.env, provider });
+      }
+      const row = await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: retry.id } });
+      expect(row.status).toBe("RECONCILIATION_REQUIRED");
+      expect(row.failureCode).toBe("MANIFEST_REVOKED");
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id, status: "CONFIRMED" } })).toBe(0);
+    },
+    T,
+  );
+});

@@ -19,6 +19,8 @@ type ProposalCatalogPickerProps = {
   /** Disable adding while another mutation runs or when the revision cannot take catalog lines. */
   disabled: boolean;
   disabledReason?: string | null;
+  /** In enhancement mode the number input is the customer's maximum quantity, not a line quantity. */
+  mode?: "line" | "enhancement";
   onAdd: (product: ProposalCatalogProductView, quantity: number) => Promise<boolean>;
 };
 
@@ -41,8 +43,10 @@ export function ProposalCatalogPicker({
   currency,
   disabled,
   disabledReason,
+  mode = "line",
   onAdd,
 }: ProposalCatalogPickerProps) {
+  const enhancementMode = mode === "enhancement";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
@@ -146,10 +150,12 @@ export function ProposalCatalogPicker({
         <header className="flex items-start justify-between gap-3 border-b border-border-subtle px-4 py-3">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold tracking-tight">
-              Add from catalog
+              {enhancementMode ? "Add optional enhancement" : "Add from catalog"}
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Prices are resolved by the server when you add a line. Rates below are references.
+              {enhancementMode
+                ? "Set the most a customer may add at checkout (Max qty). Base totals do not change."
+                : "Prices are resolved by the server when you add a line. Rates below are references."}
             </p>
           </div>
           <Button size="sm" variant="ghost" onClick={onClose} aria-label="Close catalog">
@@ -230,6 +236,11 @@ export function ProposalCatalogPicker({
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
+                    {enhancementMode ? (
+                      <span className="text-xs font-semibold text-muted-foreground" aria-hidden>
+                        Max qty
+                      </span>
+                    ) : null}
                     <input
                       type="number"
                       inputMode="numeric"
@@ -242,7 +253,11 @@ export function ProposalCatalogPicker({
                           [product.id]: event.target.value,
                         }))
                       }
-                      aria-label={`Quantity for ${product.name}`}
+                      aria-label={
+                        enhancementMode
+                          ? `Customer max quantity for ${product.name}`
+                          : `Quantity for ${product.name}`
+                      }
                       className="min-h-9 w-14 rounded-[var(--radius-control)] border border-border bg-background px-2 py-1 text-right text-sm tabular-nums"
                     />
                     <Button

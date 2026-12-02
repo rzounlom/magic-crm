@@ -113,6 +113,7 @@ function setWithLines(): ProposalSetView {
           approvedAt: null,
           availability: { status: "UNCHECKED", checkedAt: null, reasons: [], note: null },
           itinerary: [],
+          enhancements: [],
           lines: [
             {
               id: "l1",

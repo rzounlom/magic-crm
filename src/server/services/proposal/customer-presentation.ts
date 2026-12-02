@@ -7,6 +7,7 @@ import {
   comparisonHighlights,
   isApprovedRevisionStatus,
   mapItineraryForCustomer,
+  type CustomerOptionalEnhancement,
   type CustomerProposalAlternative,
   type CustomerProposalExperience,
   type CustomerProposalLine,
@@ -16,6 +17,10 @@ import {
 import { ProposalError } from "@/server/errors";
 import { requirePermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import {
+  readSnapshotEnhancements,
+  toCustomerEnhancements,
+} from "@/server/services/proposal/optional-enhancements";
 import { readTaxPricingIncomplete } from "@/server/services/proposal/proposal-service";
 import { PERMISSIONS } from "@/types/permissions";
 import { PROPOSAL_LINE_ORIGINS } from "@/types/proposal";
@@ -130,12 +135,14 @@ export async function getCustomerProposalExperience(
         include: {
           lineItems: { orderBy: { sortOrder: "asc" } },
           itineraryEntries: { orderBy: { sortOrder: "asc" } },
+          optionalEnhancements: { orderBy: { displayOrder: "asc" } },
         },
       })
     : [];
   const revisionById = new Map(revisions.map((row) => [row.id, row]));
 
   const alternatives: CustomerProposalAlternative[] = [];
+  const optionalEnhancements: CustomerOptionalEnhancement[] = [];
   for (const option of set.options) {
     if (!option.currentRevisionId) {
       continue;
@@ -184,6 +191,11 @@ export async function getCustomerProposalExperience(
       money,
       highlightNames: comparisonHighlights(lineItems),
     });
+    // Approved revisions offer exactly the frozen approval list; drafts show live rows for preview.
+    const enhancementRows = isApprovedRevisionStatus(revision.status)
+      ? readSnapshotEnhancements(revision.approvalSnapshot)
+      : revision.optionalEnhancements.map((row) => ({ ...row, taxTreatment: row.taxTreatment }));
+    optionalEnhancements.push(...toCustomerEnhancements(enhancementRows, option.id));
   }
 
   if (input.context === PROPOSAL_PRESENTATION_CONTEXTS.INTERNAL_APPROVED && alternatives.length === 0) {
@@ -243,7 +255,7 @@ export async function getCustomerProposalExperience(
       availabilityNote:
         "Reviewing this proposal does not reserve inventory or confirm a booking. Final availability is checked at checkout.",
     },
-    optionalEnhancements: [],
+    optionalEnhancements,
     primaryAction: {
       label: "Confirm experience and pay deposit",
       enabled: false,

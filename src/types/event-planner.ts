@@ -404,6 +404,14 @@ export type EventPlanPayload = {
    * Customer-safe marker for a single employee-approved WP quote (no Good/Recommended/Premium set).
    * Must not include staff warnings, catalog discrepancies, or pricing-source internals.
    */
+  /** Lineage for bookings confirmed from a verified proposal checkout (Phase 13G). */
+  proposalCheckout?: {
+    checkoutAttemptId: string;
+    manifestId: string;
+    proposalRevisionId: string;
+    proposalOptionId: string;
+    synthetic: boolean;
+  };
   employeeApprovedQuote?: {
     marker: "employee_approved_wordpress_quote";
     approvedAt: string;

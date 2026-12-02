@@ -114,7 +114,7 @@ describe("master schedule board", () => {
       slotDate: "2026-11-18",
       startMinute: 19 * 60,
       endMinute: 20 * 60,
-      expiresAt: new Date("2026-11-19T17:00:00.000Z"),
+      expiresAt: new Date("2099-01-01T00:00:00.000Z"),
       resourceIds: [lanes[0]!.id],
     });
     await reserveResourcesInTransaction(db, {
