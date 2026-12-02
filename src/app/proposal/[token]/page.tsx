@@ -4,8 +4,13 @@ import { CustomerProposalExperienceView } from "@/components/layout/proposal/cus
 import { PUBLIC_CONTENT_CLASS } from "@/components/layout/public-content";
 import { PublicCustomerShell } from "@/components/layout/public-customer-shell";
 import { db } from "@/lib/db";
+import { quoteProposalCheckoutAction, startProposalCheckoutAction } from "@/server/actions/proposal-checkout";
 import { submitProposalCustomerRequestAction } from "@/server/actions/proposal-customer-request";
-import { getIssuedExperienceByAccessToken, type IssuedExperienceAccess } from "@/server/services/proposal";
+import {
+  getCustomerCheckoutState,
+  getIssuedExperienceByAccessToken,
+  type IssuedExperienceAccess,
+} from "@/server/services/proposal";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +63,8 @@ export default async function CustomerProposalPage({
     );
   }
 
+  const checkoutState = await getCustomerCheckoutState(db, { token });
+
   return (
     <PublicCustomerShell organizationName={access.experience.branding.businessName}>
       <div className={`${PUBLIC_CONTENT_CLASS} py-6 sm:py-10`} data-issued-customer-proposal>
@@ -65,6 +72,16 @@ export default async function CustomerProposalPage({
           experience={access.experience}
           layout="page"
           requestAction={submitProposalCustomerRequestAction.bind(null, token)}
+          checkout={
+            checkoutState.environment.eligible
+              ? {
+                  state: checkoutState,
+                  attemptPathPrefix: `/proposal/${encodeURIComponent(token)}/checkout`,
+                  quoteAction: quoteProposalCheckoutAction.bind(null, token),
+                  startAction: startProposalCheckoutAction.bind(null, token),
+                }
+              : undefined
+          }
         />
       </div>
     </PublicCustomerShell>

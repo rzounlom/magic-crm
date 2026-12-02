@@ -151,6 +151,17 @@ export default defineConfig({
       },
     },
     {
+      name: "proposal-checkout",
+      // Like proposal-communications: reuses administrator storage; the happy path needs `next dev`
+      // with synthetic checkout flags, and a production build must fail closed (Phase 13G report).
+      testMatch: /proposal-checkout\.acceptance\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: E2E_ROLE_STORAGE.administrator,
+      },
+    },
+    {
       name: "employee-admin",
       dependencies: ["setup-auth"],
       testMatch: /employee-.*\.spec\.ts/,

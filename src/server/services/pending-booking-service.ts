@@ -395,6 +395,163 @@ export async function upsertPendingBookingFromPlan(
   }
 }
 
+/**
+ * Pending booking snapshot from a verified proposal checkout (Phase 13G). Pending bookings do not
+ * occupy inventory; confirmation still happens only in {@link confirmPendingBooking}.
+ */
+export async function upsertPendingBookingFromProposalCheckout(
+  database: BookingDb,
+  input: {
+    organizationId: string;
+    inquiryId: string;
+    checkoutAttemptId: string;
+    payload: EventPlanPayload;
+    money: {
+      subtotalCents: number;
+      taxCents: number;
+      totalCents: number;
+      depositRequiredCents: number;
+      depositPaidCents: number;
+      currency: string;
+    };
+  },
+) {
+  const inquiry = await database.inquiry.findFirst({
+    where: { id: input.inquiryId, organizationId: input.organizationId },
+    include: {
+      organization: { select: { slug: true, timezone: true } },
+      location: { select: { timezone: true } },
+    },
+  });
+  if (!inquiry) {
+    throw new InquiryError("PLAN_NOT_FOUND");
+  }
+  if (inquiry.status === INQUIRY_STATUSES.BOOKED) {
+    throw new InquiryError("INQUIRY_ALREADY_BOOKED");
+  }
+  const payload = input.payload;
+  const timeZone = resolveSchedulingTimeZone({
+    locationTimeZone: inquiry.location?.timezone,
+    organizationTimeZone: inquiry.organization.timezone,
+  });
+  const { window, eventDate, startTime } = windowFields(payload, payload.durationMinutes);
+  const guarded = await assertPendingOccupancyOrThrow({
+    database,
+    organizationId: input.organizationId,
+    locationId: inquiry.locationId,
+    timeZone,
+    slotDate: window.slotDate,
+    startMinute: window.startMinute,
+    endMinute: window.endMinute,
+    flow: "proposal_checkout_pending_booking",
+  });
+  const items = lineItemsFromPayload(payload);
+  const year = Number(eventDate.slice(0, 4)) || tenantYear(inquiry.organization.timezone);
+  const bookingData = {
+    locationId: inquiry.locationId,
+    status: BOOKING_STATUSES.PENDING_PAYMENT,
+    eventDate: new Date(`${eventDate}T00:00:00.000Z`),
+    startTime,
+    endTime: minutesToClock(window.endMinute),
+    startMinute: window.startMinute,
+    endMinute: window.endMinute,
+    startsAt: guarded.startsAt,
+    endsAt: guarded.endsAt,
+    guestCount: payload.guestCount,
+    eventType: inquiry.eventType,
+    eventGoal: inquiry.eventGoal,
+    diningLabel: null,
+    subtotalCents: input.money.subtotalCents,
+    taxCents: input.money.taxCents,
+    totalCents: input.money.totalCents,
+    depositRequiredCents: input.money.depositRequiredCents,
+    depositPaidCents: input.money.depositPaidCents,
+    currency: input.money.currency,
+    customerGroupName: inquiry.customerGroupName,
+    customerFirstName: inquiry.customerFirstName,
+    customerLastName: inquiry.customerLastName,
+    customerEmail: inquiry.customerEmail,
+    customerPhone: inquiry.customerPhone,
+    customerNotes: inquiry.customerNotes,
+    internalNotes: inquiry.employeeInternalNotes,
+    selectedEventPlanId: null,
+    agentWorkingPlanId: null,
+    payload: payload as unknown as Prisma.InputJsonValue,
+    availabilityConflictAt: null,
+  };
+
+  try {
+    return await database.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        SELECT id FROM inquiries
+        WHERE id = ${inquiry.id} AND "organizationId" = ${input.organizationId}
+        FOR UPDATE
+      `;
+      const raced = await tx.booking.findFirst({
+        where: { organizationId: input.organizationId, inquiryId: inquiry.id },
+      });
+      if (raced?.status === BOOKING_STATUSES.CONFIRMED) {
+        throw new InquiryError("INQUIRY_ALREADY_BOOKED");
+      }
+      if (raced && raced.status !== BOOKING_STATUSES.PENDING_PAYMENT) {
+        throw new BookingError("ALREADY_BOOKED");
+      }
+      let booking;
+      const created = !raced;
+      if (!raced) {
+        const bookingNumber = await nextBookingNumber(tx, input.organizationId, inquiry.organization.slug, year);
+        booking = await tx.booking.create({
+          data: { organizationId: input.organizationId, inquiryId: inquiry.id, bookingNumber, ...bookingData },
+        });
+      } else {
+        booking = await tx.booking.update({ where: { id: raced.id }, data: bookingData });
+        await tx.bookingLineItem.deleteMany({
+          where: { organizationId: input.organizationId, bookingId: booking.id },
+        });
+      }
+      if (items.length > 0) {
+        await tx.bookingLineItem.createMany({
+          data: items.map((item) => ({ organizationId: input.organizationId, bookingId: booking.id, ...item })),
+        });
+      }
+      await tx.inquiry.update({
+        where: { id: inquiry.id },
+        data: {
+          customerSelectedAt: inquiry.customerSelectedAt ?? new Date(),
+          salesStage: INQUIRY_SALES_STAGES.DEPOSIT_PENDING,
+          aiHandlingEnabled: false,
+        },
+      });
+      await recordAuditEvent(tx, {
+        organizationId: input.organizationId,
+        actorUserProfileId: null,
+        action: created ? "booking.pending_created" : "booking.pending_updated",
+        resourceType: "booking",
+        resourceId: booking.id,
+        metadata: {
+          inquiryId: inquiry.id,
+          source: "proposal_checkout",
+          checkoutAttemptId: input.checkoutAttemptId,
+          requestedStart: startTime,
+          requestedEnd: minutesToClock(window.endMinute),
+          eventDate,
+        },
+      });
+      return { booking, created };
+    }, { timeout: 20_000 });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const existing = await database.booking.findFirst({
+        where: { organizationId: input.organizationId, inquiryId: inquiry.id },
+      });
+      if (existing?.status === BOOKING_STATUSES.CONFIRMED) {
+        throw new InquiryError("INQUIRY_ALREADY_BOOKED");
+      }
+    }
+    throw error;
+  }
+}
+
 async function nearbyTimesForConflict(
   database: BookingDb,
   input: {
@@ -460,6 +617,11 @@ export async function confirmPendingBooking(
     attestExternalPayment?: boolean;
     /** One-time staff exception id when hours are unresolved/closed. Not a client boolean bypass. */
     hoursExceptionId?: string | null;
+    /**
+     * "pending_booking": confirm the stored PENDING_PAYMENT snapshot exactly (proposal checkout).
+     * Event plans are ignored and the snapshot's money fields are preserved.
+     */
+    snapshotSource?: "pending_booking";
   },
 ): Promise<ConfirmPendingBookingResult> {
   const inquiry = await database.inquiry.findFirst({
@@ -514,10 +676,17 @@ export async function confirmPendingBooking(
     return { booking: existing, created: false, conflict: null };
   }
 
-  const working =
-    inquiry.eventPlanRecommendations.find((row) => row.id === inquiry.agentWorkingPlanId) ??
-    inquiry.eventPlanRecommendations.find((row) => row.kind === EVENT_PLAN_KINDS.AGENT_WORKING);
-  const selected = inquiry.eventPlanRecommendations.find((row) => row.id === inquiry.selectedEventPlanId);
+  const snapshotOnly = input.snapshotSource === "pending_booking";
+  if (snapshotOnly && existing?.status !== BOOKING_STATUSES.PENDING_PAYMENT) {
+    throw new BookingError("NOT_READY_TO_FINALIZE", "No pending booking snapshot is available to confirm.");
+  }
+  const working = snapshotOnly
+    ? undefined
+    : (inquiry.eventPlanRecommendations.find((row) => row.id === inquiry.agentWorkingPlanId) ??
+      inquiry.eventPlanRecommendations.find((row) => row.kind === EVENT_PLAN_KINDS.AGENT_WORKING));
+  const selected = snapshotOnly
+    ? undefined
+    : inquiry.eventPlanRecommendations.find((row) => row.id === inquiry.selectedEventPlanId);
   const sourcePlan = working ?? selected;
   if (!sourcePlan && !existing) {
     throw new BookingError(
@@ -555,6 +724,7 @@ export async function confirmPendingBooking(
     },
     holds: inquiry.resourceReservations,
     hasFiniteRequirements: requirements.some((row) => row.quantity != null && row.quantity > 0),
+    customerSelectionVerified: snapshotOnly,
   });
   if (blockers.length > 0) {
     throw new BookingError("NOT_READY_TO_FINALIZE", blockers[0]);
@@ -654,10 +824,11 @@ export async function confirmPendingBooking(
         eventGoal: inquiry.eventGoal,
         diningLabel: payload.dining.label,
         // R2C.2: amount-due tax remains 0; payload.taxBreakdown is diagnostic only.
-        subtotalCents: totalCents,
-        taxCents: 0,
+        // Proposal checkout snapshots keep their issued subtotal/tax/deposit split.
+        subtotalCents: snapshotOnly && existing ? existing.subtotalCents : totalCents,
+        taxCents: snapshotOnly && existing ? existing.taxCents : 0,
         totalCents,
-        depositRequiredCents: depositCents,
+        depositRequiredCents: snapshotOnly && existing ? existing.depositRequiredCents : depositCents,
         currency: (working ?? selected)?.currency || existing?.currency || inquiry.organization.currency,
         customerGroupName: inquiry.customerGroupName,
         customerFirstName: inquiry.customerFirstName,

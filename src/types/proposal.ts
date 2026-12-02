@@ -134,3 +134,35 @@ export const PROPOSAL_INBOUND_CORRELATION_STATUSES = {
 
 export type ProposalInboundCorrelationStatus =
   (typeof PROPOSAL_INBOUND_CORRELATION_STATUSES)[keyof typeof PROPOSAL_INBOUND_CORRELATION_STATUSES];
+
+/** Phase 13G checkout lifecycle. Synthetic-only in 13G. */
+export const PROPOSAL_CHECKOUT_STATUSES = {
+  INITIATED: "INITIATED",
+  VALIDATED: "VALIDATED",
+  RESERVED: "RESERVED",
+  PAYMENT_PENDING: "PAYMENT_PENDING",
+  PAYMENT_VERIFIED: "PAYMENT_VERIFIED",
+  CONFIRMED: "CONFIRMED",
+  FAILED: "FAILED",
+  CANCELED: "CANCELED",
+  EXPIRED: "EXPIRED",
+  RECONCILIATION_REQUIRED: "RECONCILIATION_REQUIRED",
+} as const;
+
+export type ProposalCheckoutStatus =
+  (typeof PROPOSAL_CHECKOUT_STATUSES)[keyof typeof PROPOSAL_CHECKOUT_STATUSES];
+
+/** Attempts that hold inventory or a verified payment. Mirrors the partial unique index. */
+export const PROPOSAL_CHECKOUT_ACTIVE_STATUSES: readonly ProposalCheckoutStatus[] = [
+  PROPOSAL_CHECKOUT_STATUSES.RESERVED,
+  PROPOSAL_CHECKOUT_STATUSES.PAYMENT_PENDING,
+  PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED,
+];
+
+export const PROPOSAL_CHECKOUT_PAYMENT_OPTIONS = {
+  DEPOSIT: "DEPOSIT",
+  FULL: "FULL",
+} as const;
+
+export type ProposalCheckoutPaymentOption =
+  (typeof PROPOSAL_CHECKOUT_PAYMENT_OPTIONS)[keyof typeof PROPOSAL_CHECKOUT_PAYMENT_OPTIONS];

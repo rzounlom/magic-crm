@@ -343,6 +343,14 @@ export const PROPOSAL_ERROR_CODES = [
   "ACCESS_DENIED",
   "RATE_LIMITED",
   "DUPLICATE_REQUEST",
+  "CHECKOUT_NOT_ELIGIBLE",
+  "CHECKOUT_INVALID_SELECTION",
+  "CHECKOUT_PRICE_CHANGED",
+  "CHECKOUT_UNAVAILABLE",
+  "CHECKOUT_IN_PROGRESS",
+  "CHECKOUT_NOT_FOUND",
+  "CHECKOUT_STATE_INVALID",
+  "PAYMENT_EVENT_INVALID",
 ] as const;
 
 export type ProposalErrorCode = (typeof PROPOSAL_ERROR_CODES)[number];
@@ -373,6 +381,14 @@ const PROPOSAL_USER_MESSAGES: Record<ProposalErrorCode, string> = {
   ACCESS_DENIED: "This proposal link is not available.",
   RATE_LIMITED: "Too many requests. Please wait a few minutes and try again.",
   DUPLICATE_REQUEST: "This request was already submitted.",
+  CHECKOUT_NOT_ELIGIBLE: "Online booking is not available for this proposal.",
+  CHECKOUT_INVALID_SELECTION: "Check your selections and try again.",
+  CHECKOUT_PRICE_CHANGED: "This proposal changed since it was sent. Contact the venue for an updated proposal.",
+  CHECKOUT_UNAVAILABLE: "That time is no longer available. Contact the venue to choose another time.",
+  CHECKOUT_IN_PROGRESS: "A booking for this event is already in progress.",
+  CHECKOUT_NOT_FOUND: "That checkout could not be found.",
+  CHECKOUT_STATE_INVALID: "This checkout can no longer be changed.",
+  PAYMENT_EVENT_INVALID: "The payment event could not be verified.",
 };
 
 export class ProposalError extends Error {

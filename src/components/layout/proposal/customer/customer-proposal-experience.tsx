@@ -3,6 +3,11 @@
 import { useMemo, useState } from "react";
 
 import {
+  CustomerProposalCheckoutPanel,
+  type CustomerCheckoutQuoteAction,
+  type CustomerCheckoutStartAction,
+} from "@/components/layout/proposal/customer/customer-proposal-checkout";
+import {
   CustomerProposalRequestForm,
   type CustomerProposalRequestAction,
 } from "@/components/layout/proposal/customer/customer-proposal-request-form";
@@ -17,6 +22,16 @@ import {
   type CustomerProposalExperience,
   type CustomerProposalRequestDraft,
 } from "@/modules/proposals/customer-contract";
+import type { CustomerCheckoutState } from "@/server/services/proposal/checkout-service";
+import { PROPOSAL_CHECKOUT_STATUSES } from "@/types/proposal";
+
+export type CustomerProposalCheckoutProps = {
+  state: CustomerCheckoutState;
+  /** `/proposal/<token>/checkout` — attempt ids are appended. */
+  attemptPathPrefix: string;
+  quoteAction: CustomerCheckoutQuoteAction;
+  startAction: CustomerCheckoutStartAction;
+};
 
 type CustomerProposalExperienceViewProps = {
   experience: CustomerProposalExperience;
@@ -25,6 +40,8 @@ type CustomerProposalExperienceViewProps = {
   className?: string;
   /** Token-bound server action for issued manifests. Omitted: the request form is preview-only. */
   requestAction?: CustomerProposalRequestAction;
+  /** Synthetic checkout for issued manifests. Omitted: the primary action stays disabled. */
+  checkout?: CustomerProposalCheckoutProps;
 };
 
 /**
@@ -36,6 +53,7 @@ export function CustomerProposalExperienceView({
   layout = "page",
   className,
   requestAction,
+  checkout,
 }: CustomerProposalExperienceViewProps) {
   const [selectedId, setSelectedId] = useState(
     experience.selectedOptionId ?? experience.alternatives[0]?.optionId ?? null,
@@ -50,6 +68,10 @@ export function CustomerProposalExperienceView({
     experience.alternatives.find((row) => row.optionId === selectedId) ??
     experience.alternatives[0] ??
     null;
+
+  const selectedEnhancements = experience.optionalEnhancements.filter((item) =>
+    selected ? item.compatibleOptionIds.includes(selected.optionId) : false,
+  );
 
   const banner = useMemo(() => contextBanner(experience.context), [experience.context]);
   const when = formatEventLocalDateTime({
@@ -183,15 +205,14 @@ export function CustomerProposalExperienceView({
         data-customer-optional-enhancements
       >
         <h2 className="text-sm font-semibold text-foreground">Optional enhancements</h2>
-        {experience.optionalEnhancements.length === 0 ? (
+        {selectedEnhancements.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">
-            Your host can offer approved add-ons with this proposal in a later release. Customers
-            cannot add arbitrary catalog items.
+            No optional enhancements are offered with this experience.
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
-            {experience.optionalEnhancements.map((item) => (
-              <li key={item.catalogProductId} className="text-sm">
+            {selectedEnhancements.map((item) => (
+              <li key={item.enhancementId} className="text-sm" data-customer-enhancement={item.enhancementId}>
                 <span className="font-medium">{item.name}</span>
                 <span className="text-muted-foreground">
                   {" "}
@@ -289,22 +310,81 @@ export function CustomerProposalExperienceView({
         ) : null}
       </section>
 
-      <section
-        className="rounded-[var(--radius-card)] border border-dashed border-border bg-muted/20 p-4"
-        aria-label="Confirm and pay deposit"
-        data-customer-primary-action
-      >
-        <Button type="button" size="md" variant="primary" disabled aria-disabled="true">
-          {experience.primaryAction.label}
-        </Button>
-        <p className="mt-2 text-xs text-muted-foreground">{experience.primaryAction.reason}</p>
-        {experience.context !== PROPOSAL_PRESENTATION_CONTEXTS.ISSUED_CUSTOMER ? (
-          <p className="mt-1 text-xs text-muted-foreground">
-            Delivery eligible: no · Customer delivery remains gated (`canDeliver: false`).
-          </p>
-        ) : null}
-      </section>
+      {checkout && selected ? (
+        <section
+          className="rounded-[var(--radius-card)] border border-border bg-surface p-4"
+          aria-label="Book this experience"
+          data-customer-checkout
+        >
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Book {selected.title}</h2>
+          <CheckoutSlot checkout={checkout} optionId={selected.optionId} enhancements={selectedEnhancements} />
+        </section>
+      ) : (
+        <section
+          className="rounded-[var(--radius-card)] border border-dashed border-border bg-muted/20 p-4"
+          aria-label="Confirm and pay deposit"
+          data-customer-primary-action
+        >
+          <Button type="button" size="md" variant="primary" disabled aria-disabled="true">
+            {experience.primaryAction.label}
+          </Button>
+          <p className="mt-2 text-xs text-muted-foreground">{experience.primaryAction.reason}</p>
+          {experience.context !== PROPOSAL_PRESENTATION_CONTEXTS.ISSUED_CUSTOMER ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Delivery eligible: no · Customer delivery remains gated (`canDeliver: false`).
+            </p>
+          ) : null}
+        </section>
+      )}
     </div>
+  );
+}
+
+function CheckoutSlot({
+  checkout,
+  optionId,
+  enhancements,
+}: {
+  checkout: CustomerProposalCheckoutProps;
+  optionId: string;
+  enhancements: CustomerProposalExperience["optionalEnhancements"];
+}) {
+  const latest = checkout.state.latestAttempt;
+  if (latest?.status === PROPOSAL_CHECKOUT_STATUSES.CONFIRMED || latest?.status === PROPOSAL_CHECKOUT_STATUSES.RECONCILIATION_REQUIRED || latest?.status === PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED) {
+    return (
+      <p className="text-sm text-foreground" data-customer-checkout-complete={latest.status}>
+        {latest.status === PROPOSAL_CHECKOUT_STATUSES.CONFIRMED
+          ? `Your event is booked${latest.bookingNumber ? ` (${latest.bookingNumber})` : ""}.`
+          : latest.message ?? "We received your payment."}{" "}
+        <a className="font-semibold text-primary underline" href={`${checkout.attemptPathPrefix}/${latest.id}`}>
+          View details
+        </a>
+      </p>
+    );
+  }
+  const active =
+    latest &&
+    (latest.status === PROPOSAL_CHECKOUT_STATUSES.RESERVED || latest.status === PROPOSAL_CHECKOUT_STATUSES.PAYMENT_PENDING)
+      ? `${checkout.attemptPathPrefix}/${latest.id}`
+      : null;
+  return (
+    <CustomerProposalCheckoutPanel
+      key={optionId}
+      optionId={optionId}
+      eligibility={
+        checkout.state.alternatives[optionId] ?? {
+          eligible: false,
+          code: "NOT_APPROVED",
+          message: "This experience is not available for online booking.",
+        }
+      }
+      enhancements={enhancements}
+      fullPaymentAllowed={checkout.state.fullPaymentAllowed}
+      holdMinutes={checkout.state.holdMinutes}
+      activeAttemptPath={active}
+      quoteAction={checkout.quoteAction}
+      startAction={checkout.startAction}
+    />
   );
 }
 

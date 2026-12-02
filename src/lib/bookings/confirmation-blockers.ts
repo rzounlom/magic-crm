@@ -106,6 +106,11 @@ export function bookingConfirmationBlockers(
     } | null;
     holds: BookingHoldSnapshot[];
     hasFiniteRequirements: boolean;
+    /**
+     * A verified proposal checkout is the customer's selection evidence; there is no
+     * EventPlanRecommendation to point at.
+     */
+    customerSelectionVerified?: boolean;
   },
   now = new Date(),
 ): string[] {
@@ -113,10 +118,11 @@ export function bookingConfirmationBlockers(
   if (input.inquiryStatus === INQUIRY_STATUSES.BOOKED) {
     return blockers;
   }
-  if (!input.selectedEventPlanId) {
+  const selected = Boolean(input.selectedEventPlanId) || input.customerSelectionVerified === true;
+  if (!selected) {
     blockers.push("This inquiry does not have a customer-selected plan.");
   }
-  if (!input.workingPlan && !input.selectedEventPlanId) {
+  if (!input.workingPlan && !selected) {
     blockers.push("Select or save a proposal before confirming.");
   }
   const payload = input.workingPlan?.payload;

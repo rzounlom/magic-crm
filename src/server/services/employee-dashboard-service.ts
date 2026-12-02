@@ -19,6 +19,7 @@ import type { RequestContext } from "@/server/request-context";
 import { listBookings } from "@/server/services/booking-service";
 import { getInquiryAwareness } from "@/server/services/inquiry-notification-service";
 import { listInquiries } from "@/server/services/inquiry-service";
+import { summarizeCheckoutReconciliation } from "@/server/services/proposal/checkout-service";
 import { summarizeOpenProposalRequests } from "@/server/services/proposal/employee-response-service";
 import { BOOKING_LIST_FILTERS, BOOKING_STATUS_LABELS, type BookingStatus } from "@/types/booking";
 import { INQUIRY_LIST_VIEWS } from "@/types/inquiry";
@@ -33,6 +34,10 @@ export type EmployeeDashboardAttention = {
   unreadCount: number;
   proposalRequests: {
     openCount: number;
+    href: string;
+  };
+  checkoutReconciliation: {
+    count: number;
     href: string;
   };
 };
@@ -169,10 +174,11 @@ async function loadAttention(
   database: DashboardDb,
 ): Promise<EmployeeDashboardAttention | null> {
   try {
-    const [inquiries, awareness, proposalRequests] = await Promise.all([
+    const [inquiries, awareness, proposalRequests, reconciliation] = await Promise.all([
       listInquiries(ctx, database, { view: INQUIRY_LIST_VIEWS.ACTIVE }),
       getInquiryAwareness(ctx, database),
       summarizeOpenProposalRequests(ctx, database),
+      summarizeCheckoutReconciliation(ctx, database),
     ]);
     const counts = countInquiryAttention(inquiries);
     return {
@@ -183,6 +189,12 @@ async function loadAttention(
         openCount: proposalRequests?.openCount ?? 0,
         href: proposalRequests?.singleInquiryId
           ? `/app/inquiries/${proposalRequests.singleInquiryId}`
+          : "/app/inquiries",
+      },
+      checkoutReconciliation: {
+        count: reconciliation?.count ?? 0,
+        href: reconciliation?.singleInquiryId
+          ? `/app/inquiries/${reconciliation.singleInquiryId}`
           : "/app/inquiries",
       },
     };

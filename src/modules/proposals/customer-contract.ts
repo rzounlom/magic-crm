@@ -131,13 +131,21 @@ export type CustomerProposalExperience = {
   canDeliver: false;
 };
 
+/** Approved optional add-on frozen with one alternative's revision (Phase 13G). */
 export type CustomerOptionalEnhancement = {
-  catalogProductId: string;
+  enhancementId: string;
   name: string;
   description: string | null;
+  unitLabel: string | null;
   unitPriceCents: number;
+  /** Tax added per unit; 0 when tax is disabled or not collected. */
+  unitTaxCents: number;
   currency: string;
+  minQuantity: number;
   maxQuantity: number;
+  defaultQuantity: number;
+  durationMinutes: number | null;
+  /** Enhancements belong to exactly one revision, so this is that alternative's option id. */
   compatibleOptionIds: string[];
 };
 

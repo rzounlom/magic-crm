@@ -204,7 +204,18 @@ test.describe("Customer proposal links (Phase 13F)", { tag: ["@customer-proposal
         await expect(experience).toHaveAttribute("data-presentation-context", "ISSUED_CUSTOMER");
         await expect(experience.locator("[data-customer-proposal-banner]")).toHaveCount(0);
         await expect(customer.getByText(/canDeliver|overrideReason|adhocReason|fingerprint/i)).toHaveCount(0);
-        await expect(experience.getByRole("button", { name: /Confirm experience and pay deposit/i })).toBeDisabled();
+        // With synthetic checkout on (13G) the checkout panel replaces the disabled placeholder. These
+        // alternatives hold only resource-less catalog items, so online booking is explained as unavailable.
+        const checkout = experience.locator("[data-customer-checkout]");
+        if (await checkout.count()) {
+          await expect(checkout.locator("[data-customer-checkout-ineligible]")).toHaveAttribute(
+            "data-customer-checkout-ineligible",
+            "NO_SCHEDULED_RESOURCES",
+          );
+          await expect(checkout.locator("[data-customer-checkout-form]")).toHaveCount(0);
+        } else {
+          await expect(experience.getByRole("button", { name: /Confirm experience and pay deposit/i })).toBeDisabled();
+        }
         const overflow = await customer.evaluate(
           () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
         );

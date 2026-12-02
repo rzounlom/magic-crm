@@ -560,6 +560,31 @@ function ProposalCommunicationTimeline({
         </p>
       ),
     })),
+    ...communications.checkoutAttempts.map((attempt) => ({
+      key: `checkout-${attempt.id}`,
+      at: attempt.createdAt,
+      node: (
+        <p className="text-sm" data-checkout-attempt={attempt.status}>
+          <span className="font-medium">Checkout · {attempt.status.replaceAll("_", " ").toLowerCase()}</span>{" "}
+          <span className="text-muted-foreground">
+            · {attempt.paymentOption === "FULL" ? "full payment" : "deposit"}{" "}
+            {formatMoneyFromCents(attempt.amountDueCents, attempt.currency)}
+            {attempt.verifiedPaymentAmountCents != null
+              ? ` · paid ${formatMoneyFromCents(attempt.verifiedPaymentAmountCents, attempt.currency)} (synthetic)`
+              : ""}
+            {attempt.failureCode ? ` · ${attempt.failureCode}` : ""}
+          </span>
+          {attempt.bookingId && attempt.status === "CONFIRMED" ? (
+            <>
+              {" "}
+              <a className="text-primary underline" href={`/app/bookings/${attempt.bookingId}`}>
+                View booking
+              </a>
+            </>
+          ) : null}
+        </p>
+      ),
+    })),
     ...communications.inboundMessages.map((message) => ({
       key: `inbound-${message.id}`,
       at: message.createdAt,

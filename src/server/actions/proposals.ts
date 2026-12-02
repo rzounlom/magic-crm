@@ -28,6 +28,7 @@ import {
   addAdhocLineItem,
   addCatalogLineItem,
   addItineraryEntry,
+  addOptionalEnhancement,
   approveProposalRevisionInternal,
   archiveProposalOption,
   checkProposalRevisionAvailability,
@@ -43,7 +44,9 @@ import {
   recalculateRevisionTotals,
   removeItineraryEntry,
   removeLineItem,
+  removeOptionalEnhancement,
   reorderItineraryEntries,
+  reorderOptionalEnhancements,
   reorderProposalLineItems,
   reorderProposalOptions,
   setRecommendedProposalOption,
@@ -503,6 +506,60 @@ export async function reorderItineraryEntriesAction(
 // ── Availability, readiness, approval ───────────────────────────────────────
 
 /** Read-only advisory check. Never places a hold or allocates inventory. */
+// ── Optional enhancements ───────────────────────────────────────────────────
+
+const enhancementQuantitySchema = z.coerce.number().int().min(0).max(50);
+
+export async function addOptionalEnhancementAction(formData: FormData): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    {
+      success: "Optional enhancement added",
+      error: "Unable to add optional enhancement",
+      message: "Customers can choose it during checkout. Base totals are unchanged.",
+    },
+    async (ctx) => {
+      const duration = optionalText(formData, "durationMinutes");
+      await addOptionalEnhancement(ctx, db, {
+        revisionId: idSchema.parse(String(formData.get("revisionId") ?? "")),
+        productId: idSchema.parse(String(formData.get("productId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+        durationMinutes: duration ? durationSchema.parse(duration) : null,
+        minQuantity: enhancementQuantitySchema.parse(formData.get("minQuantity") ?? 0),
+        maxQuantity: enhancementQuantitySchema.parse(formData.get("maxQuantity") ?? 1),
+        defaultQuantity: enhancementQuantitySchema.parse(formData.get("defaultQuantity") ?? 0),
+      });
+    },
+  );
+}
+
+export async function removeOptionalEnhancementAction(formData: FormData): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    { success: "Optional enhancement removed", error: "Unable to remove optional enhancement" },
+    async (ctx) => {
+      await removeOptionalEnhancement(ctx, db, {
+        enhancementId: idSchema.parse(String(formData.get("enhancementId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+      });
+    },
+  );
+}
+
+export async function reorderOptionalEnhancementsAction(formData: FormData): Promise<SecurityActionResult> {
+  return runMutation(
+    formData,
+    { success: "Optional enhancements reordered", error: "Unable to reorder optional enhancements" },
+    async (ctx) => {
+      await reorderOptionalEnhancements(ctx, db, {
+        revisionId: idSchema.parse(String(formData.get("revisionId") ?? "")),
+        expectedVersion: versionSchema.parse(formData.get("expectedVersion")),
+        orderedEnhancementIds: z.array(idSchema).parse(formData.getAll("orderedEnhancementIds").map(String)),
+      });
+    },
+  );
+}
+
 export async function checkProposalAvailabilityAction(
   formData: FormData,
 ): Promise<SecurityActionResult> {

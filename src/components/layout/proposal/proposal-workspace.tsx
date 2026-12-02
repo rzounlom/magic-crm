@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ProposalApprovalPanel } from "@/components/layout/proposal/proposal-approval-panel";
 import { ProposalAvailabilityPanel } from "@/components/layout/proposal/proposal-availability-panel";
 import { ProposalCatalogPicker } from "@/components/layout/proposal/proposal-catalog-picker";
+import { ProposalEnhancementsPanel } from "@/components/layout/proposal/proposal-enhancements-panel";
 import { ProposalCustomItemForm } from "@/components/layout/proposal/proposal-custom-item-form";
 import { ProposalCustomerPreview } from "@/components/layout/proposal/proposal-customer-preview";
 import { ProposalDeliveryPanel } from "@/components/layout/proposal/proposal-delivery-panel";
@@ -33,12 +34,15 @@ import {
   type ProposalCatalogProductView,
   type ProposalInquiryContext,
   type ProposalItineraryEntryView,
+  type ProposalEnhancementView,
   type ProposalLineView,
   type ProposalOpsSummaryView,
   type ProposalSetView,
 } from "@/modules/proposals/workspace-model";
 import {
   addCatalogLineItemAction,
+  addOptionalEnhancementAction,
+  removeOptionalEnhancementAction,
   addItineraryEntryAction,
   approveProposalRevisionAction,
   archiveProposalOptionAction,
@@ -112,6 +116,7 @@ export function ProposalWorkspace({
   const [selectNewOnArrival, setSelectNewOnArrival] = useState(false);
   const [knownKey, setKnownKey] = useState(() => options.map((option) => option.id).join(","));
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerMode, setPickerMode] = useState<"line" | "enhancement">("line");
   const [newAlternativeOpen, setNewAlternativeOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [preview, setPreview] = useState<PreviewState>(CLOSED_PREVIEW);
@@ -190,6 +195,32 @@ export function ProposalWorkspace({
       revisionId: revision.id,
       productId: product.id,
       quantity,
+      expectedVersion: revision.version,
+    });
+  }
+
+  async function addEnhancement(product: ProposalCatalogProductView, maxQuantity: number) {
+    if (!revision) {
+      return false;
+    }
+    return run(addOptionalEnhancementAction, {
+      inquiryId: inquiry.inquiryId,
+      revisionId: revision.id,
+      productId: product.id,
+      minQuantity: 0,
+      maxQuantity,
+      defaultQuantity: 0,
+      expectedVersion: revision.version,
+    });
+  }
+
+  async function removeEnhancement(enhancement: ProposalEnhancementView) {
+    if (!revision) {
+      return false;
+    }
+    return run(removeOptionalEnhancementAction, {
+      inquiryId: inquiry.inquiryId,
+      enhancementId: enhancement.id,
       expectedVersion: revision.version,
     });
   }
@@ -641,7 +672,10 @@ export function ProposalWorkspace({
                             size="sm"
                             variant="primary"
                             disabled={busy}
-                            onClick={() => setPickerOpen(true)}
+                            onClick={() => {
+                              setPickerMode("line");
+                              setPickerOpen(true);
+                            }}
                           >
                             Add from catalog
                           </Button>
@@ -662,6 +696,16 @@ export function ProposalWorkspace({
                         ) : null}
                       </div>
                     ) : null}
+                    <ProposalEnhancementsPanel
+                      revision={revision}
+                      editable={draftEditable && !wpBaseline}
+                      busy={busy}
+                      onAdd={() => {
+                        setPickerMode("enhancement");
+                        setPickerOpen(true);
+                      }}
+                      onRemove={removeEnhancement}
+                    />
                     <ProposalItineraryEditor
                       key={revision.id}
                       revision={revision}
@@ -735,7 +779,8 @@ export function ProposalWorkspace({
                 ? "This revision is read-only."
                 : null
           }
-          onAdd={addCatalogLine}
+          mode={pickerMode === "enhancement" ? "enhancement" : "line"}
+          onAdd={pickerMode === "enhancement" ? addEnhancement : addCatalogLine}
         />
       ) : null}
 
