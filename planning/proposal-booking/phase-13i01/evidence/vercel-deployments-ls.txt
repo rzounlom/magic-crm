@@ -1,0 +1,47 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+> Deployments for rzounloms-projects/magic-crm [274ms]
+
+  Age     Project                          Deployment                                                Status      Environment     Duration     Username     
+  38m     rzounloms-projects/magic-crm     https://magic-j1kwcxqot-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  39m     rzounloms-projects/magic-crm     https://magic-fkecoj7ts-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  12h     rzounloms-projects/magic-crm     https://magic-j0n3slxm7-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  12h     rzounloms-projects/magic-crm     https://magic-gqwwopr9u-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  12h     rzounloms-projects/magic-crm     https://magic-65327dstq-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  13h     rzounloms-projects/magic-crm     https://magic-g678yoc0t-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  13h     rzounloms-projects/magic-crm     https://magic-e55wadehl-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  14h     rzounloms-projects/magic-crm     https://magic-1kubc59p8-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  14h     rzounloms-projects/magic-crm     https://magic-4s7vo0xq7-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  16h     rzounloms-projects/magic-crm     https://magic-lot0ejcz7-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  16h     rzounloms-projects/magic-crm     https://magic-8fg0tbjvc-rzounloms-projects.vercel.app     ● Error     Preview         ?            rzounlom     
+  21h     rzounloms-projects/magic-crm     https://magic-o7idw4qbw-rzounloms-projects.vercel.app     ● Ready     Preview         2m           rzounlom     
+  21h     rzounloms-projects/magic-crm     https://magic-gt2ogqqg0-rzounloms-projects.vercel.app     ● Ready     Preview         1m           rzounlom     
+  22h     rzounloms-projects/magic-crm     https://magic-qrrjisc5x-rzounloms-projects.vercel.app     ● Ready     Preview         1m           rzounlom     
+  22h     rzounloms-projects/magic-crm     https://magic-2xzvr9hm5-rzounloms-projects.vercel.app     ● Ready     Preview         1m           rzounlom     
+  23h     rzounloms-projects/magic-crm     https://magic-p6cazd6sg-rzounloms-projects.vercel.app     ● Ready     Preview         1m           rzounlom     
+  23h     rzounloms-projects/magic-crm     https://magic-kyx896ez7-rzounloms-projects.vercel.app     ● Ready     Preview         1m           rzounlom     
+  1d      rzounloms-projects/magic-crm     https://magic-99q9qj60e-rzounloms-projects.vercel.app     ● Ready     Preview         55s          rzounlom     
+  1d      rzounloms-projects/magic-crm     https://magic-94tmn7gh9-rzounloms-projects.vercel.app     ● Ready     Preview         56s          rzounlom     
+  1d      rzounloms-projects/magic-crm     https://magic-4d3jn5g0a-rzounloms-projects.vercel.app     ● Ready     Preview         46s          rzounlom     
+
+https://magic-j1kwcxqot-rzounloms-projects.vercel.app
+https://magic-fkecoj7ts-rzounloms-projects.vercel.app
+https://magic-j0n3slxm7-rzounloms-projects.vercel.app
+https://magic-gqwwopr9u-rzounloms-projects.vercel.app
+https://magic-65327dstq-rzounloms-projects.vercel.app
+https://magic-g678yoc0t-rzounloms-projects.vercel.app
+https://magic-e55wadehl-rzounloms-projects.vercel.app
+https://magic-1kubc59p8-rzounloms-projects.vercel.app
+https://magic-4s7vo0xq7-rzounloms-projects.vercel.app
+https://magic-lot0ejcz7-rzounloms-projects.vercel.app
+https://magic-8fg0tbjvc-rzounloms-projects.vercel.app
+https://magic-o7idw4qbw-rzounloms-projects.vercel.app
+https://magic-gt2ogqqg0-rzounloms-projects.vercel.app
+https://magic-qrrjisc5x-rzounloms-projects.vercel.app
+https://magic-2xzvr9hm5-rzounloms-projects.vercel.app
+https://magic-p6cazd6sg-rzounloms-projects.vercel.app
+https://magic-kyx896ez7-rzounloms-projects.vercel.app
+https://magic-99q9qj60e-rzounloms-projects.vercel.app
+https://magic-94tmn7gh9-rzounloms-projects.vercel.app
+https://magic-4d3jn5g0a-rzounloms-projects.vercel.app
+  Next page:
+    vercel ls magic-crm --scope rzounloms-projects --next 1796127701616

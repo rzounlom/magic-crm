@@ -1,0 +1,52 @@
+{
+  "serverVersion": "18.7 (3190d2f)",
+  "database": "neondb",
+  "role": "neondb_owner",
+  "inRecovery": false,
+  "transactionReadOnly": "on",
+  "extensions": [
+    "btree_gist",
+    "plpgsql"
+  ],
+  "migrationCount": 40,
+  "unfinished": [],
+  "phase13": [
+    {
+      "name": "20261201120000_proposal_domain_foundation",
+      "finished": true,
+      "rolledBack": false
+    },
+    {
+      "name": "20261201180000_proposal_ops_foundation",
+      "finished": true,
+      "rolledBack": false
+    },
+    {
+      "name": "20261201190000_proposal_itinerary_line_fk_setnull",
+      "finished": true,
+      "rolledBack": false
+    },
+    {
+      "name": "20261201200000_proposal_delivery_comms",
+      "finished": true,
+      "rolledBack": false
+    },
+    {
+      "name": "20261201210000_proposal_checkout_booking",
+      "finished": false,
+      "rolledBack": true
+    },
+    {
+      "name": "20261201210000_proposal_checkout_booking",
+      "finished": true,
+      "rolledBack": false
+    },
+    {
+      "name": "20261202010000_organization_capability_settings",
+      "finished": true,
+      "rolledBack": false
+    }
+  ],
+  "lastMigration": "20261202010000_organization_capability_settings",
+  "organizationCapabilitySettingsRows": 0
+}

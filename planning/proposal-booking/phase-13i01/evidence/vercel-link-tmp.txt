@@ -1,0 +1,10 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+
+  Directory       /private/var/folders/2s/hg7fbrs96g96_r1my4pl55t40000gn/T/tmp.8d22QtwIG1
+
+
+✓ Linked          rzounloms-projects/magic-crm
+
+> Downloading a fresh `VERCEL_OIDC_TOKEN` for magic-crm
+
+✓ Created         .env.local file and added it to .gitignore

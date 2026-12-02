@@ -1,0 +1,27 @@
+! The environment argument is deprecated. Use --environment.
+> Environment Variables found for rzounloms-projects/magic-crm [388ms]
+OPENAI_SALES_MODEL	Config	Production
+OPENAI_API_KEY	Secret	Production
+NEXT_PUBLIC_APP_URL	Config	Production
+APP_URL	Config	Production
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY	Config	Production
+CLERK_SECRET_KEY	Secret	Production
+DATABASE_URL	Secret	Production
+MCRM_POSTGRES_URL_NO_SSL	Config	Production, Preview
+MCRM_POSTGRES_USER	Config	Production, Preview
+MCRM_PGUSER	Config	Production, Preview
+MCRM_NEON_PROJECT_ID	Config	Production, Preview
+MCRM_DATABASE_URL	Config	Production, Preview
+MCRM_POSTGRES_PASSWORD	Config	Production, Preview
+MCRM_PGDATABASE	Config	Production, Preview
+MCRM_POSTGRES_URL_NON_POOLING	Config	Production, Preview
+MCRM_DATABASE_URL_UNPOOLED	Config	Production, Preview
+MCRM_POSTGRES_DATABASE	Config	Production, Preview
+MCRM_PGHOST	Config	Production, Preview
+MCRM_VITE_NEON_AUTH_URL	Config	Production, Preview
+MCRM_PGPASSWORD	Config	Production, Preview
+MCRM_POSTGRES_HOST	Config	Production, Preview
+MCRM_PGHOST_UNPOOLED	Config	Production, Preview
+MCRM_NEON_AUTH_BASE_URL	Config	Production, Preview
+MCRM_POSTGRES_URL	Config	Production, Preview
+MCRM_POSTGRES_PRISMA_URL	Config	Production, Preview

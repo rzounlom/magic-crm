@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ep-sparkling-bird-avsqbixx",
+    "endpoint_id": "ep-sparkling-bird-avsqbixx",
+    "branch_id": "br-misty-leaf-av1puwax",
+    "branch_name": "test",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-sweet-silence-avn4s7n3",
+    "endpoint_id": "ep-sweet-silence-avn4s7n3",
+    "branch_id": "br-bitter-surf-av54aaws",
+    "branch_name": "preview/phase-13e-customer-proposal-experience",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-muddy-forest-av2cetvs",
+    "endpoint_id": "ep-muddy-forest-av2cetvs",
+    "branch_id": "br-orange-frost-avd3lre6",
+    "branch_name": "preview/phase-13c-employee-proposal-builder",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-bold-field-avqu8aga",
+    "endpoint_id": "ep-bold-field-avqu8aga",
+    "branch_id": "br-dark-cherry-avsyurg9",
+    "branch_name": "preview/phase-13d-proposal-ops-foundation",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-lucky-hall-av5j542n",
+    "endpoint_id": "ep-lucky-hall-av5j542n",
+    "branch_id": "br-round-boat-avw820no",
+    "branch_name": "scenario_lab",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-silent-tree-avpqb0ui",
+    "endpoint_id": "ep-silent-tree-avpqb0ui",
+    "branch_id": "br-shiny-dew-avrpoesm",
+    "branch_name": "preview/phase-13a-proposal-booking-architecture",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-bold-art-avjy5nt4",
+    "endpoint_id": "ep-bold-art-avjy5nt4",
+    "branch_id": "br-long-cake-avccqj4e",
+    "branch_name": "main",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-noisy-math-av1gaj9m",
+    "endpoint_id": "ep-noisy-math-av1gaj9m",
+    "branch_id": "br-shy-thunder-avoroyk2",
+    "branch_name": "preview/wordpress-parity-public-intake",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-still-moon-avza3n8x",
+    "endpoint_id": "ep-still-moon-avza3n8x",
+    "branch_id": "br-icy-frost-avcbo2xp",
+    "branch_name": "preview/phase-12a-premium-intake-nav",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  },
+  {
+    "id": "ep-empty-smoke-av9qlqvk",
+    "endpoint_id": "ep-empty-smoke-av9qlqvk",
+    "branch_id": "br-misty-math-av157hvr",
+    "branch_name": "preview/phase-13b-proposal-domain-foundation",
+    "type": "read_write",
+    "current_state": "idle",
+    "pooler_enabled": false
+  }
+]

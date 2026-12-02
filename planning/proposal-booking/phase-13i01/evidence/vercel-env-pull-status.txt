@@ -1,0 +1,5 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+> Downloading `production` environment variables for magic-crm
+! 3 Secret values cannot be pulled from the `production` Environment. Wrote "[SENSITIVE]" as placeholders for the remaining values; replace them with local-only values.
+
+✓ Created         /var/folders/2s/hg7fbrs96g96_r1my4pl55t40000gn/T/tmp.XqjP1FnywH/prod.env file

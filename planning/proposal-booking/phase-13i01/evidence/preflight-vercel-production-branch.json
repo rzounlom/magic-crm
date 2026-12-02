@@ -1,0 +1,288 @@
+{
+  "target": {
+    "host": "ep-bold-art-avjy5nt4.c-11.us-east-1.aws.neon.tech",
+    "database": "neondb"
+  },
+  "serverVersion": "18.7 (3190d2f)",
+  "appliedMigrations": 38,
+  "lastAppliedMigration": "20261202010000_organization_capability_settings",
+  "phase13bApplied": true,
+  "renamePairs": 30,
+  "pending": 0,
+  "alreadyMigrated": 30,
+  "failures": 0,
+  "ok": true,
+  "results": [
+    {
+      "kind": "constraint",
+      "table": "attraction_interest_products",
+      "source": "attraction_interest_products_organizationId_attractionInterestI",
+      "target": "attraction_interest_products_organizationId_attractionInte_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"attraction_interest_products\""
+    },
+    {
+      "kind": "constraint",
+      "table": "communication_events",
+      "source": "communication_events_org_booking_fkey",
+      "target": "communication_events_organizationId_bookingId_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"communication_events\""
+    },
+    {
+      "kind": "constraint",
+      "table": "communication_events",
+      "source": "communication_events_org_inquiry_fkey",
+      "target": "communication_events_organizationId_inquiryId_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"communication_events\""
+    },
+    {
+      "kind": "constraint",
+      "table": "knowledge_resource_requirements",
+      "source": "knowledge_resource_requirements_org_item_fkey",
+      "target": "knowledge_resource_requirements_organizationId_salesKnowle_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"knowledge_resource_requirements\""
+    },
+    {
+      "kind": "constraint",
+      "table": "knowledge_resource_requirements",
+      "source": "knowledge_resource_requirements_org_type_fkey",
+      "target": "knowledge_resource_requirements_organizationId_resourceTyp_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"knowledge_resource_requirements\""
+    },
+    {
+      "kind": "constraint",
+      "table": "location_operating_hours_exceptions",
+      "source": "location_operating_hours_exceptions_organizationId_locationId_f",
+      "target": "location_operating_hours_exceptions_organizationId_locatio_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"location_operating_hours_exceptions\""
+    },
+    {
+      "kind": "constraint",
+      "table": "location_operating_hours_exceptions",
+      "source": "location_operating_hours_exceptions_organizationId_policyId_fke",
+      "target": "location_operating_hours_exceptions_organizationId_policyI_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"location_operating_hours_exceptions\""
+    },
+    {
+      "kind": "constraint",
+      "table": "location_operating_hours_policies",
+      "source": "location_operating_hours_policies_organizationId_locationId_fke",
+      "target": "location_operating_hours_policies_organizationId_locationI_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"location_operating_hours_policies\""
+    },
+    {
+      "kind": "constraint",
+      "table": "operating_hours_staff_exceptions",
+      "source": "operating_hours_staff_exceptions_org_authorizedBy_fkey",
+      "target": "operating_hours_staff_exceptions_organizationId_authorized_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"operating_hours_staff_exceptions\""
+    },
+    {
+      "kind": "constraint",
+      "table": "operating_hours_staff_exceptions",
+      "source": "operating_hours_staff_exceptions_org_booking_fkey",
+      "target": "operating_hours_staff_exceptions_organizationId_bookingId_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"operating_hours_staff_exceptions\""
+    },
+    {
+      "kind": "constraint",
+      "table": "operating_hours_staff_exceptions",
+      "source": "operating_hours_staff_exceptions_org_inquiry_fkey",
+      "target": "operating_hours_staff_exceptions_organizationId_inquiryId_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"operating_hours_staff_exceptions\""
+    },
+    {
+      "kind": "constraint",
+      "table": "operating_hours_staff_exceptions",
+      "source": "operating_hours_staff_exceptions_org_revokedBy_fkey",
+      "target": "operating_hours_staff_exceptions_organizationId_revokedByU_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"operating_hours_staff_exceptions\""
+    },
+    {
+      "kind": "constraint",
+      "table": "product_resource_requirements",
+      "source": "product_resource_requirements_organizationId_resourceTypeId_fke",
+      "target": "product_resource_requirements_organizationId_resourceTypeI_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"product_resource_requirements\""
+    },
+    {
+      "kind": "constraint",
+      "table": "resource_reservations",
+      "source": "resource_reservations_org_booking_fkey",
+      "target": "resource_reservations_organizationId_bookingId_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"resource_reservations\""
+    },
+    {
+      "kind": "constraint",
+      "table": "resource_reservations",
+      "source": "resource_reservations_org_createdBy_fkey",
+      "target": "resource_reservations_organizationId_createdByUserProfileI_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"resource_reservations\""
+    },
+    {
+      "kind": "constraint",
+      "table": "resource_reservations",
+      "source": "resource_reservations_org_inquiry_fkey",
+      "target": "resource_reservations_organizationId_inquiryId_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"resource_reservations\""
+    },
+    {
+      "kind": "constraint",
+      "table": "resource_reservations",
+      "source": "resource_reservations_org_location_fkey",
+      "target": "resource_reservations_organizationId_locationId_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"resource_reservations\""
+    },
+    {
+      "kind": "constraint",
+      "table": "resource_reservations",
+      "source": "resource_reservations_org_resource_fkey",
+      "target": "resource_reservations_organizationId_resourceId_fkey",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed on \"resource_reservations\""
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "attraction_interest_products_organizationId_attractionInterestI",
+      "target": "attraction_interest_products_organizationId_attractionInter_key",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "knowledge_resource_requirements_org_item_type_key",
+      "target": "knowledge_resource_requirements_organizationId_salesKnowled_key",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "knowledge_resource_requirements_organizationId_resourceTypeId_i",
+      "target": "knowledge_resource_requirements_organizationId_resourceType_idx",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "location_operating_hours_exceptions_organizationId_locationId_l",
+      "target": "location_operating_hours_exceptions_organizationId_location_idx",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "location_operating_hours_windows_organizationId_locationId_dayO",
+      "target": "location_operating_hours_windows_organizationId_locationId__idx",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "operating_hours_staff_exceptions_organizationId_consumedAt_revo",
+      "target": "operating_hours_staff_exceptions_organizationId_consumedAt__idx",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "operating_hours_staff_exceptions_organizationId_locationId_slot",
+      "target": "operating_hours_staff_exceptions_organizationId_locationId__idx",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "product_experience_grants_organizationId_productId_experienceKe",
+      "target": "product_experience_grants_organizationId_productId_experien_key",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "product_resource_requirements_organizationId_productId_resource",
+      "target": "product_resource_requirements_organizationId_productId_reso_key",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "product_tax_classifications_organizationId_productId_compone_ke",
+      "target": "product_tax_classifications_organizationId_productId_compon_key",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "tax_rate_schedules_organizationId_locationId_taxType_jurisdic_i",
+      "target": "tax_rate_schedules_organizationId_locationId_taxType_jurisd_idx",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    },
+    {
+      "kind": "index",
+      "table": null,
+      "source": "team_invitation_security_groups_teamInvitationId_securityG_key",
+      "target": "team_invitation_security_groups_teamInvitationId_securityGr_key",
+      "status": "ALREADY_MIGRATED_OK",
+      "ok": true,
+      "message": "already renamed (index)"
+    }
+  ],
+  "messages": []
+}

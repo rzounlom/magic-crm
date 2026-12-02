@@ -1,0 +1,23 @@
+{
+  "id": "cool-lab-28657038",
+  "name": "magic-crm-qa",
+  "pg_version": 18,
+  "history_retention_seconds": 21600,
+  "history_retention_hours": 6.0,
+  "subscription_type": "free_v3",
+  "org_id": "org-falling-frog-19330043",
+  "region_id": "aws-us-east-1",
+  "branch_names": [
+    "main",
+    "test",
+    "preview/phase-13b-proposal-domain-foundation",
+    "preview/phase-13c-employee-proposal-builder",
+    "preview/phase-13d-proposal-ops-foundation",
+    "preview/phase-13e-customer-proposal-experience",
+    "preview/phase-13a-proposal-booking-architecture",
+    "preview/wordpress-parity-public-intake",
+    "preview/phase-12a-premium-intake-nav",
+    "scenario_lab"
+  ],
+  "owner_name": "Vercel: rzounlom's projects"
+}
