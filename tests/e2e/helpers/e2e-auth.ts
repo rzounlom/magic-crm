@@ -15,6 +15,13 @@ export const E2E_WP_INQUIRY_FIXTURE = path.join(
   "phase-10g-wp-inquiry.json",
 );
 
+/** Dedicated inquiry for quote-admin dollar save/reload isolation (Phase 13F). */
+export const E2E_QUOTE_ADMIN_INQUIRY_FIXTURE = path.join(
+  "playwright",
+  ".fixtures",
+  "phase-13f-quote-admin-inquiry.json",
+);
+
 export const E2E_ROLE_STORAGE: Record<E2ERole, string> = {
   administrator: path.join(E2E_CLERK_AUTH_DIR, "administrator.json"),
   event_sales: path.join(E2E_CLERK_AUTH_DIR, "event-sales.json"),
@@ -132,27 +139,41 @@ export function identityForRole(
   return fixture.identities.find((row) => row.role === role) ?? null;
 }
 
-export function resolveE2EWpInquiry():
-  | { ok: true; fixture: E2EWpInquiryFixture }
-  | { ok: false; reason: string } {
-  if (!fs.existsSync(E2E_WP_INQUIRY_FIXTURE)) {
+function resolveWpInquiryFixture(
+  fixturePath: string,
+  label: string,
+): { ok: true; fixture: E2EWpInquiryFixture } | { ok: false; reason: string } {
+  if (!fs.existsSync(fixturePath)) {
     return {
       ok: false,
-      reason: `Missing synthetic WP fixture at ${E2E_WP_INQUIRY_FIXTURE}.`,
+      reason: `Missing ${label} fixture at ${fixturePath}.`,
     };
   }
   try {
-    const fixture = JSON.parse(fs.readFileSync(E2E_WP_INQUIRY_FIXTURE, "utf8")) as E2EWpInquiryFixture;
+    const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8")) as E2EWpInquiryFixture;
     if (fixture.organizationSlug !== "magiccrm-test-center-b") {
-      return { ok: false, reason: "WP fixture org is not synthetic magiccrm-test-center-b." };
+      return { ok: false, reason: `${label} fixture org is not synthetic magiccrm-test-center-b.` };
     }
     if (!fixture.inquiryId || !fixture.inquiryPath || !fixture.organizationId) {
-      return { ok: false, reason: "WP fixture is incomplete." };
+      return { ok: false, reason: `${label} fixture is incomplete.` };
     }
     return { ok: true, fixture };
   } catch {
-    return { ok: false, reason: "WP fixture is not valid JSON." };
+    return { ok: false, reason: `${label} fixture is not valid JSON.` };
   }
+}
+
+export function resolveE2EWpInquiry():
+  | { ok: true; fixture: E2EWpInquiryFixture }
+  | { ok: false; reason: string } {
+  return resolveWpInquiryFixture(E2E_WP_INQUIRY_FIXTURE, "synthetic WP");
+}
+
+/** Quote-admin exclusive fixture — never shared with proposal or other quote role suites. */
+export function resolveE2EQuoteAdminInquiry():
+  | { ok: true; fixture: E2EWpInquiryFixture }
+  | { ok: false; reason: string } {
+  return resolveWpInquiryFixture(E2E_QUOTE_ADMIN_INQUIRY_FIXTURE, "quote-admin");
 }
 
 export function resolveE2ERoleAuth(role: E2ERole):

@@ -140,6 +140,17 @@ export default defineConfig({
       },
     },
     {
+      name: "proposal-communications",
+      // Like customer-proposals: reuses administrator storage from a prior `pnpm test:e2e:auth`.
+      // Synthetic delivery needs a non-production server (`next dev`); see the Phase 13F report.
+      testMatch: /proposal-communications\.acceptance\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: E2E_ROLE_STORAGE.administrator,
+      },
+    },
+    {
       name: "employee-admin",
       dependencies: ["setup-auth"],
       testMatch: /employee-.*\.spec\.ts/,

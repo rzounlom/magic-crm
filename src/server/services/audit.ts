@@ -102,7 +102,16 @@ export type AuditAction =
   | "proposal.itinerary_entry_added"
   | "proposal.itinerary_entry_updated"
   | "proposal.itinerary_entry_removed"
-  | "proposal.itinerary_reordered";
+  | "proposal.itinerary_reordered"
+  | "proposal.delivery_prepared"
+  | "proposal.delivery_issued"
+  | "proposal.delivery_failed"
+  | "proposal.delivery_superseded"
+  | "proposal.delivery_revoked"
+  | "proposal.customer_request_submitted"
+  | "proposal.customer_request_responded"
+  | "proposal.customer_request_resolved"
+  | "proposal.inbound_reply_accepted";
 
 type AuditMetadata = Record<string, string | number | boolean | null>;
 

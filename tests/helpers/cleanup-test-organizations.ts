@@ -11,6 +11,9 @@ const SAFE_ORG_ID = /^[a-zA-Z0-9_-]{8,128}$/;
  * instead of once per deleteMany (~40 round-trips).
  */
 const CLEANUP_TABLES_BY_ORG_ID = [
+  "proposal_inbound_messages",
+  "proposal_customer_requests",
+  "proposal_delivery_manifests",
   "communication_events",
   "booking_line_items",
   "resource_reservations",

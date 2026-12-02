@@ -4,10 +4,13 @@
  * Modes (EMAIL_PROVIDER):
  * - `none` (default): SKIPPED / NO_EMAIL_PROVIDER — no network send
  * - `console`: log locally; mark SENT with console: message id (dev only)
+ * - `capture`: keep messages in an in-process ring buffer; mark SENT with capture: id (synthetic only)
  * - `resend`: HTTP send via Resend when RESEND_API_KEY + EMAIL_FROM are set
  *
  * Real sending is never the default. Missing Resend credentials fall back to
  * SKIPPED (not a silent network attempt). Unknown modes resolve to `none`.
+ * MAGICCRM_SYNTHETIC_EMAIL_CAPTURE=1 forces `capture` regardless of EMAIL_PROVIDER.
+ * `capture` and `none` never fall through to Resend.
  *
  * Sender identity always comes from EMAIL_FROM for Resend — callers cannot
  * override From with a tenant-spoofed address.
@@ -28,6 +31,8 @@ export type OutboundEmailMessage = {
   subject: string;
   textBody: string;
   htmlBody?: string;
+  /** Optional Reply-To. Sender (From) is never caller-controlled. */
+  replyTo?: string;
   idempotencyKey: string;
   metadata?: Record<string, string | number | boolean | null>;
 };
@@ -86,6 +91,46 @@ export class ConsoleEmailProvider implements EmailProvider {
   }
 }
 
+export const CAPTURED_EMAIL_LIMIT = 50;
+
+export type CapturedEmail = OutboundEmailMessage & {
+  providerMessageId: string;
+  capturedAt: string;
+};
+
+const capturedEmails: CapturedEmail[] = [];
+
+/** Synthetic transport. Never touches the network; keeps the most recent messages in memory. */
+export class CaptureEmailProvider implements EmailProvider {
+  readonly name = "capture";
+
+  async send(message: OutboundEmailMessage): Promise<OutboundEmailResult> {
+    const providerMessageId = `capture:${message.idempotencyKey}`;
+    capturedEmails.push({
+      ...message,
+      metadata: message.metadata ? { ...message.metadata } : undefined,
+      providerMessageId,
+      capturedAt: new Date().toISOString(),
+    });
+    if (capturedEmails.length > CAPTURED_EMAIL_LIMIT) {
+      capturedEmails.splice(0, capturedEmails.length - CAPTURED_EMAIL_LIMIT);
+    }
+    return {
+      status: COMMUNICATION_STATUSES.SENT,
+      provider: this.name,
+      providerMessageId,
+    };
+  }
+}
+
+export function getCapturedEmails(): readonly CapturedEmail[] {
+  return [...capturedEmails];
+}
+
+export function clearCapturedEmails(): void {
+  capturedEmails.length = 0;
+}
+
 /**
  * Resend HTTP API. Activated only when EMAIL_PROVIDER=resend and credentials exist.
  * Uses fetch — no extra dependency. Does not send during unit tests unless injected.
@@ -126,6 +171,7 @@ export class ResendEmailProvider implements EmailProvider {
           subject: message.subject,
           text: message.textBody,
           ...(message.htmlBody ? { html: message.htmlBody } : {}),
+          ...(message.replyTo ? { reply_to: message.replyTo } : {}),
         }),
         signal: controller.signal,
       });
@@ -176,14 +222,26 @@ export function sanitizeProviderError(message: string): string {
     .slice(0, 300);
 }
 
-export type EmailProviderMode = "none" | "console" | "resend";
+export type EmailProviderMode = "none" | "console" | "capture" | "resend";
+
+export function isSyntheticEmailCaptureForced(
+  source: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+): boolean {
+  return (source.MAGICCRM_SYNTHETIC_EMAIL_CAPTURE ?? "").trim() === "1";
+}
 
 export function resolveEmailProviderMode(
   source: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
 ): EmailProviderMode {
+  if (isSyntheticEmailCaptureForced(source)) {
+    return "capture";
+  }
   const raw = (source.EMAIL_PROVIDER ?? "none").trim().toLowerCase();
   if (raw === "console") {
     return "console";
+  }
+  if (raw === "capture") {
+    return "capture";
   }
   if (raw === "resend") {
     return "resend";
@@ -196,6 +254,9 @@ export function createEmailProvider(
   fetchImpl: typeof fetch = fetch,
 ): EmailProvider {
   const mode = resolveEmailProviderMode(source);
+  if (mode === "capture") {
+    return new CaptureEmailProvider();
+  }
   if (mode === "console") {
     return new ConsoleEmailProvider();
   }

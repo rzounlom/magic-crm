@@ -4,8 +4,8 @@ import {
   assertLocalhostBaseUrl,
   identityForRole,
   resolveE2EIdentities,
+  resolveE2EQuoteAdminInquiry,
   resolveE2ERoleAuth,
-  resolveE2EWpInquiry,
 } from "./helpers/e2e-auth";
 import {
   ensureStaffQuoteDraft,
@@ -13,11 +13,18 @@ import {
   readClerkIdentity,
   switchToTestCenterB,
 } from "./helpers/quote-acceptance";
-import { readStoredUnitCents } from "./helpers/quote-db";
+import {
+  readStoredUnitCents,
+  resetStoredUnitCents,
+  waitForStoredUnitCents,
+} from "./helpers/quote-db";
 
 const auth = resolveE2ERoleAuth("administrator");
 const identities = resolveE2EIdentities();
-const inquiry = resolveE2EWpInquiry();
+const inquiry = resolveE2EQuoteAdminInquiry();
+
+/** Known starting cents for this suite — restored before and after each run. */
+const BASELINE_UNIT_CENTS = 4999;
 
 test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"] }, () => {
   test.skip(!auth.ok, auth.ok ? "" : auth.reason);
@@ -34,6 +41,9 @@ test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"
     const expected = identityForRole(identities.fixture, "administrator");
     if (!expected) throw new Error("Missing Administrator identity.");
 
+    const orgId = inquiry.fixture.organizationId;
+    const inquiryId = inquiry.fixture.inquiryId;
+
     await page.goto(`${baseURL}/app`, { waitUntil: "domcontentloaded" });
     if (page.url().includes("sign-in")) {
       throw new Error("Administrator storage expired — re-run pnpm test:e2e:auth");
@@ -45,6 +55,14 @@ test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"
     await switchToTestCenterB(page, baseURL);
     await ensureStaffQuoteDraft(page, baseURL, inquiry.fixture.inquiryPath);
 
+    // Deterministic isolation: reset shared mutable draft cents before assertions.
+    resetStoredUnitCents({
+      organizationId: orgId,
+      inquiryId,
+      unitPriceCents: BASELINE_UNIT_CENTS,
+    });
+    await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
+
     const unit = page.locator("input[name='lineUnitPriceDollars_0']");
     await unit.waitFor({ timeout: 15_000 });
     const editable =
@@ -54,60 +72,64 @@ test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"
     const reason = page.locator("input[name='editReason']");
     await expect(reason).toHaveAttribute("required", "");
 
-    async function saveDollars(value: string, editReason: string) {
+    async function saveDollars(value: string, editReason: string, expectedCents: number) {
       await unit.fill(value);
       await reason.fill(editReason);
       await page.getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
-      await page.waitForTimeout(2500);
+      waitForStoredUnitCents({
+        organizationId: orgId,
+        inquiryId,
+        unitPriceCents: expectedCents,
+      });
     }
 
-    await saveDollars("49.99", "E2E admin baseline $49.99 → 4999¢");
+    await saveDollars("49.99", "E2E admin baseline $49.99 → 4999¢", 4999);
     await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
     await unit.waitFor({ timeout: 15_000 });
     expect(await unit.inputValue()).toBe("49.99");
     expect(
       readStoredUnitCents({
-        organizationId: inquiry.fixture.organizationId,
-        inquiryId: inquiry.fixture.inquiryId,
+        organizationId: orgId,
+        inquiryId,
       })?.unitPriceCents,
     ).toBe(4999);
 
-    await saveDollars("55.00", "E2E admin save $55.00 → 5500¢");
+    await saveDollars("55.00", "E2E admin save $55.00 → 5500¢", 5500);
     await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
     await unit.waitFor({ timeout: 15_000 });
     expect(await unit.inputValue()).toBe("55.00");
     expect(
       readStoredUnitCents({
-        organizationId: inquiry.fixture.organizationId,
-        inquiryId: inquiry.fixture.inquiryId,
+        organizationId: orgId,
+        inquiryId,
       })?.unitPriceCents,
     ).toBe(5500);
 
     const beforeInvalid = readStoredUnitCents({
-      organizationId: inquiry.fixture.organizationId,
-      inquiryId: inquiry.fixture.inquiryId,
+      organizationId: orgId,
+      inquiryId,
     });
     for (const bad of ["abc", "-5", "12.345", ""]) {
       await unit.fill(bad);
       await reason.fill(`E2E reject ${bad || "(blank)"}`);
       await page.getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(800);
     }
     await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
     const afterInvalid = readStoredUnitCents({
-      organizationId: inquiry.fixture.organizationId,
-      inquiryId: inquiry.fixture.inquiryId,
+      organizationId: orgId,
+      inquiryId,
     });
     expect(afterInvalid?.unitPriceCents).toBe(beforeInvalid?.unitPriceCents);
 
     // Authorized override after invalids — restore known good.
-    await saveDollars("55.00", "E2E admin authorized override restore $55.00");
+    await saveDollars("55.00", "E2E admin authorized override restore $55.00", 5500);
     await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
     expect(await unit.inputValue()).toBe("55.00");
     expect(
       readStoredUnitCents({
-        organizationId: inquiry.fixture.organizationId,
-        inquiryId: inquiry.fixture.inquiryId,
+        organizationId: orgId,
+        inquiryId,
       })?.unitPriceCents,
     ).toBe(5500);
 
@@ -119,9 +141,16 @@ test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"
     expect(await unit.inputValue()).toBe("56.00");
     expect(
       readStoredUnitCents({
-        organizationId: inquiry.fixture.organizationId,
-        inquiryId: inquiry.fixture.inquiryId,
+        organizationId: orgId,
+        inquiryId,
       })?.unitPriceCents,
     ).toBe(5500);
+
+    // Leave fixture at baseline so a crashed mid-run cannot poison the next execution.
+    resetStoredUnitCents({
+      organizationId: orgId,
+      inquiryId,
+      unitPriceCents: BASELINE_UNIT_CENTS,
+    });
   });
 });

@@ -6,7 +6,11 @@
  */
 
 import { formatItineraryDuration, itineraryClock } from "@/modules/proposals/workspace-model";
-import { PROPOSAL_REVISION_STATUSES } from "@/types/proposal";
+import {
+  PROPOSAL_REVISION_STATUSES,
+  type ProposalCustomerRequestKind,
+  type ProposalDeliveryManifestStatus,
+} from "@/types/proposal";
 
 // ── Presentation context ────────────────────────────────────────────────────
 
@@ -14,6 +18,8 @@ export const PROPOSAL_PRESENTATION_CONTEXTS = {
   INTERNAL_DRAFT: "INTERNAL_DRAFT",
   INTERNAL_APPROVED: "INTERNAL_APPROVED",
   SYNTHETIC_CUSTOMER: "SYNTHETIC_CUSTOMER",
+  /** Frozen snapshot served from an issued delivery manifest (Phase 13F). */
+  ISSUED_CUSTOMER: "ISSUED_CUSTOMER",
 } as const;
 
 export type ProposalPresentationContext =
@@ -135,14 +141,38 @@ export type CustomerOptionalEnhancement = {
   compatibleOptionIds: string[];
 };
 
-/** Structured request for Phase 13F — never mutates approved content in 13E. */
+/** Structured customer request. Never mutates approved content. */
 export type CustomerProposalRequestDraft = {
-  kind: "QUESTION" | "MODIFICATION" | "DATE_TIME" | "GUEST_COUNT" | "ACTIVITY" | "OTHER_ITEM";
+  kind: ProposalCustomerRequestKind;
   message: string;
   preferredOptionId: string | null;
 };
 
-/** Exact approved revisions prepared for a future customer communication (13F). */
+export const CUSTOMER_PROPOSAL_REQUEST_MESSAGE_MAX = 4000;
+
+export const CUSTOMER_PROPOSAL_REQUEST_KIND_LABELS: Record<ProposalCustomerRequestKind, string> = {
+  QUESTION: "Ask a question",
+  MODIFICATION: "Request a modification",
+  DATE_TIME: "Different date or time",
+  GUEST_COUNT: "Different guest count",
+  ACTIVITY: "Different activity",
+  OTHER_ITEM: "Something not listed",
+  ADDITIONAL_SERVICE: "Add a service",
+};
+
+/** One approved alternative frozen into a persisted delivery manifest. */
+export type ProposalManifestAlternativeSnapshot = {
+  optionId: string;
+  revisionId: string;
+  revisionNumber: number;
+  title: string;
+  currency: string;
+  subtotalCents: number;
+  taxCents: number;
+  totalCents: number;
+};
+
+/** Exact approved revisions bound to a customer communication. */
 export type ProposalDeliveryManifest = {
   schemaVersion: 1;
   organizationId: string;
@@ -157,10 +187,16 @@ export type ProposalDeliveryManifest = {
     title: string;
   }>;
   createdAt: string;
-  /** No expiration policy invented in 13E. */
-  expiresAt: null;
-  supersededByManifestId: null;
-  status: "PREPARED" | "DELIVERED" | "SUPERSEDED" | "REVOKED";
+  /** Null unless a tenant policy sets an expiration. MagicCRM never invents one. */
+  expiresAt: string | null;
+  supersededByManifestId: string | null;
+  status: ProposalDeliveryManifestStatus;
+  /** Persisted manifest fields (null on the unpersisted 13E preparation contract). */
+  manifestId: string | null;
+  recipientEmail: string | null;
+  subject: string | null;
+  introduction: string | null;
+  issuedAt: string | null;
 };
 
 // ── Deny-list keys that must never appear in customer JSON ──────────────────

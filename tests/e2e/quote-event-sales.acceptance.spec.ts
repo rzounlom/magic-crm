@@ -12,7 +12,7 @@ import {
   readClerkIdentity,
   switchToTestCenterB,
 } from "./helpers/quote-acceptance";
-import { probeEventSalesOverride, readStoredUnitCents } from "./helpers/quote-db";
+import { probeEventSalesOverride, readStoredUnitCents, waitForStoredQuantity } from "./helpers/quote-db";
 
 const auth = resolveE2ERoleAuth("event_sales");
 const identities = resolveE2EIdentities();
@@ -76,14 +76,14 @@ test.describe("Event Sales quote acceptance", { tag: ["@quote", "@quote-event-sa
     await qty.fill(String(nextQty));
     await page.locator("input[name='editReason']").fill("E2E Event Sales authorized qty edit");
     await page.getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
-    await page.waitForTimeout(2500);
+    const afterStore = waitForStoredQuantity({
+      organizationId: inquiry.fixture.organizationId,
+      inquiryId: inquiry.fixture.inquiryId,
+      quantity: nextQty,
+    });
     await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
 
     const afterQtyDisplay = await page.locator("input[name='lineQty_0']").inputValue();
-    const afterStore = readStoredUnitCents({
-      organizationId: inquiry.fixture.organizationId,
-      inquiryId: inquiry.fixture.inquiryId,
-    });
     expect(afterQtyDisplay).toBe(String(nextQty));
     expect(afterStore?.quantity).toBe(nextQty);
     expect(afterStore?.unitPriceCents).toBe(beforeStore?.unitPriceCents);

@@ -69,8 +69,58 @@ export {
   type ProposalTaxOutcome,
 } from "@/server/services/proposal/tax";
 export {
+  assertSyntheticDeliveryEnvironment,
+  checkSyntheticDeliveryEnvironment,
   getCustomerProposalExperience,
   getCustomerProposalExperienceForSet,
+  isProductionRuntimeIdentity,
   isSyntheticProposalExperienceEnabled,
   prepareProposalDeliveryManifest,
 } from "@/server/services/proposal/customer-presentation";
+export {
+  DELIVERY_ELIGIBILITY_CODES,
+  evaluateProposalDeliveryEligibility,
+  loadProposalDeliveryEligibility,
+  type ApprovedAlternativeView,
+  type DeliveryEligibilityReason,
+  type ProposalDeliveryEligibility,
+  type ProposalDeliveryEligibilityResult,
+} from "@/server/services/proposal/delivery-eligibility";
+export {
+  buildProposalDeliveryEmail,
+  buildProposalEmployeeResponseEmail,
+  escapeEmailHtml,
+} from "@/server/services/proposal/proposal-email";
+export {
+  createDraftFromIssuedManifest,
+  getIssuedExperienceByAccessToken,
+  issueSyntheticProposalDelivery,
+  listInquiryProposalCommunications,
+  prepareDeliveryManifest,
+  previewDeliveryEmail,
+  revokeManifestAccess,
+  type InquiryProposalCommunications,
+  type IssueSyntheticDeliveryResult,
+  type IssuedExperienceAccess,
+  type ProposalCommunicationEventView,
+  type ProposalCustomerRequestView,
+  type ProposalDeliveryEmailPreview,
+  type ProposalDeliveryManifestView,
+  type ProposalInboundMessageView,
+} from "@/server/services/proposal/delivery-service";
+export {
+  CUSTOMER_REQUEST_ACKNOWLEDGEMENT,
+  submitProposalCustomerRequest,
+} from "@/server/services/proposal/customer-request-service";
+export {
+  resolveProposalCustomerRequest,
+  respondToProposalCustomerRequest,
+  summarizeOpenProposalRequests,
+  type OpenProposalRequestSummary,
+} from "@/server/services/proposal/employee-response-service";
+export {
+  INBOUND_SIGNATURE_HEADER,
+  acceptSyntheticInboundEmail,
+  signInboundPayload,
+  verifyInboundSignature,
+} from "@/server/services/proposal/inbound-email-foundation";

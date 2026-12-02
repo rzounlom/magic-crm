@@ -325,15 +325,89 @@ export async function prepareProposalDeliveryManifest(
     expiresAt: null,
     supersededByManifestId: null,
     status: "PREPARED",
+    manifestId: null,
+    recipientEmail: null,
+    subject: null,
+    introduction: null,
+    issuedAt: null,
   };
+}
+
+/**
+ * Production runtime identity. Any signal of a production deployment wins, even when
+ * synthetic flags are also set.
+ */
+export function isProductionRuntimeIdentity(env: NodeJS.Dict<string> = process.env): boolean {
+  return (
+    env.VERCEL_ENV?.trim().toLowerCase() === "production" ||
+    env.NODE_ENV?.trim().toLowerCase() === "production" ||
+    env.MAGICCRM_RUNTIME_IDENTITY?.trim().toLowerCase() === "production"
+  );
 }
 
 /** Fail-closed gate for synthetic customer routes. Never open in Production. */
 export function isSyntheticProposalExperienceEnabled(
   env: NodeJS.Dict<string> = process.env,
 ): boolean {
-  if (env.VERCEL_ENV === "production" || env.NODE_ENV === "production") {
+  if (isProductionRuntimeIdentity(env)) {
     return false;
   }
-  return env.MAGICCRM_SYNTHETIC_PROPOSAL_EXPERIENCE === "1";
+  return env.MAGICCRM_SYNTHETIC_PROPOSAL_EXPERIENCE?.trim() === "1";
+}
+
+/** Organization ids explicitly configured for synthetic delivery. Config-driven, never tenant identity. */
+export function syntheticDeliveryOrganizationIds(env: NodeJS.Dict<string> = process.env): Set<string> {
+  return new Set(
+    (env.MAGICCRM_SYNTHETIC_DELIVERY_ORGANIZATION_IDS ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean),
+  );
+}
+
+export type SyntheticDeliveryEnvironmentCheck =
+  | { ok: true }
+  | {
+      ok: false;
+      code: "PRODUCTION_FORBIDDEN" | "SYNTHETIC_DISABLED" | "ORGANIZATION_NOT_IN_SYNTHETIC_SCOPE";
+      message: string;
+    };
+
+/** Synthetic delivery requires a non-production runtime AND an explicitly scoped organization. */
+export function checkSyntheticDeliveryEnvironment(
+  organizationId: string,
+  env: NodeJS.Dict<string> = process.env,
+): SyntheticDeliveryEnvironmentCheck {
+  if (isProductionRuntimeIdentity(env)) {
+    return {
+      ok: false,
+      code: "PRODUCTION_FORBIDDEN",
+      message: "Synthetic proposal delivery is never available in Production.",
+    };
+  }
+  if (!isSyntheticProposalExperienceEnabled(env)) {
+    return {
+      ok: false,
+      code: "SYNTHETIC_DISABLED",
+      message: "Synthetic proposal delivery is not enabled in this environment.",
+    };
+  }
+  if (!syntheticDeliveryOrganizationIds(env).has(organizationId)) {
+    return {
+      ok: false,
+      code: "ORGANIZATION_NOT_IN_SYNTHETIC_SCOPE",
+      message: "This organization is not configured for synthetic proposal delivery.",
+    };
+  }
+  return { ok: true };
+}
+
+export function assertSyntheticDeliveryEnvironment(
+  organizationId: string,
+  env: NodeJS.Dict<string> = process.env,
+): void {
+  const check = checkSyntheticDeliveryEnvironment(organizationId, env);
+  if (!check.ok) {
+    throw new ProposalError("DELIVERY_NOT_ELIGIBLE", check.message);
+  }
 }

@@ -31,7 +31,10 @@ export default async function EmployeeHomePage() {
 function EmployeeDashboard({ dashboard }: { dashboard: EmployeeDashboardReady }) {
   const attention = dashboard.attention;
   const attentionTotal = attention
-    ? attention.awaitingStaffReview + attention.pendingConfirmation + attention.unreadCount
+    ? attention.awaitingStaffReview +
+      attention.pendingConfirmation +
+      attention.unreadCount +
+      attention.proposalRequests.openCount
     : 0;
   const showAttention = dashboard.canViewInquiries && attention != null;
   const todayBookings = dashboard.todayBookings;
@@ -96,6 +99,14 @@ function EmployeeDashboard({ dashboard }: { dashboard: EmployeeDashboardReady })
                     title="Unread"
                     detail="New since you last checked"
                     href="/app/inquiries?focus=unread"
+                  />
+                ) : null}
+                {attention.proposalRequests.openCount > 0 ? (
+                  <AttentionTile
+                    count={attention.proposalRequests.openCount}
+                    title="Proposal requests"
+                    detail="Customer questions or changes awaiting a reply"
+                    href={attention.proposalRequests.href}
                   />
                 ) : null}
               </div>
