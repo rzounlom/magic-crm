@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01  
 **Branch:** `phase-13f-proposal-delivery-comms` (stacks on Phase 13E)  
-**PR:** _pending_ — base `phase-13e-customer-proposal-experience` (PR [#37](https://github.com/rzounlom/magic-crm/pull/37))  
+**PR:** [#38](https://github.com/rzounlom/magic-crm/pull/38) (open) — base `phase-13e-customer-proposal-experience` (PR [#37](https://github.com/rzounlom/magic-crm/pull/37))  
 **Nature:** Synthetic delivery and communication foundation. **No** merge, Production deploy, Production data writes, live outbound email, live inbound email, customer acceptance, booking, HOLD, inventory allocation, or payment.
 
 ---
@@ -271,7 +271,7 @@ Playwright `retries` was not enabled. Every run is listed below, including the f
 | [#35](https://github.com/rzounlom/magic-crm/pull/35) | 13C builder | `phase-13c-employee-proposal-builder` | `phase-13b-…` |
 | [#36](https://github.com/rzounlom/magic-crm/pull/36) | 13D ops | `phase-13d-proposal-ops-foundation` | `phase-13c-…` |
 | [#37](https://github.com/rzounlom/magic-crm/pull/37) | 13E customer presentation | `phase-13e-customer-proposal-experience` | `phase-13d-…` |
-| PR_13F_PLACEHOLDER | 13F delivery & comms | `phase-13f-proposal-delivery-comms` | `phase-13e-…` |
+| [#38](https://github.com/rzounlom/magic-crm/pull/38) | 13F delivery & comms | `phase-13f-proposal-delivery-comms` | `phase-13e-…` |
 
 All open; none merged or deployed. **Migration order:** 13B → 13D → `20261201200000_proposal_delivery_comms`.
 
@@ -344,4 +344,4 @@ Status key: **Implemented** = real code path exercised end to end. **Synthetic-o
 
 ## PR status
 
-The 13F PR is opened against `phase-13e-customer-proposal-experience`, stacked on [#37](https://github.com/rzounlom/magic-crm/pull/37), and left **open**. Nothing is merged, deployed, or written to Production. Phase 13G has not been started.
+The 13F PR [#38](https://github.com/rzounlom/magic-crm/pull/38) is opened against `phase-13e-customer-proposal-experience`, stacked on [#37](https://github.com/rzounlom/magic-crm/pull/37), and left **open**. Nothing is merged, deployed, or written to Production. Phase 13G has not been started.
