@@ -132,7 +132,7 @@ async function main() {
     const outPath = path.join(FIXTURE_DIR, "staff-inquiry.json");
     const payload = {
       createdAt: new Date().toISOString(),
-      databaseHost: host,
+      databaseHost: new URL(env.DATABASE_URL).hostname,
       organizationSlug: organization.slug,
       organizationName: organization.name,
       inquiryId: created.inquiryId,

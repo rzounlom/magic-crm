@@ -312,7 +312,7 @@ async function main() {
       `${JSON.stringify(
         {
           createdAt: new Date().toISOString(),
-          databaseHost: host,
+          databaseHost: new URL(env.DATABASE_URL).hostname,
           organizationSlug: organization.slug,
           preferredDate,
           startTime: "15:00",

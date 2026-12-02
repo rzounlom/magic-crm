@@ -154,7 +154,7 @@ async function main() {
       `${JSON.stringify(
         {
           createdAt: new Date().toISOString(),
-          databaseHost: host,
+          databaseHost: new URL(env.DATABASE_URL).hostname,
           organizationSlug: organization.slug,
           organizationName: organization.name,
           inquiryId: hold.inquiryId,
@@ -178,7 +178,7 @@ async function main() {
       `${JSON.stringify(
         {
           createdAt: new Date().toISOString(),
-          databaseHost: host,
+          databaseHost: new URL(env.DATABASE_URL).hostname,
           organizationSlug: organization.slug,
           hold,
           confirm,
