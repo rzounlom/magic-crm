@@ -68,6 +68,120 @@ export function readProposalSnapshot(options: {
   return JSON.parse(raw) as ProposalDbSnapshot;
 }
 
+export type ProposalCommsInquiryFixture = {
+  organizationId: string;
+  organizationSlug: string;
+  inquiryId: string;
+  inquiryPath: string;
+};
+
+/** Fresh synthetic-org inquiry per run (Phase 13F). Returns a skip reason when unavailable. */
+export function ensureProposalCommsInquiry():
+  | { ok: true; fixture: ProposalCommsInquiryFixture }
+  | { ok: false; reason: string } {
+  try {
+    const raw = runTsx("scripts/e2e-ensure-proposal-comms-inquiry.ts", []);
+    const line = raw.split("\n").reverse().find((row) => row.trim().startsWith("{"));
+    const parsed = line ? (JSON.parse(line) as { ok?: boolean } & Partial<ProposalCommsInquiryFixture>) : null;
+    if (
+      !parsed?.ok ||
+      parsed.organizationSlug !== "magiccrm-test-center-b" ||
+      !parsed.organizationId ||
+      !parsed.inquiryId ||
+      !parsed.inquiryPath
+    ) {
+      return { ok: false, reason: "Proposal-communications fixture script did not return a synthetic inquiry." };
+    }
+    return {
+      ok: true,
+      fixture: {
+        organizationId: parsed.organizationId,
+        organizationSlug: parsed.organizationSlug,
+        inquiryId: parsed.inquiryId,
+        inquiryPath: parsed.inquiryPath,
+      },
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      reason: `Proposal-communications fixture unavailable: ${error instanceof Error ? error.message.slice(0, 200) : "unknown"}`,
+    };
+  }
+}
+
+export type ProposalDeliveryDbSnapshot = {
+  manifests: Array<{
+    id: string;
+    status: string;
+    hasAccessToken: boolean;
+    supersededByManifestId: string | null;
+    supersedesManifestId: string | null;
+    communicationEventId: string | null;
+  }>;
+  events: Array<{
+    id: string;
+    kind: string;
+    status: string;
+    provider: string | null;
+    providerMessageIdPrefix: string | null;
+  }>;
+  requests: Array<{ id: string; manifestId: string; kind: string; status: string }>;
+  reservationCount: number;
+};
+
+export function readProposalDelivery(options: {
+  organizationId: string;
+  inquiryId: string;
+}): ProposalDeliveryDbSnapshot {
+  const raw = runTsx("scripts/e2e-read-proposal-delivery.ts", [options.organizationId, options.inquiryId]);
+  return JSON.parse(raw) as ProposalDeliveryDbSnapshot;
+}
+
+async function waitForSaveIdle(page: Page, timeout = 30_000) {
+  await page
+    .locator('[data-proposal-save-state="saving"]')
+    .waitFor({ state: "hidden", timeout })
+    .catch(() => undefined);
+}
+
+/**
+ * Clear readiness for the selected alternative and approve it internally.
+ * Throws with the outstanding readiness items when approval cannot be reached.
+ */
+export async function approveSelectedAlternative(page: Page) {
+  const workspace = page.locator("[data-proposal-workspace]");
+  const panel = workspace.locator("[data-proposal-approval-panel]");
+  await panel.waitFor({ timeout: 20_000 });
+  await checkAvailabilityViaUi(page);
+  await waitForSaveIdle(page);
+
+  const recalc = panel.getByRole("button", { name: /^Recalculate totals$/i });
+  if (await recalc.isVisible().catch(() => false)) {
+    await recalc.click();
+    await waitForSaveIdle(page, 45_000);
+  }
+  const refresh = panel.getByRole("button", { name: /^Refresh checklist$/i });
+  if (await refresh.isVisible().catch(() => false)) {
+    await refresh.click();
+  }
+  await panel.locator("[data-readiness-item]").first().waitFor({ timeout: 20_000 });
+  const advisory = panel.getByLabel(/Treat unmapped resource needs as advisory/i);
+  if (await advisory.isVisible().catch(() => false)) {
+    await advisory.check();
+  }
+
+  const approve = panel.getByRole("button", { name: /^Approve internally$/i });
+  try {
+    await expect(approve).toBeEnabled({ timeout: 20_000 });
+  } catch {
+    const blockers = await panel.locator('[data-readiness-item][data-ok="false"]').allInnerTexts();
+    throw new Error(`Approval blocked by readiness: ${blockers.join(" | ") || "unknown"}`);
+  }
+  await approve.click();
+  await expect(panel.locator("[data-proposal-approved]")).toBeVisible({ timeout: 30_000 });
+  await waitForSaveIdle(page);
+}
+
 export function probeProposalUnauthorized(options: {
   organizationId: string;
   inquiryId: string;

@@ -9,11 +9,25 @@ import {
 } from "./helpers/e2e-auth";
 import {
   addFirstCatalogItem,
+  approveSelectedAlternative,
   createBlankProposal,
+  ensureProposalCatalogSeeded,
+  ensureProposalCommsInquiry,
+  openProposalWorkspace,
   prepareProposalWorkspace,
+  readProposalDelivery,
   readProposalSnapshot,
 } from "./helpers/proposal-acceptance";
-import { readClerkIdentity } from "./helpers/quote-acceptance";
+import {
+  confirmDialog,
+  deliverPrepared,
+  isSyntheticDeliveryAvailable,
+  openCustomer,
+  prepareProposal,
+  submitCustomerRequest,
+  waitForDeliveryPanel,
+} from "./helpers/proposal-delivery";
+import { readClerkIdentity, switchToTestCenterB } from "./helpers/quote-acceptance";
 
 const auth = resolveE2ERoleAuth("administrator");
 const identities = resolveE2EIdentities();
@@ -118,5 +132,108 @@ test.describe("Customer proposal presentation", { tag: ["@customer-proposals"] }
     });
     expect(overflow).toBe(false);
     await expect(full.locator("[data-customer-proposal-comparison]")).toBeVisible();
+  });
+});
+
+test.describe("Customer proposal links (Phase 13F)", { tag: ["@customer-proposals"] }, () => {
+  const baseURL = assertLocalhostBaseUrl(process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000");
+
+  test("unknown and malformed links render the same generic unavailable page", async ({ browser }) => {
+    for (const token of ["A".repeat(43), "not-a-token", "x"]) {
+      const { context, page, response } = await openCustomer(browser, `${baseURL}/proposal/${token}`);
+      try {
+        const unavailable = page.locator('[data-customer-proposal-unavailable="invalid"]');
+        await expect(unavailable).toBeVisible({ timeout: 45_000 });
+        await expect(unavailable).toContainText(/not available/i);
+        await expect(page.locator("[data-customer-proposal-request-form]")).toHaveCount(0);
+        await expect(page.getByRole("navigation", { name: /Modules/i })).toHaveCount(0);
+        const headers = response?.headers() ?? {};
+        // Production builds send `private, no-store`; `next dev` replaces it with `no-cache, must-revalidate`.
+        expect(headers["cache-control"] ?? "").toMatch(/no-store|no-cache/);
+        expect(headers["cache-control"] ?? "").not.toMatch(/public/);
+        expect(headers["x-robots-tag"] ?? "").toMatch(/noindex/);
+        expect(headers["referrer-policy"] ?? "").toBe("no-referrer");
+      } finally {
+        await context.close();
+      }
+    }
+  });
+
+  test.describe("issued link", () => {
+    test.skip(!auth.ok, auth.ok ? "" : auth.reason);
+    test.use({ storageState: auth.ok ? auth.storageStatePath : undefined });
+
+    test("multi-alternative issued link: branding boundary, request, revoked access", async ({ page, browser }) => {
+      test.setTimeout(420_000);
+      await page.goto(`${baseURL}/app`, { waitUntil: "domcontentloaded" });
+      if (page.url().includes("sign-in")) {
+        throw new Error("Administrator storage expired — re-run pnpm test:e2e:auth");
+      }
+      await switchToTestCenterB(page, baseURL);
+      const fixture = ensureProposalCommsInquiry();
+      test.skip(!fixture.ok, fixture.ok ? "" : fixture.reason);
+      if (!fixture.ok) return;
+      ensureProposalCatalogSeeded();
+      await openProposalWorkspace(page, baseURL, fixture.fixture.inquiryPath);
+      await createBlankProposal(page, "Customer Link A");
+      await addFirstCatalogItem(page);
+      await approveSelectedAlternative(page);
+      // Eligibility is only meaningful once an alternative is approved.
+      if (!(await isSyntheticDeliveryAvailable(page))) {
+        test.skip(true, "Synthetic delivery is fail-closed on this server (production build or flags unset).");
+        return;
+      }
+      await createBlankProposal(page, "Customer Link B");
+      await addFirstCatalogItem(page);
+      await approveSelectedAlternative(page);
+      await waitForDeliveryPanel(page);
+      await prepareProposal(page, "Your proposal", "Two options below.");
+      const url = await deliverPrepared(page, baseURL);
+
+      const { context, page: customer } = await openCustomer(browser, url, { width: 390, height: 844 });
+      try {
+        const experience = customer.locator("[data-customer-proposal-experience]");
+        await expect(experience).toBeVisible({ timeout: 45_000 });
+        await expect(experience.locator("[data-proposal-alternative]")).toHaveCount(2);
+        // Branding boundary: the tenant's customer-facing name, never CRM chrome or another tenant.
+        const businessName = (await experience.locator("[data-customer-proposal-header] p").first().innerText()).trim();
+        expect(businessName.length).toBeGreaterThan(0);
+        await expect(customer.locator("[data-public-shell]")).toBeVisible();
+        await expect(customer.getByRole("navigation", { name: /Modules/i })).toHaveCount(0);
+        await expect(customer.getByText(/Generations Adventureplex/i)).toHaveCount(0);
+        await expect(experience).toHaveAttribute("data-presentation-context", "ISSUED_CUSTOMER");
+        await expect(experience.locator("[data-customer-proposal-banner]")).toHaveCount(0);
+        await expect(customer.getByText(/canDeliver|overrideReason|adhocReason|fingerprint/i)).toHaveCount(0);
+        await expect(experience.getByRole("button", { name: /Confirm experience and pay deposit/i })).toBeDisabled();
+        const overflow = await customer.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        );
+        expect(overflow).toBe(false);
+
+        await experience.locator("[data-proposal-alternative]").nth(1).click();
+        await expect(experience.locator("[data-proposal-alternative]").nth(1)).toHaveAttribute("aria-selected", "true");
+        await submitCustomerRequest(customer, "GUEST_COUNT", "We may have 14 guests instead of 12.");
+      } finally {
+        await context.close();
+      }
+      const afterRequest = readProposalDelivery(fixture.fixture);
+      expect(afterRequest.requests).toHaveLength(1);
+      expect(afterRequest.requests[0]).toMatchObject({ kind: "GUEST_COUNT", status: "OPEN" });
+
+      const panel = await waitForDeliveryPanel(page);
+      await panel.locator('[data-manifest-status="ISSUED"]').getByRole("button", { name: /^Revoke link$/i }).click();
+      await confirmDialog(page, /^Revoke$/i);
+      await expect(panel.locator('[data-manifest-status="REVOKED"]')).toHaveCount(1, { timeout: 30_000 });
+
+      const revoked = await openCustomer(browser, url);
+      try {
+        await expect(revoked.page.locator('[data-customer-proposal-unavailable="revoked"]')).toBeVisible({
+          timeout: 45_000,
+        });
+        await expect(revoked.page.locator("[data-customer-proposal-request-form]")).toHaveCount(0);
+      } finally {
+        await revoked.context.close();
+      }
+    });
   });
 });

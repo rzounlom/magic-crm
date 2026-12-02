@@ -38,6 +38,61 @@ export function readStoredUnitCents(options: {
   return JSON.parse(raw) as StoredQuoteCents;
 }
 
+export function resetStoredUnitCents(options: {
+  organizationId: string;
+  inquiryId: string;
+  unitPriceCents: number;
+  lineIndex?: number;
+}): { ok: boolean; reason?: string } {
+  const raw = runTsx("scripts/e2e-reset-quote-unit-cents.ts", [
+    options.organizationId,
+    options.inquiryId,
+    String(options.unitPriceCents),
+    String(options.lineIndex ?? 0),
+  ]);
+  return JSON.parse(raw) as { ok: boolean; reason?: string };
+}
+
+export function waitForStoredUnitCents(
+  options: {
+    organizationId: string;
+    inquiryId: string;
+    unitPriceCents: number;
+    lineIndex?: number;
+  },
+  timeoutMs = 15_000,
+): StoredQuoteCents {
+  const started = Date.now();
+  let last: StoredQuoteCents | null = null;
+  while (Date.now() - started < timeoutMs) {
+    last = readStoredUnitCents(options);
+    if (last?.unitPriceCents === options.unitPriceCents) return last;
+    execFileSync("sleep", ["0.25"], { stdio: "ignore" });
+  }
+  throw new Error(
+    `Timed out waiting for unitPriceCents=${options.unitPriceCents}; last=${JSON.stringify(last)}`,
+  );
+}
+
+export function waitForStoredQuantity(
+  options: {
+    organizationId: string;
+    inquiryId: string;
+    quantity: number;
+    lineIndex?: number;
+  },
+  timeoutMs = 20_000,
+): StoredQuoteCents {
+  const started = Date.now();
+  let last: StoredQuoteCents | null = null;
+  while (Date.now() - started < timeoutMs) {
+    last = readStoredUnitCents(options);
+    if (last?.quantity === options.quantity) return last;
+    execFileSync("sleep", ["0.25"], { stdio: "ignore" });
+  }
+  throw new Error(`Timed out waiting for quantity=${options.quantity}; last=${JSON.stringify(last)}`);
+}
+
 export function probeEventSalesOverride(options: {
   organizationId: string;
   inquiryId: string;

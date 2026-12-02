@@ -337,6 +337,12 @@ export const PROPOSAL_ERROR_CODES = [
   "ITINERARY_INVALID",
   "ITINERARY_RESOURCE_CONFLICT",
   "APPROVAL_NOT_READY",
+  "DELIVERY_NOT_ELIGIBLE",
+  "MANIFEST_REVOKED",
+  "MANIFEST_SUPERSEDED",
+  "ACCESS_DENIED",
+  "RATE_LIMITED",
+  "DUPLICATE_REQUEST",
 ] as const;
 
 export type ProposalErrorCode = (typeof PROPOSAL_ERROR_CODES)[number];
@@ -361,6 +367,12 @@ const PROPOSAL_USER_MESSAGES: Record<ProposalErrorCode, string> = {
   ITINERARY_RESOURCE_CONFLICT:
     "Two itinerary entries use the same exclusive resource at overlapping times.",
   APPROVAL_NOT_READY: "This proposal is not ready for internal approval yet.",
+  DELIVERY_NOT_ELIGIBLE: "This proposal is not eligible for delivery yet.",
+  MANIFEST_REVOKED: "This proposal link is no longer active.",
+  MANIFEST_SUPERSEDED: "This proposal has been replaced by an updated version.",
+  ACCESS_DENIED: "This proposal link is not available.",
+  RATE_LIMITED: "Too many requests. Please wait a few minutes and try again.",
+  DUPLICATE_REQUEST: "This request was already submitted.",
 };
 
 export class ProposalError extends Error {

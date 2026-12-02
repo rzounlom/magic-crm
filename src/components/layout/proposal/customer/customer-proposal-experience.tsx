@@ -2,6 +2,10 @@
 
 import { useMemo, useState } from "react";
 
+import {
+  CustomerProposalRequestForm,
+  type CustomerProposalRequestAction,
+} from "@/components/layout/proposal/customer/customer-proposal-request-form";
 import { Button } from "@/components/ui/button";
 import { formatMoneyFromCents } from "@/lib/event-planner/money";
 import { formatEventLocalDateTime } from "@/lib/inquiries/tenant-datetime";
@@ -19,6 +23,8 @@ type CustomerProposalExperienceViewProps = {
   /** Compact dialog layout vs full-page synthetic experience. */
   layout?: "dialog" | "page";
   className?: string;
+  /** Token-bound server action for issued manifests. Omitted: the request form is preview-only. */
+  requestAction?: CustomerProposalRequestAction;
 };
 
 /**
@@ -29,6 +35,7 @@ export function CustomerProposalExperienceView({
   experience,
   layout = "page",
   className,
+  requestAction,
 }: CustomerProposalExperienceViewProps) {
   const [selectedId, setSelectedId] = useState(
     experience.selectedOptionId ?? experience.alternatives[0]?.optionId ?? null,
@@ -84,6 +91,11 @@ export function CustomerProposalExperienceView({
             .join(" · ")}
         </p>
         <p className="text-sm text-muted-foreground">{experience.policies.availabilityNote}</p>
+        {experience.introduction ? (
+          <p className="whitespace-pre-wrap text-sm text-foreground" data-customer-proposal-introduction>
+            {experience.introduction}
+          </p>
+        ) : null}
       </header>
 
       {experience.alternatives.length === 0 ? (
@@ -198,9 +210,16 @@ export function CustomerProposalExperienceView({
       >
         <h2 className="text-sm font-semibold text-foreground">Questions or changes</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Ask a question or request a change. Messages are not emailed in this preview.
+          {requestAction
+            ? "Ask a question or request a change. Your current proposal stays the same until the event team sends an update."
+            : "Ask a question or request a change. Messages are not emailed in this preview."}
         </p>
-        {requestOpen ? (
+        {requestAction ? (
+          <CustomerProposalRequestForm
+            action={requestAction}
+            selectedOptionId={selected?.optionId ?? null}
+          />
+        ) : requestOpen ? (
           <form
             className="mt-3 space-y-3"
             onSubmit={(event) => {
@@ -263,7 +282,7 @@ export function CustomerProposalExperienceView({
             Start a request
           </Button>
         )}
-        {requestAck ? (
+        {!requestAction && requestAck ? (
           <p className="mt-3 text-xs text-muted-foreground" role="status">
             {requestAck}
           </p>
@@ -279,9 +298,11 @@ export function CustomerProposalExperienceView({
           {experience.primaryAction.label}
         </Button>
         <p className="mt-2 text-xs text-muted-foreground">{experience.primaryAction.reason}</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Delivery eligible: no · Customer delivery remains gated (`canDeliver: false`).
-        </p>
+        {experience.context !== PROPOSAL_PRESENTATION_CONTEXTS.ISSUED_CUSTOMER ? (
+          <p className="mt-1 text-xs text-muted-foreground">
+            Delivery eligible: no · Customer delivery remains gated (`canDeliver: false`).
+          </p>
+        ) : null}
       </section>
     </div>
   );

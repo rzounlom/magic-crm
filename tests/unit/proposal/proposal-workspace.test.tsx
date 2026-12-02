@@ -46,6 +46,17 @@ vi.mock("@/server/actions/proposals", () => ({
   })),
 }));
 
+vi.mock("@/server/actions/proposal-delivery", () => ({
+  getProposalDeliveryStateAction: vi.fn(async () => ({ ok: false, message: "n/a" })),
+  previewProposalDeliveryEmailAction: vi.fn(async () => ({ ok: false, message: "n/a" })),
+  prepareProposalDeliveryAction: vi.fn(async () => ok),
+  issueSyntheticProposalDeliveryAction: vi.fn(async () => ok),
+  revokeProposalDeliveryAction: vi.fn(async () => ok),
+  respondToProposalRequestAction: vi.fn(async () => ok),
+  resolveProposalRequestAction: vi.fn(async () => ok),
+  createDraftFromIssuedProposalAction: vi.fn(async () => ok),
+}));
+
 beforeAll(() => {
   // jsdom does not implement <dialog> modal APIs.
   HTMLDialogElement.prototype.showModal = function showModal() {

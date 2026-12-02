@@ -74,6 +74,9 @@ model Organization {
   proposalRevisions       ProposalRevision[]
   proposalLineItems       ProposalLineItem[]
   proposalItineraryEntries ProposalItineraryEntry[]
+  proposalDeliveryManifests ProposalDeliveryManifest[]
+  proposalCustomerRequests  ProposalCustomerRequest[]
+  proposalInboundMessages   ProposalInboundMessage[]
 
   @@index([onboardingStatus])
   @@map("organizations")
@@ -391,6 +394,7 @@ model UserProfile {
   proposalRevisionsCreated           ProposalRevision[]             @relation("ProposalRevisionCreatedBy")
   proposalRevisionsApproved          ProposalRevision[]             @relation("ProposalRevisionApprovedBy")
   proposalAdhocAuthorized            ProposalLineItem[]             @relation("ProposalLineItemAdhocAuthorizedBy")
+  proposalDeliveryManifestsCreated   ProposalDeliveryManifest[]     @relation("ProposalDeliveryManifestCreatedBy")
 
   @@unique([organizationId, id])
   @@unique([organizationId, clerkUserId])
@@ -613,6 +617,9 @@ model Inquiry {
   notificationSeen     InquirySeen[]
   operatingHoursStaffExceptions OperatingHoursStaffException[]
   proposalSet          ProposalSet?
+  proposalDeliveryManifests ProposalDeliveryManifest[]
+  proposalCustomerRequests  ProposalCustomerRequest[]
+  proposalInboundMessages   ProposalInboundMessage[]
 
   @@unique([organizationId, id])
   @@index([organizationId, status, createdAt])
@@ -1341,6 +1348,7 @@ model ProposalSet {
   location     Location?    @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict)
   createdBy    UserProfile? @relation("ProposalSetCreatedBy", fields: [organizationId, createdByUserProfileId], references: [organizationId, id], onDelete: Restrict)
   options      ProposalOption[]
+  deliveryManifests ProposalDeliveryManifest[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, inquiryId])
@@ -1500,4 +1508,111 @@ model ProposalLineItem {
   @@index([organizationId, proposalRevisionId, sortOrder])
   @@index([organizationId, productId])
   @@map("proposal_line_items")
+}
+
+/// Exact approved proposal content bound for customer delivery (Phase 13F).
+/// Customer access resolves only this snapshot — never the latest draft.
+/// PREPARED | ISSUED | SUPERSEDED | REVOKED. expiresAt stays null unless a tenant policy sets it.
+model ProposalDeliveryManifest {
+  id                     String    @id @default(cuid(2))
+  organizationId         String
+  locationId             String?
+  inquiryId              String
+  proposalSetId          String
+  recipientEmail         String    @db.VarChar(254)
+  subject                String    @db.VarChar(200)
+  introduction           String?   @db.Text
+  recommendedOptionId    String?
+  /// Exact approved option/revision ids + titles + totals.
+  alternativesSnapshot   Json
+  eventContextSnapshot   Json
+  brandingSnapshot       Json
+  policiesSnapshot       Json
+  /// Full customer-safe CustomerProposalExperience. Rewritten once on issue, then immutable.
+  experienceSnapshot     Json
+  status                 String    @db.VarChar(24)
+  /// sha256 of the customer access token. The raw token is never stored or logged.
+  accessTokenHash        String?   @unique @db.VarChar(128)
+  expiresAt              DateTime?
+  revokedAt              DateTime?
+  issuedAt               DateTime?
+  supersededByManifestId String?
+  supersedesManifestId   String?
+  createdByUserProfileId String?
+  idempotencyKey         String?   @db.VarChar(120)
+  communicationEventId   String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inquiry          Inquiry                   @relation(fields: [organizationId, inquiryId], references: [organizationId, id], onDelete: Restrict)
+  proposalSet      ProposalSet               @relation(fields: [organizationId, proposalSetId], references: [organizationId, id], onDelete: Restrict)
+  createdBy        UserProfile?              @relation("ProposalDeliveryManifestCreatedBy", fields: [organizationId, createdByUserProfileId], references: [organizationId, id], onDelete: Restrict)
+  customerRequests ProposalCustomerRequest[]
+  inboundMessages  ProposalInboundMessage[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, proposalSetId, status])
+  @@index([organizationId, inquiryId, createdAt])
+  @@map("proposal_delivery_manifests")
+}
+
+/// Customer question or change request against an issued manifest. Never mutates approved revisions.
+/// OPEN | RESPONDED | RESOLVED
+model ProposalCustomerRequest {
+  id                                   String    @id @default(cuid(2))
+  organizationId                       String
+  locationId                           String?
+  inquiryId                            String
+  manifestId                           String
+  proposalRevisionId                   String?
+  /// QUESTION | MODIFICATION | DATE_TIME | GUEST_COUNT | ACTIVITY | OTHER_ITEM | ADDITIONAL_SERVICE
+  kind                                 String    @db.VarChar(32)
+  message                              String    @db.VarChar(4000)
+  status                               String    @db.VarChar(24)
+  clientSubmissionId                   String?   @db.VarChar(80)
+  employeeResponseMessage              String?   @db.VarChar(4000)
+  employeeResponseCommunicationEventId String?
+  createdAt                            DateTime  @default(now())
+  respondedAt                          DateTime?
+  resolvedAt                           DateTime?
+
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inquiry      Inquiry                  @relation(fields: [organizationId, inquiryId], references: [organizationId, id], onDelete: Restrict)
+  manifest     ProposalDeliveryManifest @relation(fields: [organizationId, manifestId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, clientSubmissionId])
+  @@index([organizationId, inquiryId, createdAt])
+  @@index([organizationId, manifestId, createdAt])
+  @@index([organizationId, status])
+  @@map("proposal_customer_requests")
+}
+
+/// Signed inbound reply foundation. No live webhook/DNS in 13F.
+/// CORRELATED | UNMATCHED | REJECTED
+model ProposalInboundMessage {
+  id                String   @id @default(cuid(2))
+  organizationId    String
+  inquiryId         String?
+  manifestId        String?
+  providerEventId   String   @db.VarChar(160)
+  replyToAddress    String?  @db.VarChar(254)
+  fromAddress       String?  @db.VarChar(254)
+  subject           String?  @db.VarChar(200)
+  textBody          String   @db.Text
+  htmlBodySanitized String?  @db.Text
+  correlationStatus String   @db.VarChar(24)
+  payload           Json?
+  createdAt         DateTime @default(now())
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inquiry      Inquiry?                  @relation(fields: [organizationId, inquiryId], references: [organizationId, id], onDelete: Restrict)
+  manifest     ProposalDeliveryManifest? @relation(fields: [organizationId, manifestId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, providerEventId])
+  @@index([organizationId, inquiryId, createdAt])
+  @@index([organizationId, manifestId])
+  @@map("proposal_inbound_messages")
 }

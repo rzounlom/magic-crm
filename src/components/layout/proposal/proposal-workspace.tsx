@@ -8,6 +8,7 @@ import { ProposalAvailabilityPanel } from "@/components/layout/proposal/proposal
 import { ProposalCatalogPicker } from "@/components/layout/proposal/proposal-catalog-picker";
 import { ProposalCustomItemForm } from "@/components/layout/proposal/proposal-custom-item-form";
 import { ProposalCustomerPreview } from "@/components/layout/proposal/proposal-customer-preview";
+import { ProposalDeliveryPanel } from "@/components/layout/proposal/proposal-delivery-panel";
 import { ProposalFinancialSummary } from "@/components/layout/proposal/proposal-financial-summary";
 import {
   ProposalItineraryEditor,
@@ -399,8 +400,9 @@ export function ProposalWorkspace({
       >
         <span className="font-semibold">Internal drafts only.</span>{" "}
         <span className="text-muted-foreground">
-          Nothing here is sent, booked, held, or charged. Internal approval only records sign-off;
-          customer delivery stays on the Staff quote tab, where delivery remains gated.
+          Nothing here is booked, held, or charged. Internal approval only records sign-off, and
+          customer delivery remains gated: approved alternatives can be prepared below, and test
+          environments can capture a synthetic delivery that is never emailed.
         </span>
       </div>
 
@@ -705,6 +707,16 @@ export function ProposalWorkspace({
                 ) : null}
               </div>
             </div>
+          ) : null}
+
+          {set ? (
+            <ProposalDeliveryPanel
+              inquiryId={inquiry.inquiryId}
+              proposalSetId={set.id}
+              revisionKey={options
+                .map((option) => `${option.revision?.id ?? ""}:${option.revision?.status ?? ""}`)
+                .join(",")}
+            />
           ) : null}
         </>
       )}
