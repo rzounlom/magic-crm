@@ -1,7 +1,13 @@
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { createMemoryRateLimiter } from "@/lib/ai/rate-limiter";
-import { createPaymentProvider, SYNTHETIC_PAYMENT_OUTCOMES } from "@/server/payments/payment-provider";
+import { SYSTEM_GROUP_KEYS } from "@/server/authorization/default-security-groups";
+import { AuthorizationError, ProposalError } from "@/server/errors";
+import {
+  createPaymentProvider,
+  SYNTHETIC_PAYMENT_OUTCOMES,
+  type SyntheticPaymentOutcome,
+} from "@/server/payments/payment-provider";
 import { resolveRequestContext } from "@/server/request-context";
 import { createPublicInquiry } from "@/server/services/inquiry-service";
 import { provisionOrganization } from "@/server/services/provision-organization";
@@ -9,6 +15,7 @@ import {
   addCatalogLineItem,
   addOptionalEnhancement,
   approveProposalRevisionInternal,
+  cancelProposalCheckout,
   checkProposalRevisionAvailability,
   createProposalOption,
   ensureProposalSetForInquiry,
@@ -20,11 +27,13 @@ import {
   issueSyntheticProposalDelivery,
   prepareDeliveryManifest,
   processSyntheticPaymentEvent,
+  retryConfirmProposalCheckout,
   revokeManifestAccess,
   submitProposalCustomerRequest,
   submitSyntheticPaymentOutcome,
+  summarizeCheckoutReconciliation,
 } from "@/server/services/proposal";
-import { checkoutHoldReason } from "@/server/services/proposal/checkout-service";
+import { checkoutHoldReason, STUCK_VERIFIED_CHECKOUT_AGE_MS } from "@/server/services/proposal/checkout-service";
 import { SYNTHETIC_CHECKOUT_POLICY_VERSION } from "@/modules/proposals/checkout-policy";
 import { PRODUCT_KINDS, PRODUCT_PRICE_STRATEGIES, PRODUCT_QUANTITY_RULES } from "@/types/catalog";
 import { RESOURCE_RESERVATION_SOURCES, RESOURCE_RESERVATION_STATUSES } from "@/types/resource-schedule";
@@ -499,6 +508,302 @@ describe("proposal checkout (postgres)", () => {
       expect(row.status).toBe("RECONCILIATION_REQUIRED");
       expect(row.failureCode).toBe("MANIFEST_REVOKED");
       expect(await db.booking.count({ where: { organizationId: tenant.organization.id, status: "CONFIRMED" } })).toBe(0);
+    },
+    T,
+  );
+});
+
+async function signedEvent(tenant: Tenant, attemptId: string, outcome: SyntheticPaymentOutcome) {
+  const row = await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: attemptId } });
+  const provider = createPaymentProvider(tenant.env);
+  const signed = provider.buildSignedEvent({
+    sessionId: row.paymentSessionId!,
+    organizationId: row.organizationId,
+    checkoutAttemptId: row.id,
+    outcome,
+    amountCents: row.amountDueCents,
+    currency: row.currency,
+  });
+  return { ...signed, provider };
+}
+
+/** Client whose first manifest lookup throws: the crash lands inside confirmation, after verification. */
+function crashingInConfirmation() {
+  let thrown = false;
+  const client = db.$extends({
+    query: {
+      proposalDeliveryManifest: {
+        async findFirst({ args, query }) {
+          if (!thrown) {
+            thrown = true;
+            throw new Error("simulated crash during confirmation");
+          }
+          return query(args);
+        },
+      },
+    },
+  });
+  return client as unknown as typeof db;
+}
+
+/** Deliver SUCCESS but crash before booking, leaving the attempt PAYMENT_VERIFIED with its HOLD. */
+async function verifiedButUnconfirmed(tenant: Tenant, proposal: Awaited<ReturnType<typeof issuedProposal>>) {
+  const attempt = await initiateProposalCheckout(db, startInput(tenant, proposal));
+  const success = await signedEvent(tenant, attempt.id, SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS);
+  await expect(
+    processSyntheticPaymentEvent(crashingInConfirmation(), { ...success, env: tenant.env, provider: success.provider }),
+  ).rejects.toThrow(/simulated crash/);
+  const row = await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: attempt.id } });
+  expect(row.status).toBe("PAYMENT_VERIFIED");
+  expect(row.paymentStatus).toBe("SUCCEEDED");
+  const holds = await activeHolds(tenant.organization.id, proposal.inquiryId);
+  expect(holds).toHaveLength(1);
+  return { attempt, success, hold: holds[0]! };
+}
+
+async function addGroupUser(tenant: Tenant, systemKey: string) {
+  const group = await db.securityGroup.findFirstOrThrow({ where: { organizationId: tenant.organization.id, systemKey } });
+  const profile = await db.userProfile.create({
+    data: {
+      organizationId: tenant.organization.id,
+      clerkUserId: `user_${crypto.randomUUID()}`,
+      defaultLocationId: tenant.locationId,
+      email: `${systemKey}.${crypto.randomUUID()}@example.com`,
+      firstName: "Staff",
+      lastName: "Member",
+    },
+  });
+  await db.securityGroupMember.create({
+    data: { organizationId: tenant.organization.id, securityGroupId: group.id, userProfileId: profile.id },
+  });
+  return resolveRequestContext({ clerkUserId: profile.clerkUserId, clerkOrganizationId: tenant.organization.clerkOrganizationId }, db);
+}
+
+const AGED = () => new Date(Date.now() + STUCK_VERIFIED_CHECKOUT_AGE_MS + 60_000);
+
+describe("proposal checkout recovery (postgres)", () => {
+  it(
+    "recovers a recorded payment event whose apply crashed when the event is redelivered",
+    async () => {
+      const tenant = await provisionTenant("Checkout Redelivery");
+      const proposal = await issuedProposal(tenant);
+      const { attempt, success, hold } = await verifiedButUnconfirmed(tenant, proposal);
+      const stored = await db.proposalPaymentEvent.findFirstOrThrow({ where: { checkoutAttemptId: attempt.id } });
+      expect(stored.processedAt).toBeNull();
+
+      const redelivered = await processSyntheticPaymentEvent(db, { ...success, env: tenant.env, provider: success.provider });
+      expect(redelivered).toMatchObject({ status: "processed", attemptStatus: "CONFIRMED" });
+      expect((await db.proposalPaymentEvent.findFirstOrThrow({ where: { id: stored.id } })).processedAt).not.toBeNull();
+      const booked = await db.resourceReservation.findMany({
+        where: { organizationId: tenant.organization.id, inquiryId: proposal.inquiryId, status: RESOURCE_RESERVATION_STATUSES.BOOKED, releasedAt: null },
+      });
+      expect(booked.map((row) => row.id)).toEqual([hold.id]);
+
+      expect(await processSyntheticPaymentEvent(db, { ...success, env: tenant.env, provider: success.provider })).toMatchObject({
+        status: "duplicate",
+        attemptStatus: "CONFIRMED",
+      });
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id } })).toBe(1);
+      expect(
+        await db.communicationEvent.count({ where: { organizationId: tenant.organization.id, kind: "PROPOSAL_BOOKING_CONFIRMATION" } }),
+      ).toBe(1);
+    },
+    T,
+  );
+
+  it(
+    "applies a redelivered event that was recorded before the attempt was verified",
+    async () => {
+      const tenant = await provisionTenant("Checkout Unapplied Event");
+      const proposal = await issuedProposal(tenant);
+      const attempt = await initiateProposalCheckout(db, startInput(tenant, proposal));
+      const success = await signedEvent(tenant, attempt.id, SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS);
+      const event = success.provider.verifyEvent(success.rawBody, success.signature);
+      if (!event) throw new Error("expected a verifiable event");
+      // State left by a writer that inserted the event row and died before applying it.
+      await db.proposalPaymentEvent.create({
+        data: {
+          organizationId: tenant.organization.id,
+          checkoutAttemptId: attempt.id,
+          providerEventId: event.providerEventId,
+          sessionId: event.sessionId,
+          status: event.outcome,
+          amountCents: event.amountCents,
+          currency: event.currency,
+          payload: { synthetic: true },
+        },
+      });
+      expect((await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: attempt.id } })).status).toBe("PAYMENT_PENDING");
+
+      expect(await processSyntheticPaymentEvent(db, { ...success, env: tenant.env, provider: success.provider })).toMatchObject({
+        status: "processed",
+        attemptStatus: "CONFIRMED",
+      });
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id, status: "CONFIRMED" } })).toBe(1);
+    },
+    T,
+  );
+
+  it(
+    "keeps HOLDs when cancel or a late failure loses the race to a verified payment, then staff recovery confirms once",
+    async () => {
+      const tenant = await provisionTenant("Checkout Verified Race");
+      const proposal = await issuedProposal(tenant);
+      const { attempt, hold } = await verifiedButUnconfirmed(tenant, proposal);
+
+      const canceled = await cancelProposalCheckout(db, { token: proposal.token, attemptId: attempt.id, env: tenant.env });
+      expect(canceled.status).toBe("PAYMENT_VERIFIED");
+      for (const outcome of [SYNTHETIC_PAYMENT_OUTCOMES.FAILURE, SYNTHETIC_PAYMENT_OUTCOMES.CANCEL, SYNTHETIC_PAYMENT_OUTCOMES.EXPIRE]) {
+        const late = await signedEvent(tenant, attempt.id, outcome);
+        expect(await processSyntheticPaymentEvent(db, { ...late, env: tenant.env, provider: late.provider })).toMatchObject({
+          status: "processed",
+          attemptStatus: "PAYMENT_VERIFIED",
+        });
+      }
+      expect((await activeHolds(tenant.organization.id, proposal.inquiryId)).map((row) => row.id)).toEqual([hold.id]);
+
+      // Home surfaces the stuck payment only once it is aged.
+      expect(await summarizeCheckoutReconciliation(tenant.ctx, db)).toMatchObject({ count: 0, stuckVerifiedCount: 0 });
+      expect(await summarizeCheckoutReconciliation(tenant.ctx, db, { now: AGED() })).toEqual({
+        count: 1,
+        stuckVerifiedCount: 1,
+        singleInquiryId: proposal.inquiryId,
+      });
+
+      // Fail closed: groups without booking-confirm permissions, and Production.
+      for (const key of [SYSTEM_GROUP_KEYS.FRONT_DESK, SYSTEM_GROUP_KEYS.ACCOUNTING_MANAGERS]) {
+        const staff = await addGroupUser(tenant, key);
+        await expect(
+          retryConfirmProposalCheckout(staff, db, { checkoutAttemptId: attempt.id, env: tenant.env }),
+        ).rejects.toBeInstanceOf(AuthorizationError);
+      }
+      await expect(
+        retryConfirmProposalCheckout(tenant.ctx, db, { checkoutAttemptId: attempt.id, env: { ...tenant.env, NODE_ENV: "production" } }),
+      ).rejects.toMatchObject({ code: "CHECKOUT_NOT_ELIGIBLE" });
+
+      // A live confirmation lease blocks a concurrent retry; an expired one does not.
+      await db.proposalCheckoutAttempt.update({ where: { id: attempt.id }, data: { paymentStatus: "CONFIRMING" } });
+      expect(await retryConfirmProposalCheckout(tenant.ctx, db, { checkoutAttemptId: attempt.id, env: tenant.env })).toMatchObject({
+        status: "PAYMENT_VERIFIED",
+        bookingId: null,
+      });
+      await db.proposalCheckoutAttempt.update({
+        where: { id: attempt.id },
+        data: { updatedAt: new Date(Date.now() - 5 * 60_000) },
+      });
+
+      const retried = await retryConfirmProposalCheckout(tenant.ctx, db, { checkoutAttemptId: attempt.id, env: tenant.env });
+      expect(retried).toMatchObject({ status: "CONFIRMED", paymentStatus: "SUCCEEDED" });
+      expect(await retryConfirmProposalCheckout(tenant.ctx, db, { checkoutAttemptId: attempt.id, env: tenant.env })).toMatchObject({
+        status: "CONFIRMED",
+        bookingId: retried.bookingId,
+      });
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id } })).toBe(1);
+      const booked = await db.resourceReservation.findMany({
+        where: { organizationId: tenant.organization.id, inquiryId: proposal.inquiryId, status: RESOURCE_RESERVATION_STATUSES.BOOKED, releasedAt: null },
+      });
+      expect(booked.map((row) => row.id)).toEqual([hold.id]);
+      expect(await summarizeCheckoutReconciliation(tenant.ctx, db, { now: AGED() })).toMatchObject({ count: 0, stuckVerifiedCount: 0 });
+      expect(
+        await db.auditLog.count({ where: { organizationId: tenant.organization.id, action: "proposal.checkout_confirm_retried" } }),
+      ).toBe(2);
+      expect(await db.auditLog.count({ where: { organizationId: tenant.organization.id, action: "proposal.checkout_confirmed" } })).toBe(1);
+    },
+    T,
+  );
+
+  it(
+    "recovers an aged verified payment when the customer reopens the proposal",
+    async () => {
+      const tenant = await provisionTenant("Checkout Customer Recovery");
+      const proposal = await issuedProposal(tenant);
+      const { attempt } = await verifiedButUnconfirmed(tenant, proposal);
+
+      const fresh = await getCustomerCheckoutState(db, { token: proposal.token, env: tenant.env });
+      expect(fresh.latestAttempt).toMatchObject({ id: attempt.id, status: "PAYMENT_VERIFIED" });
+      const recovered = await getCustomerCheckoutState(db, { token: proposal.token, env: tenant.env, now: AGED() });
+      expect(recovered.latestAttempt).toMatchObject({ id: attempt.id, status: "CONFIRMED" });
+      expect(recovered.latestAttempt?.bookingNumber).toBeTruthy();
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id } })).toBe(1);
+    },
+    T,
+  );
+
+  it(
+    "answers concurrent starts with different idempotency keys without a server error",
+    async () => {
+      const tenant = await provisionTenant("Checkout Concurrent Start", 2);
+      const proposal = await issuedProposal(tenant);
+      const results = await Promise.allSettled([
+        initiateProposalCheckout(db, startInput(tenant, proposal)),
+        initiateProposalCheckout(db, startInput(tenant, proposal)),
+        initiateProposalCheckout(db, startInput(tenant, proposal)),
+      ]);
+      for (const result of results) {
+        if (result.status === "rejected") {
+          expect(result.reason).toBeInstanceOf(ProposalError);
+          expect(result.reason).toMatchObject({ code: "CHECKOUT_IN_PROGRESS" });
+        }
+      }
+      expect(results.some((result) => result.status === "fulfilled" && result.value.status === "PAYMENT_PENDING")).toBe(true);
+      expect(
+        await db.proposalCheckoutAttempt.count({
+          where: { organizationId: tenant.organization.id, status: { in: ["RESERVED", "PAYMENT_PENDING", "PAYMENT_VERIFIED"] } },
+        }),
+      ).toBe(1);
+      expect(await activeHolds(tenant.organization.id, proposal.inquiryId)).toHaveLength(1);
+    },
+    T,
+  );
+
+  it(
+    "isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants",
+    async () => {
+      const a = await provisionTenant("Checkout Tenant A");
+      const b = await provisionTenant("Checkout Tenant B");
+      const bothInScope = `${a.organization.id},${b.organization.id}`;
+      a.env.MAGICCRM_SYNTHETIC_DELIVERY_ORGANIZATION_IDS = bothInScope;
+      b.env.MAGICCRM_SYNTHETIC_DELIVERY_ORGANIZATION_IDS = bothInScope;
+      const proposalA = await issuedProposal(a);
+      const proposalB = await issuedProposal(b);
+      const attemptA = await initiateProposalCheckout(db, startInput(a, proposalA));
+
+      // B's customer token cannot read, cancel, or pay A's attempt.
+      const crossToken = { token: proposalB.token, attemptId: attemptA.id, env: b.env };
+      await expect(getProposalCheckoutAttempt(db, crossToken)).rejects.toMatchObject({ code: "CHECKOUT_NOT_FOUND" });
+      await expect(cancelProposalCheckout(db, crossToken)).rejects.toMatchObject({ code: "CHECKOUT_NOT_FOUND" });
+      await expect(
+        submitSyntheticPaymentOutcome(db, { ...crossToken, outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS }),
+      ).rejects.toMatchObject({ code: "CHECKOUT_NOT_FOUND" });
+
+      // A validly signed event claiming B's organization for A's attempt is unknown in B.
+      const rowA = await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: attemptA.id } });
+      expect(rowA.status).toBe("PAYMENT_PENDING");
+      const provider = createPaymentProvider(a.env);
+      const forged = provider.buildSignedEvent({
+        sessionId: rowA.paymentSessionId!,
+        organizationId: b.organization.id,
+        checkoutAttemptId: rowA.id,
+        outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+        amountCents: rowA.amountDueCents,
+        currency: rowA.currency,
+      });
+      expect(await processSyntheticPaymentEvent(db, { ...forged, env: a.env, provider })).toEqual({
+        status: "rejected",
+        reason: "UNKNOWN_ATTEMPT",
+      });
+      expect(await db.proposalPaymentEvent.count({ where: { organizationId: b.organization.id } })).toBe(0);
+
+      // Recovery and Home counts are tenant-scoped.
+      await cancelProposalCheckout(db, { token: proposalA.token, attemptId: attemptA.id, env: a.env });
+      const { attempt: stuckA } = await verifiedButUnconfirmed(a, proposalA);
+      await expect(
+        retryConfirmProposalCheckout(b.ctx, db, { checkoutAttemptId: stuckA.id, env: b.env }),
+      ).rejects.toMatchObject({ code: "CHECKOUT_NOT_FOUND" });
+      expect(await summarizeCheckoutReconciliation(b.ctx, db, { now: AGED() })).toMatchObject({ count: 0, stuckVerifiedCount: 0 });
+      expect(await summarizeCheckoutReconciliation(a.ctx, db, { now: AGED() })).toMatchObject({ count: 1, stuckVerifiedCount: 1 });
+      expect((await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: stuckA.id } })).status).toBe("PAYMENT_VERIFIED");
+      expect(await db.booking.count({ where: { organizationId: { in: [a.organization.id, b.organization.id] } } })).toBe(0);
     },
     T,
   );

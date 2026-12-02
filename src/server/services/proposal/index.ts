@@ -144,6 +144,8 @@ export {
   isFullPaymentAllowed,
   processSyntheticPaymentEvent,
   quoteProposalCheckout,
+  recoverStuckVerifiedCheckouts,
+  retryConfirmProposalCheckout,
   submitSyntheticPaymentOutcome,
   summarizeCheckoutReconciliation,
   type CheckoutEligibility,

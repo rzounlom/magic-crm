@@ -125,7 +125,8 @@ export type AuditAction =
   | "proposal.checkout_expired"
   | "proposal.checkout_reconciliation_required"
   | "proposal.checkout_confirmation_email_failed"
-  | "proposal.checkout_requests_resolved";
+  | "proposal.checkout_requests_resolved"
+  | "proposal.checkout_confirm_retried";
 
 type AuditMetadata = Record<string, string | number | boolean | null>;
 

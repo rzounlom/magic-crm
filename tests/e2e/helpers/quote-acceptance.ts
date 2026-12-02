@@ -89,6 +89,10 @@ export async function ensureStaffQuoteDraft(page: Page, baseURL: string, inquiry
 }
 
 export async function readClerkIdentity(page: Page) {
+  // After `domcontentloaded` the Clerk script may not have attached yet (seen on `next dev`).
+  await page
+    .waitForFunction(() => Boolean((window as unknown as { Clerk?: unknown }).Clerk), undefined, { timeout: 20_000 })
+    .catch(() => undefined);
   return page.evaluate(async () => {
     type ClerkLike = {
       user?: {

@@ -21,6 +21,7 @@ import {
   previewDeliveryEmail,
   resolveProposalCustomerRequest,
   respondToProposalCustomerRequest,
+  retryConfirmProposalCheckout,
   revokeManifestAccess,
   type ApprovedAlternativeView,
   type InquiryProposalCommunications,
@@ -253,6 +254,21 @@ export async function resolveProposalRequestAction(formData: FormData): Promise<
   return runSimple(formData, { success: "Request resolved", error: "Unable to resolve request" }, async (ctx) => {
     await resolveProposalCustomerRequest(ctx, db, { requestId: idSchema.parse(field(formData, "requestId")) });
   });
+}
+
+/** Re-run booking confirmation for a verified synthetic payment. Never refunds or re-charges. */
+export async function retryProposalCheckoutConfirmationAction(formData: FormData): Promise<SecurityActionResult> {
+  return runSimple(
+    formData,
+    {
+      success: "Booking confirmation retried",
+      error: "Unable to retry booking confirmation",
+      message: "The checkout status below shows the result.",
+    },
+    async (ctx) => {
+      await retryConfirmProposalCheckout(ctx, db, { checkoutAttemptId: idSchema.parse(field(formData, "checkoutAttemptId")) });
+    },
+  );
 }
 
 /** New draft from an issued alternative. The customer keeps the issued link until a replacement is delivered. */

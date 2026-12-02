@@ -40,7 +40,8 @@ import { stampPlanResourceWindows } from "@/server/resources/segment-windows";
 import { localEventWindow } from "@/server/resources/time-window";
 import { resolveStrictOccupancyInstants } from "@/lib/inquiries/strict-local-time";
 import { PERMISSIONS } from "@/types/permissions";
-import { hasPermission } from "@/server/policies/require-permission";
+import { hasPermission, requirePermission } from "@/server/policies/require-permission";
+import { toEmployeeCheckoutView, type EmployeeCheckoutAttemptView } from "@/server/services/proposal/checkout-view";
 import type { RequestContext } from "@/server/request-context";
 import { recordAuditEvent } from "@/server/services/audit";
 import {
@@ -541,13 +542,20 @@ async function failAttempt(
     PROPOSAL_CHECKOUT_STATUSES.PAYMENT_PENDING,
   ],
 ) {
-  const moved = await transition(database, attempt, from, {
-    status,
-    failureCode,
-    failureMessage: failureMessage.slice(0, 500),
-    ...(status === PROPOSAL_CHECKOUT_STATUSES.FAILED ? {} : { paymentStatus: status }),
+  // HOLDs are released only by the writer that won the transition; a lost race (e.g. the payment
+  // was verified first) must keep the inventory that confirmation is about to convert.
+  const moved = await database.$transaction(async (tx) => {
+    const won = await transition(tx, attempt, from, {
+      status,
+      failureCode,
+      failureMessage: failureMessage.slice(0, 500),
+      ...(status === PROPOSAL_CHECKOUT_STATUSES.FAILED ? {} : { paymentStatus: status }),
+    });
+    if (won) {
+      await releaseCheckoutHolds(tx, attempt, now);
+    }
+    return won;
   });
-  await releaseCheckoutHolds(database, attempt, now);
   if (moved) {
     await audit(
       database,
@@ -724,6 +732,14 @@ export async function getCustomerCheckoutState(
   }
   if (environment.eligible) {
     await expireStaleCheckoutAttempts(database, { organizationId, inquiryId, now: input.now });
+    try {
+      await recoverStuckVerifiedCheckouts(database, { organizationId, inquiryId, env, now: input.now, limit: 1 });
+    } catch (error) {
+      console.warn("[proposal-checkout] stuck verified checkout recovery failed", {
+        inquiryId,
+        message: error instanceof Error ? error.message.slice(0, 200) : "unknown",
+      });
+    }
   }
   const latest = await database.proposalCheckoutAttempt.findFirst({
     where: { organizationId, manifestId },
@@ -918,6 +934,7 @@ export async function initiateProposalCheckout(
       if (winner) {
         return toCustomerAttemptView(database, winner);
       }
+      throw new ProposalError("CHECKOUT_IN_PROGRESS");
     }
     throw error;
   }
@@ -1316,9 +1333,103 @@ export async function processSyntheticPaymentEvent(
     return { status: "rejected", reason: "SESSION_MISMATCH" };
   }
 
+  const duplicate = async (): Promise<ProcessPaymentEventResult> => {
+    const current = await reloadAttempt(database, attempt);
+    return { status: "duplicate", attemptId: attempt.id, attemptStatus: current.status as ProposalCheckoutStatus };
+  };
+
   let eventRowId: string;
+  let firstDelivery = true;
   try {
-    const row = await database.proposalPaymentEvent.create({
+    eventRowId = await recordPaymentEvent(database, attempt, event, now);
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) {
+      throw error;
+    }
+    const stored = await database.proposalPaymentEvent.findFirst({
+      where: { organizationId: attempt.organizationId, providerEventId: event.providerEventId },
+    });
+    if (!stored) {
+      // The collision was the one-active-checkout index on the verify move, not the event id.
+      // Record the event alone; applying it below routes the payment to reconciliation.
+      try {
+        eventRowId = await recordPaymentEvent(database, attempt, event, now, { verify: false });
+      } catch (retryError) {
+        if (!(retryError instanceof Prisma.PrismaClientKnownRequestError && retryError.code === "P2002")) {
+          throw retryError;
+        }
+        return duplicate();
+      }
+    } else if (stored.processedAt || !storedEventMatches(stored, attempt, event)) {
+      return duplicate();
+    } else {
+      // A previous delivery recorded the event but never finished applying it. Every transition
+      // below is status-guarded, so re-applying is safe and recovers the payment.
+      eventRowId = stored.id;
+      firstDelivery = false;
+    }
+  }
+  if (firstDelivery) {
+    await audit(database, attempt, "proposal.checkout_payment_event", {
+      outcome: event.outcome,
+      amountCents: event.amountCents,
+      currency: event.currency,
+      priorStatus: attempt.status,
+    });
+  }
+
+  await applyPaymentEvent(database, attempt, event, { env, now, emailProvider: input.emailProvider });
+  await database.proposalPaymentEvent.updateMany({
+    where: { organizationId: attempt.organizationId, id: eventRowId, processedAt: null },
+    data: { processedAt: now },
+  });
+  const current = await reloadAttempt(database, attempt);
+  return { status: "processed", attemptId: attempt.id, attemptStatus: current.status as ProposalCheckoutStatus };
+}
+
+function verifiedPaymentFields(event: PaymentEvent, now: Date) {
+  return {
+    verifiedPaymentAmountCents: event.amountCents,
+    verifiedPaymentCurrency: event.currency,
+    verifiedPaymentAt: now,
+    providerEventId: event.providerEventId,
+    paymentStatus: "SUCCEEDED",
+  };
+}
+
+function paymentMatchesAmountDue(attempt: Pick<AttemptRow, "amountDueCents" | "currency">, event: PaymentEvent): boolean {
+  return event.amountCents === attempt.amountDueCents && event.currency === attempt.currency;
+}
+
+function storedEventMatches(
+  stored: { checkoutAttemptId: string; sessionId: string; status: string; amountCents: number; currency: string },
+  attempt: Pick<AttemptRow, "id">,
+  event: PaymentEvent,
+): boolean {
+  return (
+    stored.checkoutAttemptId === attempt.id &&
+    stored.sessionId === event.sessionId &&
+    stored.status === event.outcome &&
+    stored.amountCents === event.amountCents &&
+    stored.currency === event.currency
+  );
+}
+
+/**
+ * Insert the event row. A matching SUCCESS also moves the attempt to PAYMENT_VERIFIED in the same
+ * transaction so a recorded success is never left without its verified payment.
+ */
+async function recordPaymentEvent(
+  database: Db,
+  attempt: AttemptRow,
+  event: PaymentEvent,
+  now: Date,
+  options: { verify?: boolean } = {},
+): Promise<string> {
+  const verify =
+    (options.verify ?? true) && event.outcome === SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS && paymentMatchesAmountDue(attempt, event);
+  return database.$transaction(async (tx) => {
+    const row = await tx.proposalPaymentEvent.create({
       data: {
         organizationId: attempt.organizationId,
         checkoutAttemptId: attempt.id,
@@ -1330,25 +1441,16 @@ export async function processSyntheticPaymentEvent(
         payload: event as unknown as Prisma.InputJsonValue,
       },
     });
-    eventRowId = row.id;
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      const current = await reloadAttempt(database, attempt);
-      return { status: "duplicate", attemptId: attempt.id, attemptStatus: current.status as ProposalCheckoutStatus };
+    if (verify) {
+      await transition(tx, attempt, VERIFIABLE_STATES, {
+        status: PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED,
+        failureCode: null,
+        failureMessage: null,
+        ...verifiedPaymentFields(event, now),
+      });
     }
-    throw error;
-  }
-  await audit(database, attempt, "proposal.checkout_payment_event", {
-    outcome: event.outcome,
-    amountCents: event.amountCents,
-    currency: event.currency,
-    priorStatus: attempt.status,
+    return row.id;
   });
-
-  await applyPaymentEvent(database, attempt, event, { env, now, emailProvider: input.emailProvider });
-  await database.proposalPaymentEvent.update({ where: { id: eventRowId }, data: { processedAt: now } });
-  const current = await reloadAttempt(database, attempt);
-  return { status: "processed", attemptId: attempt.id, attemptStatus: current.status as ProposalCheckoutStatus };
 }
 
 const UNPAID_STATES: readonly ProposalCheckoutStatus[] = [
@@ -1389,20 +1491,16 @@ async function applyPaymentEvent(
       break;
   }
 
-  const verified = {
-    verifiedPaymentAmountCents: event.amountCents,
-    verifiedPaymentCurrency: event.currency,
-    verifiedPaymentAt: now,
-    providerEventId: event.providerEventId,
-    paymentStatus: "SUCCEEDED",
-  };
-  if (event.amountCents !== attempt.amountDueCents || event.currency !== attempt.currency) {
-    await markReconciliation(database, attempt, "AMOUNT_MISMATCH", "Verified amount or currency differs from the amount due.", verified, now);
+  const verified = verifiedPaymentFields(event, now);
+  if (!paymentMatchesAmountDue(attempt, event)) {
+    const current = await reloadAttempt(database, attempt);
+    if (current.status !== PROPOSAL_CHECKOUT_STATUSES.RECONCILIATION_REQUIRED) {
+      await markReconciliation(database, attempt, "AMOUNT_MISMATCH", "Verified amount or currency differs from the amount due.", verified, now);
+    }
     return;
   }
-  let moved = false;
   try {
-    moved = await transition(database, attempt, VERIFIABLE_STATES, {
+    await transition(database, attempt, VERIFIABLE_STATES, {
       status: PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED,
       failureCode: null,
       failureMessage: null,
@@ -1416,10 +1514,13 @@ async function applyPaymentEvent(
     }
     throw error;
   }
-  if (!moved) {
-    // Already verified, confirmed, or in reconciliation: a repeated success never double-books.
+  const current = await reloadAttempt(database, attempt);
+  if (current.status !== PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED) {
+    // Confirmed or in reconciliation: a repeated success never double-books.
     return;
   }
+  // Verified (now or by an earlier delivery that stopped short): confirmation is idempotent and
+  // serialized by the confirmation lease, so a redelivery resumes a stuck checkout.
   await confirmProposalCheckoutBooking(database, {
     organizationId: attempt.organizationId,
     checkoutAttemptId: attempt.id,
@@ -1437,21 +1538,28 @@ async function markReconciliation(
   extra: Prisma.ProposalCheckoutAttemptUncheckedUpdateManyInput,
   now: Date,
 ) {
-  await database.proposalCheckoutAttempt.updateMany({
-    where: {
-      organizationId: attempt.organizationId,
-      id: attempt.id,
-      status: { not: PROPOSAL_CHECKOUT_STATUSES.CONFIRMED },
-    },
-    data: {
-      ...extra,
-      status: PROPOSAL_CHECKOUT_STATUSES.RECONCILIATION_REQUIRED,
-      failureCode,
-      failureMessage: failureMessage.slice(0, 500),
-    },
+  const moved = await database.$transaction(async (tx) => {
+    const updated = await tx.proposalCheckoutAttempt.updateMany({
+      where: {
+        organizationId: attempt.organizationId,
+        id: attempt.id,
+        status: { not: PROPOSAL_CHECKOUT_STATUSES.CONFIRMED },
+      },
+      data: {
+        ...extra,
+        status: PROPOSAL_CHECKOUT_STATUSES.RECONCILIATION_REQUIRED,
+        failureCode,
+        failureMessage: failureMessage.slice(0, 500),
+      },
+    });
+    if (updated.count === 1) {
+      await releaseCheckoutHolds(tx, attempt, now);
+    }
+    return updated.count === 1;
   });
-  await releaseCheckoutHolds(database, attempt, now);
-  await audit(database, attempt, "proposal.checkout_reconciliation_required", { failureCode });
+  if (moved) {
+    await audit(database, attempt, "proposal.checkout_reconciliation_required", { failureCode });
+  }
 }
 
 // ── Confirmation ────────────────────────────────────────────────────────────
@@ -1477,6 +1585,85 @@ export async function confirmProposalCheckoutBooking(
   if (attempt.status !== PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED) {
     throw new ProposalError("CHECKOUT_STATE_INVALID");
   }
+  if (!(await claimConfirmationLease(database, attempt))) {
+    // Another writer is confirming this checkout right now; it owns the outcome.
+    return reloadAttempt(database, attempt);
+  }
+  try {
+    return await confirmClaimedCheckout(database, attempt, input.emailProvider, now);
+  } finally {
+    await database.proposalCheckoutAttempt.updateMany({
+      where: { organizationId: attempt.organizationId, id: attempt.id, paymentStatus: CONFIRMATION_LEASE_STATUS },
+      data: { paymentStatus: "SUCCEEDED" },
+    });
+  }
+}
+
+const CONFIRMATION_LEASE_STATUS = "CONFIRMING";
+/** A confirmation that crashed mid-flight can be retried once its lease is this old. */
+const CONFIRMATION_LEASE_MS = 2 * 60_000;
+/** PAYMENT_VERIFIED longer than this is treated as stuck and surfaced to staff / recovery. */
+export const STUCK_VERIFIED_CHECKOUT_AGE_MS = 10 * 60_000;
+
+/**
+ * Serialize confirmation per attempt without a schema change: the payment status doubles as a
+ * short lease. The lease is measured on the wall clock because `updatedAt` is.
+ */
+async function claimConfirmationLease(database: Db, attempt: Pick<AttemptRow, "organizationId" | "id">): Promise<boolean> {
+  const claimed = await database.proposalCheckoutAttempt.updateMany({
+    where: {
+      organizationId: attempt.organizationId,
+      id: attempt.id,
+      status: PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED,
+      OR: [
+        { paymentStatus: null },
+        { paymentStatus: { not: CONFIRMATION_LEASE_STATUS } },
+        { updatedAt: { lt: new Date(Date.now() - CONFIRMATION_LEASE_MS) } },
+      ],
+    },
+    data: { paymentStatus: CONFIRMATION_LEASE_STATUS },
+  });
+  return claimed.count === 1;
+}
+
+function readBookingCheckoutAttemptId(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return null;
+  }
+  const checkout = (payload as Record<string, unknown>).proposalCheckout;
+  if (!checkout || typeof checkout !== "object" || Array.isArray(checkout)) {
+    return null;
+  }
+  const id = (checkout as Record<string, unknown>).checkoutAttemptId;
+  return typeof id === "string" ? id : null;
+}
+
+/** The inquiry's confirmed booking, if it was produced by this checkout attempt. */
+async function findConfirmedBookingForAttempt(database: Db, attempt: Pick<AttemptRow, "organizationId" | "inquiryId" | "id">) {
+  const [booking, current] = await Promise.all([
+    database.booking.findFirst({
+      where: { organizationId: attempt.organizationId, inquiryId: attempt.inquiryId },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, status: true, payload: true },
+    }),
+    database.proposalCheckoutAttempt.findFirst({
+      where: { organizationId: attempt.organizationId, id: attempt.id },
+      select: { bookingId: true },
+    }),
+  ]);
+  if (!booking || booking.status !== BOOKING_STATUSES.CONFIRMED) {
+    return { booking, ours: false };
+  }
+  const ours = booking.id === current?.bookingId || readBookingCheckoutAttemptId(booking.payload) === attempt.id;
+  return { booking, ours };
+}
+
+async function confirmClaimedCheckout(
+  database: Db,
+  attempt: AttemptRow,
+  emailProvider: EmailProvider | undefined,
+  now: Date,
+): Promise<AttemptRow> {
   const financials = readFinancialSnapshot(attempt.financialSnapshot);
   if (!financials || attempt.verifiedPaymentAmountCents == null) {
     await markReconciliation(database, attempt, "BOOKING_FAILED", "Checkout snapshot is unreadable.", {}, now);
@@ -1493,15 +1680,11 @@ export async function confirmProposalCheckoutBooking(
     return reloadAttempt(database, attempt);
   }
 
-  const existing = await database.booking.findFirst({
-    where: { organizationId: attempt.organizationId, inquiryId: attempt.inquiryId },
-    select: { id: true, status: true },
-  });
-  if (existing?.status === BOOKING_STATUSES.CONFIRMED) {
-    if (existing.id === attempt.bookingId) {
-      await transition(database, attempt, [PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED], {
-        status: PROPOSAL_CHECKOUT_STATUSES.CONFIRMED,
-      });
+  const existing = await findConfirmedBookingForAttempt(database, attempt);
+  if (existing.booking?.status === BOOKING_STATUSES.CONFIRMED) {
+    if (existing.ours) {
+      // An earlier run booked but stopped before marking the attempt confirmed.
+      await finalizeConfirmedCheckout(database, attempt, financials, existing.booking.id, emailProvider, now);
     } else {
       await markReconciliation(database, attempt, "DUPLICATE_PAYMENT", "The inquiry already has a confirmed booking.", {}, now);
     }
@@ -1535,6 +1718,11 @@ export async function confirmProposalCheckoutBooking(
     });
     bookingId = confirmed.booking.id;
   } catch (error) {
+    const raced = await findConfirmedBookingForAttempt(database, attempt);
+    if (raced.booking && raced.ours) {
+      await finalizeConfirmedCheckout(database, attempt, financials, raced.booking.id, emailProvider, now);
+      return reloadAttempt(database, attempt);
+    }
     const code =
       error instanceof BookingError || error instanceof InquiryError || error instanceof ProposalError
         ? `BOOKING_${error.code}`.slice(0, 64)
@@ -1550,20 +1738,36 @@ export async function confirmProposalCheckoutBooking(
     return reloadAttempt(database, attempt);
   }
 
-  await transition(database, attempt, [PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED], {
+  await finalizeConfirmedCheckout(database, attempt, financials, bookingId, emailProvider, now);
+  return reloadAttempt(database, attempt);
+}
+
+/** Only the writer that moves the attempt to CONFIRMED audits, settles requests, and emails. */
+async function finalizeConfirmedCheckout(
+  database: Db,
+  attempt: AttemptRow,
+  financials: CheckoutFinancialSnapshot,
+  bookingId: string,
+  emailProvider: EmailProvider | undefined,
+  now: Date,
+) {
+  const moved = await transition(database, attempt, [PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED], {
     status: PROPOSAL_CHECKOUT_STATUSES.CONFIRMED,
     bookingId,
     holdExpiresAt: null,
     expiresAt: null,
+    paymentStatus: "SUCCEEDED",
   });
+  if (!moved) {
+    return;
+  }
   await audit(database, attempt, "proposal.checkout_confirmed", {
     bookingId,
     amountPaidCents: attempt.verifiedPaymentAmountCents,
     totalCents: financials.totalCents,
   });
   await resolveOpenRequestsOnBooking(database, attempt, bookingId, now);
-  await sendCheckoutConfirmationEmail(database, attempt, financials, bookingId, input.emailProvider, now);
-  return reloadAttempt(database, attempt);
+  await sendCheckoutConfirmationEmail(database, attempt, financials, bookingId, emailProvider, now);
 }
 
 /**
@@ -1701,14 +1905,26 @@ export function buildCheckoutConfirmationEmail(input: {
 export type SyntheticPaymentProviderForTests = SyntheticPaymentProvider;
 
 export type CheckoutReconciliationSummary = {
+  /** Reconciliation-required plus stuck verified payments. */
   count: number;
+  /** Verified payments that have not reached a booking within {@link STUCK_VERIFIED_CHECKOUT_AGE_MS}. */
+  stuckVerifiedCount: number;
   singleInquiryId: string | null;
 };
+
+function stuckVerifiedWhere(organizationId: string, now: Date): Prisma.ProposalCheckoutAttemptWhereInput {
+  return {
+    organizationId,
+    status: PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED,
+    verifiedPaymentAt: { lte: new Date(now.getTime() - STUCK_VERIFIED_CHECKOUT_AGE_MS) },
+  };
+}
 
 /** Home tile: verified payments that staff must reconcile. Null when the user cannot see them. */
 export async function summarizeCheckoutReconciliation(
   ctx: RequestContext,
   database: Db,
+  options: { now?: Date } = {},
 ): Promise<CheckoutReconciliationSummary | null> {
   const [canViewPayments, canViewInquiries] = await Promise.all([
     hasPermission(ctx, PERMISSIONS.PAYMENTS_VIEW, database),
@@ -1717,13 +1933,110 @@ export async function summarizeCheckoutReconciliation(
   if (!canViewPayments && !canViewInquiries) {
     return null;
   }
-  const grouped = await database.proposalCheckoutAttempt.groupBy({
-    by: ["inquiryId"],
-    where: { organizationId: ctx.organizationId, status: PROPOSAL_CHECKOUT_STATUSES.RECONCILIATION_REQUIRED },
-    _count: { _all: true },
-  });
+  const now = options.now ?? new Date();
+  const [reconciliation, stuck] = await Promise.all([
+    database.proposalCheckoutAttempt.groupBy({
+      by: ["inquiryId"],
+      where: { organizationId: ctx.organizationId, status: PROPOSAL_CHECKOUT_STATUSES.RECONCILIATION_REQUIRED },
+      _count: { _all: true },
+    }),
+    database.proposalCheckoutAttempt.groupBy({
+      by: ["inquiryId"],
+      where: stuckVerifiedWhere(ctx.organizationId, now),
+      _count: { _all: true },
+    }),
+  ]);
+  const inquiryIds = new Set([...reconciliation, ...stuck].map((row) => row.inquiryId));
+  const stuckVerifiedCount = stuck.reduce((sum, row) => sum + row._count._all, 0);
   return {
-    count: grouped.reduce((sum, row) => sum + row._count._all, 0),
-    singleInquiryId: grouped.length === 1 ? (grouped[0]?.inquiryId ?? null) : null,
+    count: reconciliation.reduce((sum, row) => sum + row._count._all, 0) + stuckVerifiedCount,
+    stuckVerifiedCount,
+    singleInquiryId: inquiryIds.size === 1 ? ([...inquiryIds][0] ?? null) : null,
   };
+}
+
+/**
+ * Re-run confirmation for verified payments stuck before booking (crash after verification).
+ * Idempotent: confirmation reuses the inquiry's booking and never creates a second one. Never
+ * refunds. Fails closed outside the synthetic checkout environment.
+ */
+export async function recoverStuckVerifiedCheckouts(
+  database: Db,
+  input: { organizationId: string; inquiryId?: string; emailProvider?: EmailProvider; limit?: number } & CheckoutOptions,
+): Promise<{ attempted: number; confirmed: number }> {
+  const env = input.env ?? process.env;
+  const now = input.now ?? new Date();
+  if (!evaluateCheckoutEnvironment(input.organizationId, env).eligible) {
+    return { attempted: 0, confirmed: 0 };
+  }
+  const stuck = await database.proposalCheckoutAttempt.findMany({
+    where: { ...stuckVerifiedWhere(input.organizationId, now), ...(input.inquiryId ? { inquiryId: input.inquiryId } : {}) },
+    orderBy: { verifiedPaymentAt: "asc" },
+    take: input.limit ?? 10,
+    select: { id: true },
+  });
+  let confirmed = 0;
+  for (const row of stuck) {
+    const result = await confirmProposalCheckoutBooking(database, {
+      organizationId: input.organizationId,
+      checkoutAttemptId: row.id,
+      emailProvider: input.emailProvider,
+      env,
+      now,
+    }).catch((error: unknown) => {
+      if (error instanceof ProposalError) {
+        return null;
+      }
+      throw error;
+    });
+    if (result?.status === PROPOSAL_CHECKOUT_STATUSES.CONFIRMED) {
+      confirmed += 1;
+    }
+  }
+  return { attempted: stuck.length, confirmed };
+}
+
+/**
+ * Employee action: retry booking confirmation for a verified payment. Requires the same
+ * permissions as confirming a booking; never refunds or re-charges.
+ */
+export async function retryConfirmProposalCheckout(
+  ctx: RequestContext,
+  database: Db,
+  input: { checkoutAttemptId: string; emailProvider?: EmailProvider } & CheckoutOptions,
+): Promise<EmployeeCheckoutAttemptView> {
+  await requirePermission(ctx, PERMISSIONS.EVENTS_CONFIRM, database);
+  await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  const environment = evaluateCheckoutEnvironment(ctx.organizationId, input.env ?? process.env);
+  if (!environment.eligible) {
+    throw new ProposalError("CHECKOUT_NOT_ELIGIBLE", environment.message);
+  }
+  const attempt = await database.proposalCheckoutAttempt.findFirst({
+    where: { organizationId: ctx.organizationId, id: input.checkoutAttemptId },
+  });
+  if (!attempt) {
+    throw new ProposalError("CHECKOUT_NOT_FOUND");
+  }
+  if (attempt.status === PROPOSAL_CHECKOUT_STATUSES.CONFIRMED) {
+    return toEmployeeCheckoutView(attempt);
+  }
+  if (attempt.status !== PROPOSAL_CHECKOUT_STATUSES.PAYMENT_VERIFIED) {
+    throw new ProposalError("CHECKOUT_STATE_INVALID");
+  }
+  await recordAuditEvent(database, {
+    organizationId: ctx.organizationId,
+    actorUserProfileId: ctx.userId,
+    action: "proposal.checkout_confirm_retried",
+    resourceType: "proposal_checkout_attempt",
+    resourceId: attempt.id,
+    metadata: { synthetic: true, priorStatus: attempt.status },
+  });
+  const result = await confirmProposalCheckoutBooking(database, {
+    organizationId: ctx.organizationId,
+    checkoutAttemptId: attempt.id,
+    emailProvider: input.emailProvider,
+    env: input.env,
+    now: input.now,
+  });
+  return toEmployeeCheckoutView(result);
 }
