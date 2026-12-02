@@ -3,7 +3,7 @@
 **Date:** 2026-12-02  
 **Databases used:** local DEV (`magiccrm_dev`) for app/E2E; TEST Neon for integration  
 **Prior product RC:** `5252445`  
-**New candidate:** tip commit of `phase-13i03-database-isolation` after this documentation lands
+**New candidate:** `abc1e69` on `phase-13i03-database-isolation`
 
 ## Gate table
 
