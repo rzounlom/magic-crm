@@ -5,7 +5,7 @@
 **Prior frozen tested RC:** `5252445`  
 **13I-0.2 docs head:** `80fd2ab`  
 **Production deployment:** `14c97e7` @ `magic-crm-eta.vercel.app`  
-**New release candidate:** `abc1e69` (see `REGRESSION-QUALIFICATION.md`)  
+**New release candidate:** `76339e3` (see `REGRESSION-QUALIFICATION.md`)  
 **Mutations:** isolated local DEV only. **Production / Scenario Lab:** none. **Merges / deploys:** none.  
 **Phase 13I-1:** not started.
 
