@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Branch:** `phase-13h1-release-blocker-remediation`, stacked on `phase-13h-acceptance-release-readiness` (PR [#40](https://github.com/rzounlom/magic-crm/pull/40), head `5a59856`)
-**PR:** _see §17_
+**PR:** [#41](https://github.com/rzounlom/magic-crm/pull/41)
 **Production:** not connected, not read, not written, not deployed. **Scenario Lab:** not connected. **No PR merged.**
 
 Supporting documents in this folder:
@@ -229,7 +229,7 @@ Totals: P0 0. P1 5 found, **5 fixed / resolved**, 0 open. P2 12 found (1 fixed i
 | [#34](https://github.com/rzounlom/magic-crm/pull/34) | 13B → `main` | OPEN |
 | [#35](https://github.com/rzounlom/magic-crm/pull/35)–[#39](https://github.com/rzounlom/magic-crm/pull/39) | 13C…13G, each on its predecessor | OPEN |
 | [#40](https://github.com/rzounlom/magic-crm/pull/40) | 13H → 13G | OPEN |
-| 13H.1 (this) | `phase-13h1-release-blocker-remediation` → `phase-13h-acceptance-release-readiness` | OPEN (§17) |
+| 13H.1 (this) | `phase-13h1-release-blocker-remediation` → `phase-13h-acceptance-release-readiness` | [#41](https://github.com/rzounlom/magic-crm/pull/41), OPEN |
 
 - `origin/main` is still `14c97e7`, which is the merge-base.
 - History is linear: 13A → … → 13H (`5a59856`) → 13H.1.
@@ -274,7 +274,7 @@ Payment-provider and live-email decisions are **not** required for the dark depl
 
 ## 17. Branch, PR and server status
 
-- Branch `phase-13h1-release-blocker-remediation` is pushed. PR: _PR_URL_ (base `phase-13h-acceptance-release-readiness`, OPEN, not merged).
+- Branch `phase-13h1-release-blocker-remediation` is pushed. PR: [#41](https://github.com/rzounlom/magic-crm/pull/41) (base `phase-13h-acceptance-release-readiness`, OPEN, not merged).
 - All existing Phase 13 PRs (#33–#40) remain OPEN.
 - Local servers: :3000 `next start` and :3001 `next dev` were stopped after evidence collection, and the local PostgreSQL 16 rehearsal instance (`localhost:54329`) was stopped and its data directory (`/tmp/magiccrm-13h1-pg`) removed. No `next` processes remain.
 - `.tmp-13h1-rehearsal/` is git-ignored; key evidence is copied to `evidence/`.
