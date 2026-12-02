@@ -1,0 +1,95 @@
+{
+  "pooled": {
+    "host": "ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech",
+    "endpoint": "ep-sparkling-bird-avsqbixx",
+    "db": "neondb",
+    "user": "neondb_owner"
+  },
+  "direct": {
+    "host": "ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech",
+    "endpoint": "ep-sparkling-bird-avsqbixx",
+    "db": "neondb",
+    "user": "neondb_owner"
+  },
+  "classPooled": "test",
+  "classDirect": "test",
+  "role": "test"
+}
+
+## SELECT current_database(), version()
+ current_database |                                                         version                                                         
+------------------+-------------------------------------------------------------------------------------------------------------------------
+ neondb           | PostgreSQL 18.7 (3190d2f) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+(1 row)
+
+
+## SELECT slug FROM organizations ORDER BY "createdAt" LIMIT 30
+                          slug                          
+--------------------------------------------------------
+ magiccrm-test-center-b
+ generations-crm-test-1788129640704833684
+ fun-bk-ok-742b4e61-982f-46a5-b259-2559e7b3781f
+ fun-bk-hold-5725af7c-196e-4fab-8e55-bd94a7178bd2
+ fun-bk-exp-3c260ae9-85d4-4118-baf4-3524bb0a5dd4
+ fun-bk-av-6eabc69d-2a7e-485e-98a6-7a03fcbe5802
+ fun-bk-roll-1a1d4694-eacb-439c-9155-55342450be92
+ fun-bk-race-4e85f4a4-4625-4214-b304-acc04b772dd6
+ fun-bk-desk-f0362a40-41b5-456f-a4a9-cf77e4191837
+ fun-bk-skip-48256846-f3d3-46ba-9549-f33bcb3b21fc
+ fun-live-ws-bd0b2d15-12b9-4a84-b693-2aaaedde75e4
+ team-revoke-inactive-8cf08f24-3506-4d44-9078-55e
+ client-d7e7bf2a-1aef-46e1-b314-17975ca5477f
+ segment-occ-8c303eab-af8f-413c-b10e-1fa7c9f56519
+ fun-live-stale-cacfe11c-9ef0-4da7-8385-ca25c3ec2
+ fun-live-stale-260d2661-55b6-4e2e-b45a-231ae73e4
+ fun-bk-ok-b51eae56-013c-4fab-a6c8-e1a04b417892
+ fun-live-hold-0f33bac5-7102-41a7-a3d6-41b414d098
+ fun-live-stale-0aa35843-8e60-49d3-9aae-30cc64a87
+ fun-hold-flow-0c116324-0663-4cb0-96fd-c80784ffb9
+ fun-bk-roll-8b846f40-ca38-45e7-89e6-58d77f199ec3
+ pending-mezz-3f977386-1044-42a0-a150-841b3fc522b
+ pending-short-axe-40a056b5-82b4-43c7-86d9-81fdfb
+ fun-live-stale-309c9392-abe5-48fd-aaf1-dc6c24b9e
+ fun-hold-flow-a74577b9-47ed-424c-991d-6984187d1a
+ interests-primary-15c4b672-0823-4c61-a0f2-4fecc70103be
+ interest-other-19da0200-ba1d-4114-b697-f1f77ab56967
+ alloc-e97e2d78-3659-4a8b-9d2a-70b444f23c6c
+ cancel-mezz-e1bd33e2-e4d3-4a91-9f95-a265a97640f8
+ r2d4-other-05ab3ae4-da34-425a-9cfc-4102bbb22fe1
+(30 rows)
+
+
+## SELECT COUNT(*)::int AS orgs FROM organizations
+ orgs 
+------
+   65
+(1 row)
+
+
+## SELECT COUNT(*)::int AS gens FROM organizations WHERE slug ILIKE '%generation%' OR name ILIKE '%generation%'
+ gens 
+------
+    2
+(1 row)
+
+
+## SELECT COUNT(*)::int AS proposals FROM proposal_sets
+ proposals 
+-----------
+         3
+(1 row)
+
+
+## SELECT COUNT(*)::int AS migrations FROM _prisma_migrations
+ migrations 
+------------
+         38
+(1 row)
+
+
+## SELECT COUNT(*)::int AS capability_rows FROM organization_capability_settings
+ capability_rows 
+-----------------
+               0
+(1 row)
+

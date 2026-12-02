@@ -9,8 +9,7 @@ config({ path: ".env", quiet: true });
 config({ path: ".env.local", override: true, quiet: true });
 
 import { createPrismaClient } from "../src/lib/db/create-client";
-
-const DEV_HOST = "ep-bold-art-avjy5nt4";
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
 
 async function main() {
   const [organizationId, inquiryId] = process.argv.slice(2);
@@ -18,9 +17,10 @@ async function main() {
     throw new Error("Usage: e2e-read-proposal-checkout.ts <organizationId> <inquiryId>");
   }
   const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl || !new URL(databaseUrl).hostname.includes(DEV_HOST)) {
-    throw new Error("Refused: DATABASE_URL is not the DEV database.");
+  if (!databaseUrl) {
+    throw new Error("Refused: DATABASE_URL is required.");
   }
+  assertDevelopmentFixtureDatabase({ DATABASE_URL: databaseUrl, DIRECT_URL: process.env.DIRECT_URL });
   const db = createPrismaClient(databaseUrl);
   try {
     const where = { organizationId, inquiryId };

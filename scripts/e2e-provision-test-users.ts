@@ -5,7 +5,7 @@
  * adds them to the synthetic Clerk organization, ensures MagicCRM UserProfiles,
  * and assigns exact system security groups (no extras).
  *
- * Never prints secrets. Refuses LIVE Clerk keys and non-DEV Neon hosts.
+ * Never prints secrets. Refuses LIVE Clerk keys and Production databases.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -17,11 +17,12 @@ import { createPrismaClient } from "@/lib/db/create-client";
 import { parseRuntimeEnv } from "@/lib/env/validation";
 import { SYSTEM_GROUP_KEYS, type SystemGroupKey } from "@/server/authorization/default-security-groups";
 
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
+
 config({ quiet: true });
 config({ path: ".env.local", override: true, quiet: true });
 config({ path: ".env.e2e", override: true, quiet: true });
 
-const DEV_HOST = "ep-bold-art-avjy5nt4";
 const ORG_SLUG = process.env.E2E_ORG_SLUG ?? "magiccrm-test-center-b";
 const OUT = path.join("playwright", ".fixtures", "e2e-test-identities.json");
 
@@ -143,22 +144,14 @@ async function ensureOrgMembership(
 }
 
 async function main() {
-  if (process.env.MAGICCRM_DATABASE_ROLE === "test") {
-    throw new Error("Refused: MAGICCRM_DATABASE_ROLE=test.");
-  }
-
   const env = parseRuntimeEnv(process.env);
+  assertDevelopmentFixtureDatabase(env);
   const clerkSecret = env.CLERK_SECRET_KEY;
   const publishableKey = env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
   if (!clerkSecret) {
     throw new Error("CLERK_SECRET_KEY is required for E2E provisioning.");
   }
   requireTestClerk(clerkSecret, publishableKey);
-
-  const host = new URL(env.DATABASE_URL).hostname;
-  if (!host.includes(DEV_HOST)) {
-    throw new Error(`Refused: unexpected DB host ${host}. Expected DEV ${DEV_HOST}.`);
-  }
 
   const db = createPrismaClient(env.DATABASE_URL);
   const clerk = createClerkClient({ secretKey: clerkSecret });

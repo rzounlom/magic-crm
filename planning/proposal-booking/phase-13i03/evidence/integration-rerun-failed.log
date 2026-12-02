@@ -1,0 +1,14 @@
+$ node scripts/run-integration-tests.mjs tests/integration/wp-financial-lifecycle-e2e.test.ts tests/integration/catalog-composition.test.ts tests/integration/catalog-resource-allocation.test.ts tests/integration/catalog-tenant-isolation.test.ts tests/integration/inquiries-ai.test.ts
+◇ injected env (4) from .env.test // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (9) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=127.0.0.1 database=magiccrm_dev
+
+ RUN  v4.1.11 /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm
+
+
+ Test Files  5 passed (5)
+      Tests  23 passed (23)
+   Start at  12:40:35
+   Duration  153.46s (transform 1.17s, setup 3.27s, import 1.90s, tests 147.30s, environment 1ms)
+

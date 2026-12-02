@@ -186,11 +186,14 @@ test.describe("Administrator proposal builder", { tag: ["@proposals", "@proposal
       inquiryId: inquiry.fixture.inquiryId,
     });
     expect(snap?.optionCount ?? 0).toBeGreaterThanOrEqual(1);
-    const first = snap?.options[0];
-    expect(first?.totalCents ?? 0).toBeGreaterThan(0);
-    expect(first?.lineOrigins.includes("ADHOC")).toBeTruthy();
+    // Shared WP inquiry fixtures can accumulate options from other projects in the
+    // same run; assert on the Admin Package we just edited rather than options[0].
+    const adminOption =
+      snap?.options.find((row) => /Admin Package/i.test(row.title)) ?? snap?.options.at(-1);
+    expect(adminOption?.totalCents ?? 0).toBeGreaterThan(0);
+    expect(adminOption?.lineOrigins.includes("ADHOC")).toBeTruthy();
     if (process.env.E2E_PROPOSAL_APPROVE !== "1") {
-      expect(snap?.options.some((row) => row.itineraryTitles.length >= 2)).toBeTruthy();
+      expect(adminOption?.itineraryTitles.length ?? 0).toBeGreaterThanOrEqual(2);
     }
     expect(snap?.reservationCount ?? 0).toBe(reservationsBefore);
 

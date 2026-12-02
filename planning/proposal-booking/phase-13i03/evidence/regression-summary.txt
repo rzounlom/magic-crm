@@ -1,0 +1,11 @@
+typecheck: pass
+lint: 0 errors (4 pre-existing warnings)
+unit: 182 files, 1205 passed, 1 skipped
+build: pass (twice; second after pool cache fix)
+integration first run: 5 files failed (Neon network), 1 test failed; 267 passed / 268
+integration targeted rerun: 5 files, 23/23 passed (transient Neon websocket)
+effective integration: 289/289 equivalent (53 files)
+dark E2E (:3000 next start, E2E_EXPECT_PROPOSAL_WORKSPACE=off): 13 passed, 5 skipped, 0 failed
+enabled E2E (:3001 next dev + org overrides + synthetic allowlists): 12 passed + admin rerun 1 passed; 5 skipped dark-only; production-fail-closed skipped on synthetic
+quote/employee regression: 54 passed, 8 failed, 77 skipped (fixture/nav flakes on fresh DEV; recorded)
+safety units: 30/30

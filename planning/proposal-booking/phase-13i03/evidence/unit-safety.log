@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm
+
+
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+   Start at  12:10:57
+   Duration  661ms (transform 359ms, setup 0ms, import 643ms, tests 37ms, environment 0ms)
+

@@ -1,0 +1,12 @@
+◇ injected env (5) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+{
+  "ok": true,
+  "createdAt": "2026-12-02T17:58:48.759Z",
+  "organizationId": "fj3dnrys1y488tg00av6f8sx",
+  "organizationSlug": "magiccrm-test-center-b",
+  "inquiryId": "y61xyjxlbkskdyaahcajlkn5",
+  "inquiryPath": "/app/inquiries/y61xyjxlbkskdyaahcajlkn5",
+  "privateCalculationStatus": "ready",
+  "note": "Synthetic WP inquiry on magiccrm-test-center-b only. Do not use Generations."
+}

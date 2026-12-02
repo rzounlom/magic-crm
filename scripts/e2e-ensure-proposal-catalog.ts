@@ -11,12 +11,14 @@ import { SYSTEM_GROUP_KEYS } from "../src/server/authorization/default-security-
 import { createPrismaClient } from "../src/lib/db/create-client";
 import { PRODUCT_KINDS, PRODUCT_PRICE_STRATEGIES } from "../src/types/catalog";
 import { PERMISSIONS } from "../src/types/permissions";
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     throw new Error("DATABASE_URL is required");
   }
+  assertDevelopmentFixtureDatabase({ DATABASE_URL: databaseUrl, DIRECT_URL: process.env.DIRECT_URL });
   const db = createPrismaClient(databaseUrl);
   try {
     const org = await db.organization.findFirst({

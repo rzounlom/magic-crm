@@ -7,6 +7,16 @@ function loadIsolated(path) {
   return isolated;
 }
 
+const PROTECTED_PRODUCTION_ENDPOINTS = new Set(["ep-bold-art-avjy5nt4"]);
+const PROTECTED_SCENARIO_LAB_ENDPOINTS = new Set(["ep-lucky-hall-av5j542n"]);
+const ALLOWED_TEST_ENDPOINTS = new Set(["ep-sparkling-bird-avsqbixx"]);
+
+function normalizeEndpoint(host) {
+  const normalized = host.toLowerCase().replace(/-pooler(?=\.|$)/, "");
+  const match = normalized.match(/^(ep-[a-z0-9-]+)/);
+  return match ? match[1] : normalized.split(":")[0];
+}
+
 function databaseIdentity(raw) {
   if (!raw?.trim()) {
     return null;
@@ -26,6 +36,29 @@ function databaseIdentity(raw) {
     return null;
   }
   return `${host.replace(/-pooler(?=\.)/, "")}/${database}`;
+}
+
+function assertNotProtectedEndpoint(raw, label) {
+  const url = new URL(raw);
+  const endpoint = normalizeEndpoint(url.hostname);
+  if (PROTECTED_PRODUCTION_ENDPOINTS.has(endpoint)) {
+    throw new Error(
+      `${label} refused: endpoint ${endpoint} is protected Production. Use isolated DEV or TEST.`,
+    );
+  }
+  if (PROTECTED_SCENARIO_LAB_ENDPOINTS.has(endpoint)) {
+    throw new Error(`${label} refused: Scenario Lab endpoint is out of scope.`);
+  }
+}
+
+function assertAllowedTestEndpoint(raw) {
+  const url = new URL(raw);
+  const endpoint = normalizeEndpoint(url.hostname);
+  if (!ALLOWED_TEST_ENDPOINTS.has(endpoint)) {
+    throw new Error(
+      `Test database refused: endpoint ${endpoint} is not the approved TEST allowlist (${[...ALLOWED_TEST_ENDPOINTS].join(", ")}).`,
+    );
+  }
 }
 
 function sanitizedTarget(raw) {
@@ -52,15 +85,24 @@ export function loadTestEnv() {
     );
   }
 
+  assertNotProtectedEndpoint(testEnv.DATABASE_URL, "Test DATABASE_URL");
+  assertNotProtectedEndpoint(testEnv.DIRECT_URL, "Test DIRECT_URL");
+  assertAllowedTestEndpoint(testEnv.DATABASE_URL);
+  assertAllowedTestEndpoint(testEnv.DIRECT_URL);
+
   const testIdentities = [testEnv.DATABASE_URL, testEnv.DIRECT_URL].map(databaseIdentity);
   if (testIdentities.some((identity) => !identity)) {
     throw new Error("Test database URL must identify a PostgreSQL database.");
   }
 
-  const developmentIdentities = developmentEnvs
+  const developmentUrls = developmentEnvs
     .flatMap((env) => [env.DATABASE_URL, env.DIRECT_URL])
-    .map(databaseIdentity)
-    .filter(Boolean);
+    .filter((value) => value?.trim());
+  for (const url of developmentUrls) {
+    assertNotProtectedEndpoint(url, "Development database URL");
+  }
+
+  const developmentIdentities = developmentUrls.map(databaseIdentity).filter(Boolean);
   if (developmentIdentities.length === 0) {
     throw new Error("Development DATABASE_URL is required so tests can prove they are not using it.");
   }

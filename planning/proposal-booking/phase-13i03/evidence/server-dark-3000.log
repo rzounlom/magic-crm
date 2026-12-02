@@ -1,0 +1,45 @@
+▲ Next.js 16.3.3
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.83:3000
+✓ Ready in 216ms
+✓ Running next.config.ts took 46ms
+Attention: Clerk collects telemetry data from its SDKs when connected to development instances.
+The data collected is used to inform Clerk's product roadmap.
+To learn more, including how to opt-out from the telemetry program, visit: https://clerk.com/docs/telemetry.
+
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"organization_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}
+{"scope":"magiccrm.tenant","event":"user_profile_reused","clerkOrganizationId":"org_3IegAuSjOhx2Hcjgea5ItoEjUwQ"}

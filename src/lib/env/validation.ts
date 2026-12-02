@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 import { ApplicationUrlError, parseApplicationOrigin, resolveRuntimeAppUrl } from "./application-url";
+import {
+  classifyDatabaseUrl,
+  isProtectedProductionEndpoint,
+} from "./database-environment";
 import { databaseTargetFromUrl, databaseTargetsMatch, sanitizeDatabaseTarget } from "./database-target";
 
 const POSTGRES_PROTOCOLS = new Set(["postgres:", "postgresql:"]);
@@ -169,7 +173,26 @@ export function assertTestDatabaseIsIsolated(
     if (!databaseTargetFromUrl(testUrl)) {
       throw new EnvValidationError(["Test database URL must identify a PostgreSQL database"]);
     }
+    const testHost = databaseTargetFromUrl(testUrl)?.endpoint ?? "";
+    if (isProtectedProductionEndpoint(testHost) || classifyDatabaseUrl(testUrl) === "production") {
+      throw new EnvValidationError([
+        "Test database must not use the protected Production endpoint (ep-bold-art-avjy5nt4)",
+      ]);
+    }
+    if (classifyDatabaseUrl(testUrl) === "scenario_lab") {
+      throw new EnvValidationError(["Test database must not use the Scenario Lab endpoint"]);
+    }
+    if (classifyDatabaseUrl(testUrl) !== "test") {
+      throw new EnvValidationError([
+        `Test database must use an approved TEST endpoint (classified as ${classifyDatabaseUrl(testUrl)})`,
+      ]);
+    }
     for (const developmentUrl of developmentUrls) {
+      if (isProtectedProductionEndpoint(databaseTargetFromUrl(developmentUrl)?.endpoint ?? "")) {
+        throw new EnvValidationError([
+          "Development database must not use the protected Production endpoint (ep-bold-art-avjy5nt4)",
+        ]);
+      }
       if (!databaseTargetsMatch(testUrl, developmentUrl)) {
         continue;
       }

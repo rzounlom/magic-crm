@@ -1,0 +1,2 @@
+$ tsx --tsconfig tsconfig.json scripts/e2e-ensure-proposal-comms-inquiry.ts
+{"ok":true,"createdAt":"2026-12-02T17:57:32.649Z","organizationId":"fj3dnrys1y488tg00av6f8sx","organizationSlug":"magiccrm-test-center-b","inquiryId":"mmb9t9j7rpkn93vk7nxpiuro","inquiryPath":"/app/inquiries/mmb9t9j7rpkn93vk7nxpiuro","privateCalculationStatus":"ready","note":"Fresh per-run proposal-communications fixture on the synthetic org."}

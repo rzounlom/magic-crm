@@ -1,0 +1,29 @@
+Verifying development database is not Production before migrate...
+[magiccrm] database guard ok purpose=development_migrate host=127.0.0.1 database=magiccrm_dev
+Applying committed migrations to the development database (prisma migrate deploy)...
+◇ injected env (5) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "magiccrm_dev", schema "public" at "127.0.0.1:54330"
+
+36 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Applying the same committed migrations to the isolated test database...
+◇ injected env (4) from .env.test // tip: ⌘ enable debugging { debug: true }
+◇ injected env (9) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=127.0.0.1 database=magiccrm_dev
+◇ injected env (4) from .env.test // tip: ◈ secrets for agents [www.dotenvx.com]
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "neondb", schema "public" at "ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech"
+
+36 migrations found in prisma/migrations
+
+
+No pending migrations to apply.

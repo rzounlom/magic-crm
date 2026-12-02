@@ -1,0 +1,1 @@
+Database safety check refused (development_fixture): endpoint ep-bold-art-avjy5nt4 is protected Production. Local development, migrations, seeds, fixtures, and tests must use the isolated DEV or TEST database.
