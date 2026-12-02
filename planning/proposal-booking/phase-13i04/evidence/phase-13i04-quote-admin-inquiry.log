@@ -1,0 +1,12 @@
+◇ injected env (4) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+{
+  "ok": true,
+  "createdAt": "2026-12-02T21:57:12.101Z",
+  "organizationId": "fj3dnrys1y488tg00av6f8sx",
+  "organizationSlug": "magiccrm-test-center-b",
+  "inquiryId": "by68e9yf4layyxk629dvlmav",
+  "inquiryPath": "/app/inquiries/by68e9yf4layyxk629dvlmav",
+  "privateCalculationStatus": "ready",
+  "note": "Dedicated quote-admin fixture. Do not share with proposal or shared WP inquiry suites."
+}

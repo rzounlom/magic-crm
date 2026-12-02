@@ -1,0 +1,10 @@
+$ vitest run --config vitest.config.mts
+
+ RUN  v4.1.11 /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm
+
+
+ Test Files  182 passed (182)
+      Tests  1205 passed | 1 skipped (1206)
+   Start at  12:15:58
+   Duration  23.54s (transform 16.89s, setup 0ms, import 47.64s, tests 45.30s, environment 83.83s)
+

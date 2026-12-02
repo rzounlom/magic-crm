@@ -1,0 +1,135 @@
+$ tsx --tsconfig tsconfig.json scripts/import-booking-catalog.ts -- --slug magiccrm-test-center-b --confirm IMPORT
+◇ injected env (4) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+Catalog import dry-run (no writes).
+Organization: MagicCRM Test Center B (magiccrm-test-center-b)
+Deposit: 30% → 25% (update)
+Categories:
+  create 7 (kids-birthday-packages, timed-attractions, adult-packages, exclusive-area-rentals, youth, add-on-hours, food)
+  update 0
+  unchanged 0
+  preserve 0
+Products:
+  create 51 (have-a-ball-bowling, have-a-ball-mini-golf, have-a-blast, have-it-all, axe-throwing-30, axe-throwing-60, unlimited-arcade-1h, bowling-1h, …)
+  update 0
+  unchanged 0
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Pricing:
+  create 51 (have-a-ball-bowling, have-a-ball-mini-golf, have-a-blast, have-it-all, axe-throwing-30, axe-throwing-60, unlimited-arcade-1h, bowling-1h, …)
+  update 0
+  unchanged 0
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Requirements:
+  create 33 (have-a-ball-bowling, have-a-ball-mini-golf, have-a-blast, have-it-all, axe-throwing-30, axe-throwing-60, bowling-1h, unlimited-laser-tag-90, …)
+  update 0
+  unchanged 18 (unlimited-arcade-1h, laser-plex-card, all-access, laser-plex-package, field-trip-laserplex, fajita-bar, slider-bar, pizza-pitcher-combo, …)
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Servings:
+  create 9 (pizza-pitcher-combo, boneless-wings-36, traditional-wings-36, pretzel-bite-platter, chicken-strip-platter, salad-pan, charcuterie-boards, brownie-tray, …)
+  update 0
+  unchanged 42 (have-a-ball-bowling, have-a-ball-mini-golf, have-a-blast, have-it-all, axe-throwing-30, axe-throwing-60, unlimited-arcade-1h, bowling-1h, …)
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Grants:
+  create 6 (have-a-ball-bowling, axe-throwing-30, axe-throwing-60, bowling-1h, lower-event-room, pizza-pitcher-combo)
+  update 0
+  unchanged 45 (have-a-ball-mini-golf, have-a-blast, have-it-all, unlimited-arcade-1h, laser-plex-card, unlimited-laser-tag-90, all-access, axe-treme, …)
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Resource types:
+  create 7 (laser-tag-arena, mini-golf-course, climbing-area, lower-event-room, skybox, mezzanine, full-facility)
+  update 0
+  unchanged 2 (bowling-lane, axe-throwing-lane)
+  preserve 0
+Resources: created 19, unchanged 4
+Recommendation profiles:
+  create 3 (KIDS_YOUTH, ADULTS, MIXED)
+  update 0
+  unchanged 0
+  preserve 0
+Attraction interests:
+  create 5 (axe-throwing, bowling, laser-tag, arcade, mini-golf)
+  update 0
+  unchanged 0
+  preserve 0
+Promotions:
+  create 3 (wed-regular-bowling-50, wed-regular-axe-50, thu-axe-30-bogo)
+  update 0
+  unchanged 0
+  preserve 0
+Scoped replacements: none
+Dataset ambiguities:
+  [info] PIZZA_COMBO_SERVING: Pizza & Pitcher Combination serves 4–5 adults. Quantity rule is ceil(guestCount / 4) unless the customer states otherwise.
+  [warning] BROWNIE_TRAY_TYPO: Brownie tray source text says Serves 45–40. Treated as servesMin=40, servesMax=45.
+  [info] FULL_FACILITY_MISSING_DOLLAR: Full Facility rows listed as 5995 without a dollar sign are stored as $5,995 (599500 cents). Full-facility additional hours 1995 stored as $1,995.
+  [info] BOWLING_SHOES: Bowling shoes $3.50 per person are a separate add-on on the bowling product, not folded into the lane rate.
+  [info] UNLIMITED_LASER_WEEKENDS: Unlimited Laser Tag 90 minutes is weekends-only as a product constraint, not a resource count.
+  [info] LASER_ARENA_TWO_SKUS: Laser Tag Arena Saturday $599/hour and 90 minute Sun–Thu $550 are two products.
+  [info] BOWLING_2H_OVERLAP: Bowling 2h rental modeled as $750 default vs $850 Friday–Saturday after 16:00.
+  [info] BEER_WALL_ABSENT: Beer Wall is not in either workbook and was not invented as a catalog SKU.
+  [info] PIZZA_PITCHER_FOUNTAIN: Authoritative catering menu: pizza-pitcher-combo is one large 1-topping pizza plus one pitcher of fountain beverage (nonalcoholic soda) at $20 per combo, serving 4-5 guests. A prior containsAlcohol flag was a data error and was removed. Beer Wall remains a separate optional enhancement and is not a catalog SKU. Pop Pitcher is listed in the rulebook at $8 and is not a catalog SKU.
+  [info] HAVE_A_BALL_VARIANTS: Have a Ball bowling and mini golf are two fulfillment variants. Proposals pick one from the customer attraction choice.
+Catalog import applied.
+Organization: MagicCRM Test Center B (magiccrm-test-center-b)
+Deposit: 30% → 25% (update)
+Categories:
+  create 7 (kids-birthday-packages, timed-attractions, adult-packages, exclusive-area-rentals, youth, add-on-hours, food)
+  update 0
+  unchanged 0
+  preserve 0
+Products:
+  create 51 (have-a-ball-bowling, have-a-ball-mini-golf, have-a-blast, have-it-all, axe-throwing-30, axe-throwing-60, unlimited-arcade-1h, bowling-1h, …)
+  update 0
+  unchanged 0
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Pricing:
+  create 51 (have-a-ball-bowling, have-a-ball-mini-golf, have-a-blast, have-it-all, axe-throwing-30, axe-throwing-60, unlimited-arcade-1h, bowling-1h, …)
+  update 0
+  unchanged 0
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Requirements:
+  create 33 (have-a-ball-bowling, have-a-ball-mini-golf, have-a-blast, have-it-all, axe-throwing-30, axe-throwing-60, bowling-1h, unlimited-laser-tag-90, …)
+  update 0
+  unchanged 18 (unlimited-arcade-1h, laser-plex-card, all-access, laser-plex-package, field-trip-laserplex, fajita-bar, slider-bar, pizza-pitcher-combo, …)
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Servings:
+  create 9 (pizza-pitcher-combo, boneless-wings-36, traditional-wings-36, pretzel-bite-platter, chicken-strip-platter, salad-pan, charcuterie-boards, brownie-tray, …)
+  update 0
+  unchanged 42 (have-a-ball-bowling, have-a-ball-mini-golf, have-a-blast, have-it-all, axe-throwing-30, axe-throwing-60, unlimited-arcade-1h, bowling-1h, …)
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Grants:
+  create 6 (have-a-ball-bowling, axe-throwing-30, axe-throwing-60, bowling-1h, lower-event-room, pizza-pitcher-combo)
+  update 0
+  unchanged 45 (have-a-ball-mini-golf, have-a-blast, have-it-all, unlimited-arcade-1h, laser-plex-card, unlimited-laser-tag-90, all-access, axe-treme, …)
+  preserve 3 (e2e-checkout-lane, e2e-proposal-pizza, e2e-proposal-drink)
+Resource types:
+  create 7 (laser-tag-arena, mini-golf-course, climbing-area, lower-event-room, skybox, mezzanine, full-facility)
+  update 0
+  unchanged 2 (bowling-lane, axe-throwing-lane)
+  preserve 0
+Resources: created 19, unchanged 4
+Recommendation profiles:
+  create 3 (KIDS_YOUTH, ADULTS, MIXED)
+  update 0
+  unchanged 0
+  preserve 0
+Attraction interests:
+  create 5 (axe-throwing, bowling, laser-tag, arcade, mini-golf)
+  update 0
+  unchanged 0
+  preserve 0
+Promotions:
+  create 3 (wed-regular-bowling-50, wed-regular-axe-50, thu-axe-30-bogo)
+  update 0
+  unchanged 0
+  preserve 0
+Scoped replacements: none
+Dataset ambiguities:
+  [info] PIZZA_COMBO_SERVING: Pizza & Pitcher Combination serves 4–5 adults. Quantity rule is ceil(guestCount / 4) unless the customer states otherwise.
+  [warning] BROWNIE_TRAY_TYPO: Brownie tray source text says Serves 45–40. Treated as servesMin=40, servesMax=45.
+  [info] FULL_FACILITY_MISSING_DOLLAR: Full Facility rows listed as 5995 without a dollar sign are stored as $5,995 (599500 cents). Full-facility additional hours 1995 stored as $1,995.
+  [info] BOWLING_SHOES: Bowling shoes $3.50 per person are a separate add-on on the bowling product, not folded into the lane rate.
+  [info] UNLIMITED_LASER_WEEKENDS: Unlimited Laser Tag 90 minutes is weekends-only as a product constraint, not a resource count.
+  [info] LASER_ARENA_TWO_SKUS: Laser Tag Arena Saturday $599/hour and 90 minute Sun–Thu $550 are two products.
+  [info] BOWLING_2H_OVERLAP: Bowling 2h rental modeled as $750 default vs $850 Friday–Saturday after 16:00.
+  [info] BEER_WALL_ABSENT: Beer Wall is not in either workbook and was not invented as a catalog SKU.
+  [info] PIZZA_PITCHER_FOUNTAIN: Authoritative catering menu: pizza-pitcher-combo is one large 1-topping pizza plus one pitcher of fountain beverage (nonalcoholic soda) at $20 per combo, serving 4-5 guests. A prior containsAlcohol flag was a data error and was removed. Beer Wall remains a separate optional enhancement and is not a catalog SKU. Pop Pitcher is listed in the rulebook at $8 and is not a catalog SKU.
+  [info] HAVE_A_BALL_VARIANTS: Have a Ball bowling and mini golf are two fulfillment variants. Proposals pick one from the customer attraction choice.

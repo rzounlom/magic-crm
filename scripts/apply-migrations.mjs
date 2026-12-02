@@ -9,6 +9,21 @@ if (mode !== "dev" && mode !== "deploy") {
   throw new Error("Usage: node scripts/apply-migrations.mjs <dev|deploy> [...prisma args]");
 }
 
+function run(command, args, env = process.env) {
+  const result = spawnSync(command, args, {
+    stdio: "inherit",
+    env,
+  });
+  if (result.status) {
+    process.exit(result.status);
+  }
+}
+
+function assertDevelopmentDatabase() {
+  console.info("Verifying development database is not Production before migrate...");
+  run("corepack", ["pnpm", "exec", "tsx", "scripts/assert-dev-database.ts", "--purpose", "migrate"]);
+}
+
 function runDevelopmentPrisma(args) {
   const result = spawnSync("corepack", ["pnpm", "exec", "prisma", ...args], {
     stdio: "inherit",
@@ -18,6 +33,8 @@ function runDevelopmentPrisma(args) {
     process.exit(result.status);
   }
 }
+
+assertDevelopmentDatabase();
 
 const developmentArgs = mode === "dev" ? ["migrate", "dev", ...extraArgs] : ["migrate", "deploy", ...extraArgs];
 

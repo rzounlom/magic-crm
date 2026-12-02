@@ -1,0 +1,33 @@
+$ tsx --tsconfig tsconfig.json scripts/e2e-provision-test-users.ts
+{
+  "ok": true,
+  "organizationSlug": "magiccrm-test-center-b",
+  "clerkOrganizationIdPrefix": "org_3IegAuSj",
+  "roles": [
+    {
+      "role": "administrator",
+      "emailRedacted": "e2e***@example.com",
+      "systemKey": "administrators",
+      "hasPriceOverride": true,
+      "hasQuotesApprove": true,
+      "hasInquiriesManage": true
+    },
+    {
+      "role": "event_sales",
+      "emailRedacted": "e2e***@example.com",
+      "systemKey": "event_sales",
+      "hasPriceOverride": false,
+      "hasQuotesApprove": true,
+      "hasInquiriesManage": true
+    },
+    {
+      "role": "front_desk",
+      "emailRedacted": "e2e***@example.com",
+      "systemKey": "front_desk",
+      "hasPriceOverride": false,
+      "hasQuotesApprove": false,
+      "hasInquiriesManage": false
+    }
+  ],
+  "fixture": "playwright/.fixtures/e2e-test-identities.json"
+}

@@ -1,0 +1,4 @@
+◇ injected env (4) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+COUNTS {"salesKnowledge":44,"attractions":13,"packages":15,"profiles":0,"locations":1,"resourceTypes":5}
+RESULT {"inquiry":{"status":"NEEDS_FOLLOW_UP","humanHandoffReason":"NO_FEASIBLE_PLAN"},"planCount":0,"viewPlans":0,"inquiryId":"gplnoe2kvrrxhhq6hz0b1zan"}

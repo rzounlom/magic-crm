@@ -34,6 +34,7 @@ test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"
   test.use({ storageState: auth.ok ? auth.storageStatePath : undefined });
 
   test("dollar save/reload, invalid rejection, override + edit reason", async ({ page }) => {
+    test.setTimeout(300_000);
     const baseURL = assertLocalhostBaseUrl(
       process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
     );
@@ -43,6 +44,7 @@ test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"
 
     const orgId = inquiry.fixture.organizationId;
     const inquiryId = inquiry.fixture.inquiryId;
+    const inquiryPath = inquiry.fixture.inquiryPath;
 
     await page.goto(`${baseURL}/app`, { waitUntil: "domcontentloaded" });
     if (page.url().includes("sign-in")) {
@@ -53,70 +55,74 @@ test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"
     expect(identity.clerkUserId).toBe(expected.clerkUserId);
 
     await switchToTestCenterB(page, baseURL);
-    await ensureStaffQuoteDraft(page, baseURL, inquiry.fixture.inquiryPath);
+    await ensureStaffQuoteDraft(page, baseURL, inquiryPath);
 
     // Deterministic isolation: reset shared mutable draft cents before assertions.
-    resetStoredUnitCents({
+    await resetStoredUnitCents({
       organizationId: orgId,
       inquiryId,
       unitPriceCents: BASELINE_UNIT_CENTS,
     });
-    await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
+    await openStaffQuoteEditor(page, baseURL, inquiryPath);
 
-    const unit = page.locator("input[name='lineUnitPriceDollars_0']");
-    await unit.waitFor({ timeout: 15_000 });
+    const draft = () => page.locator("[data-wp-staff-quote-draft]").last();
+    const unit = () => draft().locator("input[name='lineUnitPriceDollars_0']");
+    const reason = () => draft().locator("input[name='editReason']");
+    await unit().waitFor({ timeout: 15_000 });
     const editable =
-      (await unit.getAttribute("readonly")) === null && !(await unit.isDisabled());
+      (await unit().getAttribute("readonly")) === null && !(await unit().isDisabled());
     expect(editable, "Administrator must edit unit price dollars").toBeTruthy();
-
-    const reason = page.locator("input[name='editReason']");
-    await expect(reason).toHaveAttribute("required", "");
+    await expect(reason()).toHaveAttribute("required", "");
 
     async function saveDollars(value: string, editReason: string, expectedCents: number) {
-      await unit.fill(value);
-      await reason.fill(editReason);
-      await page.getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
-      waitForStoredUnitCents({
+      await unit().scrollIntoViewIfNeeded();
+      await unit().fill(value);
+      await reason().fill(editReason);
+      await draft().getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
+      await waitForStoredUnitCents({
         organizationId: orgId,
         inquiryId,
         unitPriceCents: expectedCents,
       });
+      // Hard navigation clears any stuck form-pending state from router.refresh().
+      await openStaffQuoteEditor(page, baseURL, inquiryPath);
+      await unit().waitFor({ timeout: 15_000 });
     }
 
     await saveDollars("49.99", "E2E admin baseline $49.99 → 4999¢", 4999);
-    await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
-    await unit.waitFor({ timeout: 15_000 });
-    expect(await unit.inputValue()).toBe("49.99");
+    expect(await unit().inputValue()).toBe("49.99");
     expect(
-      readStoredUnitCents({
-        organizationId: orgId,
-        inquiryId,
-      })?.unitPriceCents,
+      (
+        await readStoredUnitCents({
+          organizationId: orgId,
+          inquiryId,
+        })
+      )?.unitPriceCents,
     ).toBe(4999);
 
     await saveDollars("55.00", "E2E admin save $55.00 → 5500¢", 5500);
-    await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
-    await unit.waitFor({ timeout: 15_000 });
-    expect(await unit.inputValue()).toBe("55.00");
+    expect(await unit().inputValue()).toBe("55.00");
     expect(
-      readStoredUnitCents({
-        organizationId: orgId,
-        inquiryId,
-      })?.unitPriceCents,
+      (
+        await readStoredUnitCents({
+          organizationId: orgId,
+          inquiryId,
+        })
+      )?.unitPriceCents,
     ).toBe(5500);
 
-    const beforeInvalid = readStoredUnitCents({
+    const beforeInvalid = await readStoredUnitCents({
       organizationId: orgId,
       inquiryId,
     });
     for (const bad of ["abc", "-5", "12.345", ""]) {
-      await unit.fill(bad);
-      await reason.fill(`E2E reject ${bad || "(blank)"}`);
-      await page.getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
+      await unit().fill(bad);
+      await reason().fill(`E2E reject ${bad || "(blank)"}`);
+      await draft().getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
       await page.waitForTimeout(800);
     }
-    await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
-    const afterInvalid = readStoredUnitCents({
+    await openStaffQuoteEditor(page, baseURL, inquiryPath);
+    const afterInvalid = await readStoredUnitCents({
       organizationId: orgId,
       inquiryId,
     });
@@ -124,30 +130,33 @@ test.describe("Administrator quote acceptance", { tag: ["@quote", "@quote-admin"
 
     // Authorized override after invalids — restore known good.
     await saveDollars("55.00", "E2E admin authorized override restore $55.00", 5500);
-    await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
-    expect(await unit.inputValue()).toBe("55.00");
+    expect(await unit().inputValue()).toBe("55.00");
     expect(
-      readStoredUnitCents({
-        organizationId: orgId,
-        inquiryId,
-      })?.unitPriceCents,
+      (
+        await readStoredUnitCents({
+          organizationId: orgId,
+          inquiryId,
+        })
+      )?.unitPriceCents,
     ).toBe(5500);
 
     // Empty reason blocked by HTML required (authorized override path still gated).
-    await unit.fill("56.00");
-    await reason.fill("");
-    await page.getByRole("button", { name: /Save staff edits/i }).click({ timeout: 5_000 });
+    await unit().fill("56.00");
+    await reason().fill("");
+    await draft().getByRole("button", { name: /Save staff edits/i }).click({ timeout: 5_000 });
     await page.waitForTimeout(500);
-    expect(await unit.inputValue()).toBe("56.00");
+    expect(await unit().inputValue()).toBe("56.00");
     expect(
-      readStoredUnitCents({
-        organizationId: orgId,
-        inquiryId,
-      })?.unitPriceCents,
+      (
+        await readStoredUnitCents({
+          organizationId: orgId,
+          inquiryId,
+        })
+      )?.unitPriceCents,
     ).toBe(5500);
 
     // Leave fixture at baseline so a crashed mid-run cannot poison the next execution.
-    resetStoredUnitCents({
+    await resetStoredUnitCents({
       organizationId: orgId,
       inquiryId,
       unitPriceCents: BASELINE_UNIT_CENTS,

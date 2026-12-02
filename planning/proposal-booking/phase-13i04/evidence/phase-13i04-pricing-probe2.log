@@ -1,0 +1,75 @@
+◇ injected env (4) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+org fj3dnrys1y488tg00av6f8sx
+pack {
+  ok: false,
+  reason: 'not_found',
+  detail: 'No tenant WP-parity pricing pack or approved plugin baseline for this organization.',
+  packPath: null
+}
+phase-10g-wp-inquiry.json {
+  calc: {
+    status: 'ready',
+    summary: '1 date(s): main “2 hours bowling” at $95.00; 3 alternative(s); 3 staff warning(s). Pricing source: plugin-default estimate (not verified live pricing) (revision 889a29ae88d4).',
+    snapshot: {
+      dates: [Array],
+      valid: true,
+      status: 'Proposed internal recommendation — availability and eligibility require staff confirmation',
+      inquiry: [Object],
+      calculated_at: '2026-12-02T21:01:54.861Z',
+      rules_version: '2026-11-02',
+      engine_version: '3.5.0',
+      pricing_source: 'plugin_defaults',
+      organization_id: 'fj3dnrys1y488tg00av6f8sx',
+      pricing_revision: '889a29ae88d4',
+      snapshot_version: 1
+    },
+    missingKeys: [],
+    errorMessage: null,
+    rulesVersion: '2026-11-02',
+    engineVersion: '3.5.0',
+    pricingSource: 'plugin_defaults',
+    organizationId: 'fj3dnrys1y488tg00av6f8sx',
+    pricingRevision: '889a29ae88d4'
+  },
+  policy: {
+    canPreview: true,
+    canApprove: false,
+    canDeliver: false,
+    code: 'plugin_defaults_blocked',
+    message: 'Plugin-default pricing is a staff estimate only. Do not approve or send these totals to the customer.'
+  }
+}
+phase-13f-quote-admin-inquiry.json {
+  calc: {
+    status: 'ready',
+    summary: '1 date(s): main “2 hours bowling” at $102.00; 3 alternative(s); 3 staff warning(s). Pricing source: plugin-default estimate (not verified live pricing) (revision 889a29ae88d4).',
+    snapshot: {
+      dates: [Array],
+      valid: true,
+      status: 'Proposed internal recommendation — availability and eligibility require staff confirmation',
+      inquiry: [Object],
+      calculated_at: '2026-12-02T21:01:23.057Z',
+      rules_version: '2026-11-02',
+      engine_version: '3.5.0',
+      pricing_source: 'plugin_defaults',
+      organization_id: 'fj3dnrys1y488tg00av6f8sx',
+      pricing_revision: '889a29ae88d4',
+      snapshot_version: 1
+    },
+    missingKeys: [],
+    errorMessage: null,
+    rulesVersion: '2026-11-02',
+    engineVersion: '3.5.0',
+    pricingSource: 'plugin_defaults',
+    organizationId: 'fj3dnrys1y488tg00av6f8sx',
+    pricingRevision: '889a29ae88d4'
+  },
+  policy: {
+    canPreview: true,
+    canApprove: false,
+    canDeliver: false,
+    code: 'plugin_defaults_blocked',
+    message: 'Plugin-default pricing is a staff estimate only. Do not approve or send these totals to the customer.'
+  }
+}

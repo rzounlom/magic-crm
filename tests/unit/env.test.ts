@@ -142,21 +142,24 @@ describe("parseTestDatabaseEnv", () => {
   });
 
   it("rejects a test URL that matches development", () => {
+    const shared =
+      "postgresql://magiccrm:secret@ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech/neondb";
     const testEnv = parseTestDatabaseEnv({
       MAGICCRM_DATABASE_ROLE: "test",
-      DATABASE_URL: validPostgresUrl,
-      DIRECT_URL: validPostgresUrl,
+      DATABASE_URL: shared,
+      DIRECT_URL: shared,
     });
 
-    expect(() =>
-      assertTestDatabaseIsIsolated(testEnv, { DATABASE_URL: validPostgresUrl }),
-    ).toThrow(/must not match the development database/);
+    expect(() => assertTestDatabaseIsIsolated(testEnv, { DATABASE_URL: shared })).toThrow(
+      /must not match the development database/,
+    );
   });
 
   it("treats a pooled URL and a direct URL for the same database as one target", () => {
     const pooled =
-      "postgresql://magiccrm:super-secret-password@ep-example-pooler.c-11.us-east-1.aws.neon.tech/neondb?sslmode=require";
-    const direct = "postgresql://magiccrm:other-secret@ep-example.c-11.us-east-1.aws.neon.tech/neondb";
+      "postgresql://magiccrm:super-secret-password@ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech/neondb?sslmode=require";
+    const direct =
+      "postgresql://magiccrm:other-secret@ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech/neondb";
     const testEnv = parseTestDatabaseEnv({
       MAGICCRM_DATABASE_ROLE: "test",
       DATABASE_URL: pooled,
@@ -169,32 +172,51 @@ describe("parseTestDatabaseEnv", () => {
     } catch (error) {
       expect(error).toBeInstanceOf(EnvValidationError);
       expect(String(error)).toMatch(/must not match the development database/);
-      expect(String(error)).toContain("ep-example-pooler.c-11.us-east-1.aws.neon.tech/neondb");
+      expect(String(error)).toContain("ep-sparkling-bird-avsqbixx");
       expect(String(error)).not.toContain("super-secret-password");
       expect(String(error)).not.toContain("other-secret");
       expect(String(error)).not.toContain("postgresql://");
     }
   });
 
-  it("allows a different database endpoint that happens to share the database name", () => {
+  it("allows approved TEST against local DEV that shares only the database name pattern", () => {
     const testEnv = parseTestDatabaseEnv({
       MAGICCRM_DATABASE_ROLE: "test",
-      DATABASE_URL: "postgresql://magiccrm:secret@ep-test.c-11.us-east-1.aws.neon.tech/neondb",
-      DIRECT_URL: "postgresql://magiccrm:secret@ep-test.c-11.us-east-1.aws.neon.tech/neondb",
+      DATABASE_URL:
+        "postgresql://magiccrm:secret@ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech/neondb",
+      DIRECT_URL:
+        "postgresql://magiccrm:secret@ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech/neondb",
     });
     expect(() =>
       assertTestDatabaseIsIsolated(testEnv, {
-        DATABASE_URL: "postgresql://magiccrm:secret@ep-dev-pooler.c-11.us-east-1.aws.neon.tech/neondb",
-        DIRECT_URL: "postgresql://magiccrm:secret@ep-dev.c-11.us-east-1.aws.neon.tech/neondb",
+        DATABASE_URL: "postgresql://magiccrm:secret@127.0.0.1:54330/magiccrm_dev",
+        DIRECT_URL: "postgresql://magiccrm:secret@127.0.0.1:54330/magiccrm_dev",
       }),
     ).not.toThrow();
+  });
+
+  it("rejects Production endpoints for test or development URLs", () => {
+    const production =
+      "postgresql://magiccrm:secret@ep-bold-art-avjy5nt4.c-11.us-east-1.aws.neon.tech/neondb";
+    const testEnv = parseTestDatabaseEnv({
+      MAGICCRM_DATABASE_ROLE: "test",
+      DATABASE_URL: production,
+      DIRECT_URL: production,
+    });
+    expect(() =>
+      assertTestDatabaseIsIsolated(testEnv, {
+        DATABASE_URL: "postgresql://magiccrm:secret@127.0.0.1:54330/magiccrm_dev",
+      }),
+    ).toThrow(/protected Production endpoint/);
   });
 
   it("refuses to run when the development database cannot be identified", () => {
     const testEnv = parseTestDatabaseEnv({
       MAGICCRM_DATABASE_ROLE: "test",
-      DATABASE_URL: validPostgresUrl,
-      DIRECT_URL: validPostgresUrl,
+      DATABASE_URL:
+        "postgresql://magiccrm:secret@ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech/neondb",
+      DIRECT_URL:
+        "postgresql://magiccrm:secret@ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech/neondb",
     });
     expect(() => assertTestDatabaseIsIsolated(testEnv, {})).toThrow(/Development DATABASE_URL is required/);
   });

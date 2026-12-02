@@ -1,0 +1,48 @@
+
+Running 1 test using 1 worker
+
+(node:23004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin (10.5s)
+
+
+  1) [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 
+
+    Error: locator.waitFor: Error: strict mode violation: locator('input[name=\'lineUnitPriceDollars_0\']') resolved to 2 elements:
+        1) <input type="text" value="55.00" inputmode="decimal" aria-readonly="false" name="lineUnitPriceDollars_0" title="Enter dollars, for example 49.99" aria-label="Unit price in dollars for Bowling lane-hour" class="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm tabular-nums read-only:bg-muted/40"/> aka getByRole('textbox', { name: 'Unit price in dollars for Bowling lane-hour' })
+        2) <input type="text" value="55.00" inputmode="decimal" aria-readonly="false" name="lineUnitPriceDollars_0" title="Enter dollars, for example 49.99" aria-label="Unit price in dollars for Bowling lane-hour" class="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm tabular-nums read-only:bg-muted/40"/> aka locator('[id="_R_d5esnebnaitnlb_-quote-panel"]').getByLabel('Unit price in dollars for Bowling lane-hour')
+
+    Call log:
+      - waiting for locator('input[name=\'lineUnitPriceDollars_0\']') to be visible
+
+
+      85 |       // Hard navigation clears any stuck form-pending state from router.refresh().
+      86 |       await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
+    > 87 |       await unit().waitFor({ timeout: 15_000 });
+         |                    ^
+      88 |     }
+      89 |
+      90 |     await saveDollars("49.99", "E2E admin baseline $49.99 → 4999¢", 4999);
+        at saveDollars (/Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/quote-admin.acceptance.spec.ts:87:20)
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/quote-admin.acceptance.spec.ts:101:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 

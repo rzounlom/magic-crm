@@ -78,6 +78,28 @@ export async function expectNoServerErrorChrome(page: Page) {
   expect(body).not.toMatch(/This page couldn.?t load|application error|digest #|prisma/i);
 }
 
+/**
+ * Assert a single primary page marker. Soft-nav / HMR under `next dev` can briefly
+ * leave duplicate trees; prefer main-scoped uniqueness and one hard reload if needed.
+ */
+export async function expectUniquePageMarker(
+  page: Page,
+  selector: string,
+  options?: { reloadOnce?: boolean },
+) {
+  const main = page.locator("main.employee-shell-main");
+  const scoped = main.locator(selector);
+  await expect(scoped.first()).toBeVisible({ timeout: 15_000 });
+  let count = await scoped.count();
+  if (count > 1 && options?.reloadOnce !== false) {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(scoped.first()).toBeVisible({ timeout: 15_000 });
+    count = await scoped.count();
+  }
+  expect(count, `Expected a single ${selector} in main, found ${count}`).toBe(1);
+  await expect(scoped).toBeVisible();
+}
+
 export async function documentHasHorizontalOverflow(page: Page): Promise<boolean> {
   return page.evaluate(() => {
     const doc = document.documentElement;

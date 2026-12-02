@@ -1,0 +1,7 @@
+◇ injected env (4) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+COUNTS {"salesKnowledge":44,"attractions":13,"packages":15,"profiles":3,"locations":1,"resourceTypes":12}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":12,"totalMs":0,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":12,"totalMs":0,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":12,"totalMs":0,"selectedStart":"14:00"}
+RESULT {"inquiry":{"status":"AWAITING_CUSTOMER","humanHandoffReason":null},"planCount":3,"viewPlans":3,"inquiryId":"lu85ba5df473ulsu7iupj9p8"}

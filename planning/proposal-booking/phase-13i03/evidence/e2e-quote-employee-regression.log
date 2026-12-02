@@ -1,0 +1,597 @@
+
+Running 139 tests using 1 worker
+
+(node:74997) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    1 [setup-clerk] › tests/e2e/clerk.setup.ts:13:6 › clerk testing token + sign-in health (418ms)
+(node:75007) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    2 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate administrator (5.8s)
+  ✓    3 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate event_sales (5.4s)
+  ✓    4 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate front_desk (5.1s)
+(node:75121) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75172) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75177) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75389) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75394) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75614) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75838) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76037) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76042) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76238) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76250) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76250) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘    5 [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin (3.4m)
+(node:76416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘    6 [quote-event-sales] › tests/e2e/quote-event-sales.acceptance.spec.ts:28:7 › Event Sales quote acceptance › locked unit dollars, qty save, override FORBIDDEN, delivery gated @quote @quote-event-sales (5.4s)
+(node:76469) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    7 [quote-front-desk] › tests/e2e/quote-front-desk.acceptance.spec.ts:26:9 › Front Desk restricted inquiry access › direct inquiry URL cannot bypass permissions @quote @quote-front-desk @quote-restricted (4.6s)
+(node:76508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    8 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:28:9 › employee booking detail + schedule block navigation › Administrator: open booking detail and return to list @phase-12o @employee-bookings-nav (3.9s)
+  -    9 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:55:9 › employee booking detail + schedule block navigation › Front Desk: booking detail readable without create/cancel escalation @phase-12o @employee-bookings-nav
+  ✓   10 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:77:9 › employee booking detail + schedule block navigation › Administrator: schedule block opens detail dialog with HOLD/Booked distinction @phase-12o @employee-bookings-nav (4.9s)
+  -   11 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:152:9 › employee booking detail + schedule block navigation › Front Desk: schedule deep-link cannot open create dialog @phase-12o @employee-bookings-nav
+  ✓   12 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 375px @phase-12o @employee-bookings-nav (2.6s)
+  ✘   13 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav (2.3s)
+(node:76614) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   14 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 1440px @phase-12o @employee-bookings-nav (2.5s)
+  -   15 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:23:9 › employee bookings/schedule security acceptance › Front Desk: /app/bookings/new is denied server-side (not only hidden CTA) @phase-12m @employee-bookings-security
+  -   16 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:45:9 › employee bookings/schedule security acceptance › Event Sales: /app/bookings/new loads create surface when permitted @phase-12m @employee-bookings-security
+  ✓   17 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:64:9 › employee bookings/schedule security acceptance › Administrator: invalid schedule deep-links fail safe without writes @phase-12m @employee-bookings-security (2.9s)
+  -   18 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:97:9 › employee bookings/schedule security acceptance › Front Desk: schedule deep-link cannot escalate to create @phase-12m @employee-bookings-security
+  ✓   19 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:115:9 › employee bookings/schedule security acceptance › HOLD legend conveys meaning without relying on color alone @phase-12m @employee-bookings-security (2.0s)
+  ✓   20 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:134:9 › employee bookings/schedule security acceptance › Administrator booking filters remain keyboard reachable @phase-12m @employee-bookings-security (2.1s)
+  ✘   21 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:25:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings (2.1s)
+(node:76714) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   22 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:82:7 › employee bookings + master schedule UX › Event Sales: bookings + schedule reachable with create controls @phase-12l @employee-bookings
+  -   23 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:103:7 › employee bookings + master schedule UX › Front Desk: bookings + schedule view without create CTAs @phase-12l @employee-bookings
+  ✓   24 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:124:7 › employee bookings + master schedule UX › Home → Bookings → Schedule continuity (Administrator) @phase-12l @employee-bookings (3.0s)
+  ✘   25 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings (2.9s)
+(node:76771) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   26 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 430px @phase-12l @employee-bookings (3.0s)
+  ✓   27 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 768px @phase-12l @employee-bookings (3.0s)
+  ✘   28 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings (2.7s)
+(node:76837) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   29 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1440px @phase-12l @employee-bookings (3.0s)
+  ✓   30 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1920px @phase-12l @employee-bookings (2.9s)
+  ✓   31 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:179:7 › employee bookings + master schedule UX › schedule filters are keyboard-reachable @phase-12l @employee-bookings (2.2s)
+  ✓   32 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:32:7 › employee home → queue workflows › attention tiles deep-link to matching queue focus sections @phase-12j @employee-home (3.5s)
+  ✓   33 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:68:7 › employee home → queue workflows › Active and Archived inquiry views are reachable @phase-12j @employee-home (3.4s)
+  ✓   34 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:94:7 › employee home → queue workflows › queue card opens inquiry and back returns to queue @phase-12j @employee-home (4.5s)
+  -   35 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:133:9 › employee home — Event Sales attention access › Event Sales sees dashboard attention when inquiries are permitted @phase-12j @employee-home
+  ✓   36 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:148:9 › employee fixtures org guard › WP and LA fixtures stay on synthetic Test Center B @phase-12j @employee-home (2ms)
+  ✘   37 [employee-admin] › tests/e2e/employee-live-agent.spec.ts:20:7 › Live Agent inquiry employee workflow › READY TO BOOK wording, distinct HOLD vs confirm readiness (read-only) @phase-12j @employee-la (3.2s)
+(node:76989) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   38 [employee-admin] › tests/e2e/employee-live-agent.spec.ts:61:7 › Live Agent inquiry employee workflow › queue surfaces LA follow-up section when Active list is open @phase-12j @employee-la (4.0s)
+  ✓   39 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — administrator › sidebar shows only permitted destinations @phase-12j @employee-nav (2.1s)
+  ✓   40 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — administrator › permitted routes load without server error @phase-12j @employee-nav (7.4s)
+  -   41 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — administrator › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  ✓   42 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — administrator › home dashboard chrome is present @phase-12j @employee-nav (2.1s)
+  -   43 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — event_sales › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -   44 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — event_sales › permitted routes load without server error @phase-12j @employee-nav
+  -   45 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — event_sales › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -   46 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav
+  -   47 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — front_desk › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -   48 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — front_desk › permitted routes load without server error @phase-12j @employee-nav
+  -   49 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — front_desk › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -   50 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — front_desk › home dashboard chrome is present @phase-12j @employee-nav
+  ✓   51 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 375px @phase-12j @employee-responsive (2.7s)
+  ✓   52 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 430px @phase-12j @employee-responsive (2.6s)
+  ✓   53 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 768px @phase-12j @employee-responsive (2.7s)
+  ✓   54 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 1024px @phase-12j @employee-responsive (2.6s)
+  ✓   55 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 1440px @phase-12j @employee-responsive (2.7s)
+  ✓   56 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 1920px @phase-12j @employee-responsive (2.7s)
+  ✓   57 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:43:9 › employee responsive + accessibility smoke › mobile More sheet opens, closes, and restores focus @phase-12j @employee-responsive (1.9s)
+  ✓   58 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:57:9 › employee responsive + accessibility smoke › inquiry queue cards use 10px gap (gap-2.5) @phase-12j @employee-responsive (3.6s)
+  ✓   59 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:71:9 › employee responsive + accessibility smoke › inquiry tabs are keyboard-focusable with usable labels @phase-12j @employee-responsive (3.5s)
+  ✓   60 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:100:9 › employee responsive + accessibility smoke › console has no reproducible hydration mismatch on /app @phase-12j @employee-responsive (4.4s)
+  ✓   61 [employee-admin] › tests/e2e/employee-wp-workflow.spec.ts:24:7 › WordPress inquiry employee workflow › staff-review wording, tabs, and draft survival (no false READY TO BOOK) @phase-12j @employee-wp (5.5s)
+(node:77326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   62 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:28:9 › employee booking detail + schedule block navigation › Administrator: open booking detail and return to list @phase-12o @employee-bookings-nav
+  -   63 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:55:9 › employee booking detail + schedule block navigation › Front Desk: booking detail readable without create/cancel escalation @phase-12o @employee-bookings-nav
+  -   64 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:77:9 › employee booking detail + schedule block navigation › Administrator: schedule block opens detail dialog with HOLD/Booked distinction @phase-12o @employee-bookings-nav
+  -   65 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:152:9 › employee booking detail + schedule block navigation › Front Desk: schedule deep-link cannot open create dialog @phase-12o @employee-bookings-nav
+  -   66 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 375px @phase-12o @employee-bookings-nav
+  -   67 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav
+  -   68 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 1440px @phase-12o @employee-bookings-nav
+  -   69 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:23:9 › employee bookings/schedule security acceptance › Front Desk: /app/bookings/new is denied server-side (not only hidden CTA) @phase-12m @employee-bookings-security
+  ✓   70 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:45:9 › employee bookings/schedule security acceptance › Event Sales: /app/bookings/new loads create surface when permitted @phase-12m @employee-bookings-security (2.4s)
+  -   71 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:64:9 › employee bookings/schedule security acceptance › Administrator: invalid schedule deep-links fail safe without writes @phase-12m @employee-bookings-security
+  -   72 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:97:9 › employee bookings/schedule security acceptance › Front Desk: schedule deep-link cannot escalate to create @phase-12m @employee-bookings-security
+  -   73 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:115:9 › employee bookings/schedule security acceptance › HOLD legend conveys meaning without relying on color alone @phase-12m @employee-bookings-security
+  -   74 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:134:9 › employee bookings/schedule security acceptance › Administrator booking filters remain keyboard reachable @phase-12m @employee-bookings-security
+  -   75 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:25:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings
+  ✓   76 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:82:7 › employee bookings + master schedule UX › Event Sales: bookings + schedule reachable with create controls @phase-12l @employee-bookings (2.9s)
+  -   77 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:103:7 › employee bookings + master schedule UX › Front Desk: bookings + schedule view without create CTAs @phase-12l @employee-bookings
+  -   78 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:124:7 › employee bookings + master schedule UX › Home → Bookings → Schedule continuity (Administrator) @phase-12l @employee-bookings
+  -   79 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings
+  -   80 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 430px @phase-12l @employee-bookings
+  -   81 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 768px @phase-12l @employee-bookings
+  -   82 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings
+  -   83 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1440px @phase-12l @employee-bookings
+  -   84 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1920px @phase-12l @employee-bookings
+  -   85 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:179:7 › employee bookings + master schedule UX › schedule filters are keyboard-reachable @phase-12l @employee-bookings
+  -   86 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:32:7 › employee home → queue workflows › attention tiles deep-link to matching queue focus sections @phase-12j @employee-home
+  -   87 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:68:7 › employee home → queue workflows › Active and Archived inquiry views are reachable @phase-12j @employee-home
+  -   88 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:94:7 › employee home → queue workflows › queue card opens inquiry and back returns to queue @phase-12j @employee-home
+  ✓   89 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:133:9 › employee home — Event Sales attention access › Event Sales sees dashboard attention when inquiries are permitted @phase-12j @employee-home (1.5s)
+  ✓   90 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:148:9 › employee fixtures org guard › WP and LA fixtures stay on synthetic Test Center B @phase-12j @employee-home (2ms)
+  -   91 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — administrator › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -   92 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — administrator › permitted routes load without server error @phase-12j @employee-nav
+  -   93 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — administrator › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -   94 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — administrator › home dashboard chrome is present @phase-12j @employee-nav
+  ✓   95 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — event_sales › sidebar shows only permitted destinations @phase-12j @employee-nav (2.2s)
+  ✓   96 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — event_sales › permitted routes load without server error @phase-12j @employee-nav (4.6s)
+  ✓   97 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — event_sales › denied direct URLs cannot bypass permissions @phase-12j @employee-nav (3.8s)
+  ✘   98 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav (2.0s)
+(node:77592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   99 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — front_desk › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -  100 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — front_desk › permitted routes load without server error @phase-12j @employee-nav
+  -  101 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — front_desk › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -  102 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — front_desk › home dashboard chrome is present @phase-12j @employee-nav
+  ✓  103 [employee-event-sales] › tests/e2e/employee-wp-workflow.spec.ts:24:7 › WordPress inquiry employee workflow › staff-review wording, tabs, and draft survival (no false READY TO BOOK) @phase-12j @employee-wp (5.9s)
+(node:77638) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  104 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:28:9 › employee booking detail + schedule block navigation › Administrator: open booking detail and return to list @phase-12o @employee-bookings-nav
+  ✓  105 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:55:9 › employee booking detail + schedule block navigation › Front Desk: booking detail readable without create/cancel escalation @phase-12o @employee-bookings-nav (2.8s)
+  -  106 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:77:9 › employee booking detail + schedule block navigation › Administrator: schedule block opens detail dialog with HOLD/Booked distinction @phase-12o @employee-bookings-nav
+  ✓  107 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:152:9 › employee booking detail + schedule block navigation › Front Desk: schedule deep-link cannot open create dialog @phase-12o @employee-bookings-nav (1.9s)
+  -  108 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 375px @phase-12o @employee-bookings-nav
+  -  109 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav
+  -  110 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 1440px @phase-12o @employee-bookings-nav
+  ✓  111 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:23:9 › employee bookings/schedule security acceptance › Front Desk: /app/bookings/new is denied server-side (not only hidden CTA) @phase-12m @employee-bookings-security (1.7s)
+  -  112 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:45:9 › employee bookings/schedule security acceptance › Event Sales: /app/bookings/new loads create surface when permitted @phase-12m @employee-bookings-security
+  -  113 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:64:9 › employee bookings/schedule security acceptance › Administrator: invalid schedule deep-links fail safe without writes @phase-12m @employee-bookings-security
+  ✓  114 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:97:9 › employee bookings/schedule security acceptance › Front Desk: schedule deep-link cannot escalate to create @phase-12m @employee-bookings-security (2.1s)
+  -  115 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:115:9 › employee bookings/schedule security acceptance › HOLD legend conveys meaning without relying on color alone @phase-12m @employee-bookings-security
+  -  116 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:134:9 › employee bookings/schedule security acceptance › Administrator booking filters remain keyboard reachable @phase-12m @employee-bookings-security
+  -  117 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:25:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings
+  -  118 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:82:7 › employee bookings + master schedule UX › Event Sales: bookings + schedule reachable with create controls @phase-12l @employee-bookings
+  ✓  119 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:103:7 › employee bookings + master schedule UX › Front Desk: bookings + schedule view without create CTAs @phase-12l @employee-bookings (2.8s)
+  -  120 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:124:7 › employee bookings + master schedule UX › Home → Bookings → Schedule continuity (Administrator) @phase-12l @employee-bookings
+  -  121 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings
+  -  122 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 430px @phase-12l @employee-bookings
+  -  123 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 768px @phase-12l @employee-bookings
+  -  124 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings
+  -  125 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1440px @phase-12l @employee-bookings
+  -  126 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1920px @phase-12l @employee-bookings
+  -  127 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:179:7 › employee bookings + master schedule UX › schedule filters are keyboard-reachable @phase-12l @employee-bookings
+  -  128 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — administrator › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -  129 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — administrator › permitted routes load without server error @phase-12j @employee-nav
+  -  130 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — administrator › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -  131 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — administrator › home dashboard chrome is present @phase-12j @employee-nav
+  -  132 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — event_sales › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -  133 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — event_sales › permitted routes load without server error @phase-12j @employee-nav
+  -  134 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — event_sales › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -  135 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav
+  ✓  136 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:38:9 › employee nav — front_desk › sidebar shows only permitted destinations @phase-12j @employee-nav (2.0s)
+  ✓  137 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:54:9 › employee nav — front_desk › permitted routes load without server error @phase-12j @employee-nav (2.7s)
+  ✓  138 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:66:9 › employee nav — front_desk › denied direct URLs cannot bypass permissions @phase-12j @employee-nav (4.3s)
+  ✓  139 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — front_desk › home dashboard chrome is present @phase-12j @employee-nav (1.7s)
+
+
+  1) [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 
+
+    Test timeout of 90000ms exceeded.
+
+    Tearing down "context" exceeded the test timeout of 90000ms.
+
+    Error: locator.fill: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for locator('input[name=\'lineUnitPriceDollars_0\']')
+        - locator resolved to <input type="text" value="55.00" inputmode="decimal" aria-readonly="false" name="lineUnitPriceDollars_0" title="Enter dollars, for example 49.99" aria-label="Unit price in dollars for Bowling lane-hour" class="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm tabular-nums read-only:bg-muted/40"/>
+        - fill("abc")
+      - attempting fill action
+        - waiting for element to be visible, enabled and editable
+
+
+      111 |     });
+      112 |     for (const bad of ["abc", "-5", "12.345", ""]) {
+    > 113 |       await unit.fill(bad);
+          |                  ^
+      114 |       await reason.fill(`E2E reject ${bad || "(blank)"}`);
+      115 |       await page.getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
+      116 |       await page.waitForTimeout(800);
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/quote-admin.acceptance.spec.ts:113:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [quote-event-sales] › tests/e2e/quote-event-sales.acceptance.spec.ts:28:7 › Event Sales quote acceptance › locked unit dollars, qty save, override FORBIDDEN, delivery gated @quote @quote-event-sales 
+
+    Error: expect(received).toMatch(expected)
+
+    Expected pattern: /Unit price \(\$\)/i
+    Received string:  "M
+    MagicCRM·
+    PRIMARY·
+    Home
+    Inquiries
+    Bookings
+    Schedule·
+    TOOLS·
+    Sales knowledge·
+    MagicCRM Test Center B·
+    Main Floor·
+    9+
+    MagicCRM Test Center B
+    Back to inquiries·
+    Event inquiry — staff review required·
+    MagicCRM QA·
+    Corporate or Team Event · Jan 6, 2027 at 2:00 PM · 10 adults · 0 children (10 total) · 2 hours·
+    Phase10G Synthetic · (555) 555-0100 · phase10g+c6f9634d-098c-4cb5-86db-d4c4d0733f0a@example.test·
+    Contact customer manually·
+    Event inquiry — staff review required·
+    Submitted through the public event request form. No public package, booking, or payment was created.·
+    Archive Inquiry·
+    Next step·
+    Public event request submitted for staff review. No public package was published.·
+    Estimate
+    $95
+    Availability
+    Not validated
+    Quote
+    No staff draft
+    Delivery
+    Unavailable·
+    See Staff quote for the delivery restriction. Internal approval does not email the customer.·
+    Overview
+    Proposals
+    Staff quote
+    Recommendations
+    Activity & notes
+    Staff quote·
+    Prepare an internal working quote, check availability, then approve for staff records. Approval does not email the customer.·
+    Create staff quote draft·
+    Customer quote delivery unavailable·
+    Customer quote delivery is unavailable until live pricing is verified. You can prepare and approve an internal quote, but approval does not send it.·
+    No staff quote draft yet. Create one from the private calculation when you are ready to edit pricing."
+
+      51 |     expect(body).toMatch(/Event inquiry — staff review required/i);
+      52 |     expect(body).not.toMatch(/READY TO BOOK/i);
+    > 53 |     expect(body).toMatch(/Unit price \(\$\)/i);
+         |                  ^
+      54 |     expect(body).toMatch(/delivery unavailable|Customer email delivery/i);
+      55 |
+      56 |     const unit = page.locator("input[name='lineUnitPriceDollars_0']");
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/quote-event-sales.acceptance.spec.ts:53:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/do not occupy the schedule until confirmed/i)
+    Expected: visible
+    Error: strict mode violation: getByText(/do not occupy the schedule until confirmed/i) resolved to 2 elements:
+        1) <p class="mt-1 text-sm text-foreground/70">Booking requests awaiting staff confirmation. The…</p> aka getByRole('main').getByText('Booking requests awaiting')
+        2) <p class="mt-1 text-sm text-foreground/70">Booking requests awaiting staff confirmation. The…</p> aka getByText('Booking requests awaiting').nth(1)
+
+    Call log:
+      - Expect "toBeVisible" getByText(/do not occupy the schedule until confirmed/i) with timeout 10000ms
+      - waiting for getByText(/do not occupy the schedule until confirmed/i)
+        2 × locator resolved to <p class="mt-1 text-sm text-foreground/70">Booking requests awaiting staff confirmation. The…</p>
+          - unexpected value "hidden"
+
+
+      179 |         await page.goto("/app/schedule", { waitUntil: "domcontentloaded" });
+      180 |         expect(await documentHasHorizontalOverflow(page)).toBe(false);
+    > 181 |         await expect(page.getByText(/do not occupy the schedule until confirmed/i)).toBeVisible();
+          |                                                                                     ^
+      182 |
+      183 |         await page.goto("/app/bookings", { waitUntil: "domcontentloaded" });
+      184 |         expect(await documentHasHorizontalOverflow(page)).toBe(false);
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/employee-booking-schedule-nav.spec.ts:181:85
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/employee-booking-schedule--0abe1-opy-remains-usable-at-768px-employee-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/employee-booking-schedule--0abe1-opy-remains-usable-at-768px-employee-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/employee-booking-schedule--0abe1-opy-remains-usable-at-768px-employee-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/employee-booking-schedule--0abe1-opy-remains-usable-at-768px-employee-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/employee-booking-schedule--0abe1-opy-remains-usable-at-768px-employee-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:25:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[data-bookings-list]')
+    Expected: visible
+    Error: strict mode violation: locator('[data-bookings-list]') resolved to 2 elements:
+        1) <div class="mt-8" data-bookings-list="true">…</div> aka getByRole('main').getByText('SearchSearchNew BookingPending confirmationUpcomingTodayThis WeekPastMagicCRM')
+        2) <div class="mt-8" data-bookings-list="true">…</div> aka getByText('SearchSearchNew BookingPending confirmationUpcomingTodayThis WeekPastMagicCRM').nth(1)
+
+    Call log:
+      - Expect "toBeVisible" locator('[data-bookings-list]') with timeout 10000ms
+      - waiting for locator('[data-bookings-list]')
+
+
+      38 |     await expectNoServerErrorChrome(page);
+      39 |     await expect(page.getByRole("heading", { name: /^Bookings$/i })).toBeVisible();
+    > 40 |     await expect(page.locator("[data-bookings-list]")).toBeVisible();
+         |                                                        ^
+      41 |     const filters = page.getByRole("navigation", { name: /Booking filters/i });
+      42 |     await expect(filters.getByRole("link", { name: /Upcoming/i })).toBeVisible();
+      43 |     await expect(filters.getByRole("link", { name: /Pending confirmation/i })).toBeVisible();
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/employee-bookings-schedule.spec.ts:40:56
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-3b090-dule-HOLD-Booked-separation-employee-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-3b090-dule-HOLD-Booked-separation-employee-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/employee-bookings-schedule-3b090-dule-HOLD-Booked-separation-employee-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-3b090-dule-HOLD-Booked-separation-employee-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/employee-bookings-schedule-3b090-dule-HOLD-Booked-separation-employee-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[data-master-schedule-board]')
+    Expected: visible
+    Error: strict mode violation: locator('[data-master-schedule-board]') resolved to 2 elements:
+        1) <div class="mt-6" data-master-schedule-board="true">…</div> aka getByRole('main').getByText('All resourcesBowling LaneLaser ArenaParty RoomHoldsBooked+ Create EventHOLD —')
+        2) <div class="mt-6" data-master-schedule-board="true">…</div> aka getByText('All resourcesBowling LaneLaser ArenaParty RoomHoldsBooked+ Create EventHOLD —').nth(1)
+
+    Call log:
+      - Expect "toBeVisible" locator('[data-master-schedule-board]') with timeout 10000ms
+      - waiting for locator('[data-master-schedule-board]')
+        - locator resolved to <div class="mt-6" data-master-schedule-board="true">…</div>
+        - unexpected value "hidden"
+
+
+      172 |       } else {
+      173 |         // Mobile uses list when events exist; empty day still shows EmptyState without overflow.
+    > 174 |         await expect(page.locator("[data-master-schedule-board]")).toBeVisible();
+          |                                                                    ^
+      175 |       }
+      176 |     });
+      177 |   }
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/employee-bookings-schedule.spec.ts:174:68
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-df38d--bookings-schedule-at-375px-employee-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-df38d--bookings-schedule-at-375px-employee-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/employee-bookings-schedule-df38d--bookings-schedule-at-375px-employee-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-df38d--bookings-schedule-at-375px-employee-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/employee-bookings-schedule-df38d--bookings-schedule-at-375px-employee-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[data-schedule-timeline]')
+    Expected: visible
+    Error: strict mode violation: locator('[data-schedule-timeline]') resolved to 2 elements:
+        1) <div data-schedule-timeline="true" class="public-scroll schedule-timeline-scroll mt-2 hidden max-w-full overflow-x-auto md:block">…</div> aka locator('div').filter({ hasText: '8:00 AM8:30 AM9:00 AM9:30' }).nth(3)
+        2) <div data-schedule-timeline="true" class="public-scroll schedule-timeline-scroll mt-2 hidden max-w-full overflow-x-auto md:block">…</div> aka locator('[id="S:0"] > .w-full > .mt-6 > .public-scroll')
+
+    Call log:
+      - Expect "toBeVisible" locator('[data-schedule-timeline]') with timeout 10000ms
+      - waiting for locator('[data-schedule-timeline]')
+        - locator resolved to <div data-schedule-timeline="true" class="public-scroll schedule-timeline-scroll mt-2 hidden max-w-full overflow-x-auto md:block">…</div>
+        - unexpected value "hidden"
+
+
+      168 |         const timeline = page.locator("[data-schedule-timeline]");
+      169 |         if ((await timeline.count()) > 0) {
+    > 170 |           await expect(timeline).toBeVisible();
+          |                                  ^
+      171 |         }
+      172 |       } else {
+      173 |         // Mobile uses list when events exist; empty day still shows EmptyState without overflow.
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/employee-bookings-schedule.spec.ts:170:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-2f17c-bookings-schedule-at-1024px-employee-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-2f17c-bookings-schedule-at-1024px-employee-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/employee-bookings-schedule-2f17c-bookings-schedule-at-1024px-employee-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/employee-bookings-schedule-2f17c-bookings-schedule-at-1024px-employee-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/employee-bookings-schedule-2f17c-bookings-schedule-at-1024px-employee-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [employee-admin] › tests/e2e/employee-live-agent.spec.ts:20:7 › Live Agent inquiry employee workflow › READY TO BOOK wording, distinct HOLD vs confirm readiness (read-only) @phase-12j @employee-la 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      34 |     const hasCustomerSelection = /Original customer selection|customer selection/i.test(body);
+      35 |     const hasBookingCoach = (await page.getByRole("region", { name: /Booking coach/i }).count()) > 0;
+    > 36 |     expect(hasReadyBanner || (hasCustomerSelection && hasBookingCoach)).toBeTruthy();
+         |                                                                         ^
+      37 |
+      38 |     const hold = page.locator("#hold-readiness");
+      39 |     const confirm = page.locator("#confirmation-readiness");
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/employee-live-agent.spec.ts:36:73
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/employee-live-agent-Live-A-cc12c-onfirm-readiness-read-only--employee-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/employee-live-agent-Live-A-cc12c-onfirm-readiness-read-only--employee-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/employee-live-agent-Live-A-cc12c-onfirm-readiness-read-only--employee-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/employee-live-agent-Live-A-cc12c-onfirm-readiness-read-only--employee-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/employee-live-agent-Live-A-cc12c-onfirm-readiness-read-only--employee-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[data-employee-dashboard]')
+    Expected: visible
+    Error: strict mode violation: locator('[data-employee-dashboard]') resolved to 2 elements:
+        1) <section data-employee-dashboard="true" class="mx-auto w-full min-w-0 max-w-5xl">…</section> aka getByRole('main').getByText('Good afternoon, E2EWednesday, Dec 2·MagicCRM Test Center B·Main FloorNeeds')
+        2) <section data-employee-dashboard="true" class="mx-auto w-full min-w-0 max-w-5xl">…</section> aka getByText('Good afternoon, E2EWednesday, Dec 2·MagicCRM Test Center B·Main FloorNeeds').nth(1)
+
+    Call log:
+      - Expect "toBeVisible" locator('[data-employee-dashboard]') with timeout 10000ms
+      - waiting for locator('[data-employee-dashboard]')
+        2 × locator resolved to <section data-employee-dashboard="true" class="mx-auto w-full min-w-0 max-w-5xl">…</section>
+          - unexpected value "hidden"
+
+
+      81 |       await ensureTestCenterB(page);
+      82 |       await gotoAppHome(page);
+    > 83 |       await expect(page.locator("[data-employee-dashboard]")).toBeVisible();
+         |                                                               ^
+      84 |       await expect(page.locator("[data-employee-context]").first()).toBeVisible();
+      85 |     });
+      86 |   });
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/employee-nav.by-role.spec.ts:83:63
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/employee-nav.by-role-emplo-2fac4-dashboard-chrome-is-present-employee-event-sales/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/employee-nav.by-role-emplo-2fac4-dashboard-chrome-is-present-employee-event-sales/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/employee-nav.by-role-emplo-2fac4-dashboard-chrome-is-present-employee-event-sales/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/employee-nav.by-role-emplo-2fac4-dashboard-chrome-is-present-employee-event-sales/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/employee-nav.by-role-emplo-2fac4-dashboard-chrome-is-present-employee-event-sales/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8 failed
+    [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 
+    [quote-event-sales] › tests/e2e/quote-event-sales.acceptance.spec.ts:28:7 › Event Sales quote acceptance › locked unit dollars, qty save, override FORBIDDEN, delivery gated @quote @quote-event-sales 
+    [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav 
+    [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:25:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings 
+    [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings 
+    [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:149:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings 
+    [employee-admin] › tests/e2e/employee-live-agent.spec.ts:20:7 › Live Agent inquiry employee workflow › READY TO BOOK wording, distinct HOLD vs confirm readiness (read-only) @phase-12j @employee-la 
+    [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:80:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav 
+  77 skipped
+  54 passed (7.2m)

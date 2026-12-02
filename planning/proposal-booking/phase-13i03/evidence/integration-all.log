@@ -1,0 +1,174 @@
+$ node scripts/run-integration-tests.mjs
+◇ injected env (4) from .env.test // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (9) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ◈ secrets for agents [www.dotenvx.com]
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=127.0.0.1 database=magiccrm_dev
+
+ RUN  v4.1.11 /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm
+
+stdout | tests/integration/wp-financial-lifecycle-e2e.test.ts > WP financial lifecycle E2E (Phase 9C) > keeps Event Sales able to approve while Administrators alone override unit prices
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_wp_fin_perms_e59000bc-7ca2-4da5-932f-dd47ec16af21"}
+
+stdout | tests/integration/wp-financial-lifecycle-e2e.test.ts > WP financial lifecycle E2E (Phase 9C) > keeps Event Sales able to approve while Administrators alone override unit prices
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_wp_fin_perms_e59000bc-7ca2-4da5-932f-dd47ec16af21"}
+
+stdout | tests/integration/wp-financial-lifecycle-e2e.test.ts > WP financial lifecycle E2E (Phase 9C) > keeps Event Sales able to approve while Administrators alone override unit prices
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_wp_fin_perms_e59000bc-7ca2-4da5-932f-dd47ec16af21"}
+
+stdout | tests/integration/wp-financial-lifecycle-e2e.test.ts > WP financial lifecycle E2E (Phase 9C) > keeps Event Sales able to approve while Administrators alone override unit prices
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/wp-financial-lifecycle-e2e.test.ts > WP financial lifecycle E2E (Phase 9C) > keeps Event Sales able to approve while Administrators alone override unit prices
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (9) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/integration/wp-financial-lifecycle-e2e.test.ts
+◇ injected env (4) from .env.test // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (9) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=127.0.0.1 database=magiccrm_dev
+◇ injected env (4) from .env.test // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (9) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/integration/wp-financial-lifecycle-e2e.test.ts
+[magiccrm] test database ping ok; running stale invitation cleanup
+◇ injected env (4) from .env.test // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (9) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/integration/wp-financial-lifecycle-e2e.test.ts
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (9) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ❯ tests/integration/wp-financial-lifecycle-e2e.test.ts (2 tests | 1 failed) 52452ms
+     × keeps Event Sales able to approve while Administrators alone override unit prices 32580ms
+stdout | tests/integration/catalog-resource-allocation.test.ts
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (9) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=127.0.0.1 database=magiccrm_dev
+◇ injected env (4) from .env.test // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (9) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stderr | tests/integration/catalog-resource-allocation.test.ts
+ErrorEvent {
+  type: 'error',
+  defaultPrevented: false,
+  cancelable: false,
+  timeStamp: 10995.873861
+}
+
+ ❯ tests/integration/catalog-resource-allocation.test.ts (0 test)
+stdout | tests/integration/catalog-tenant-isolation.test.ts
+◇ injected env (4) from .env.test // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (9) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=127.0.0.1 database=magiccrm_dev
+◇ injected env (4) from .env.test // tip: ⌘ enable debugging { debug: true }
+◇ injected env (9) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stderr | tests/integration/catalog-tenant-isolation.test.ts
+ErrorEvent {
+  type: 'error',
+  defaultPrevented: false,
+  cancelable: false,
+  timeStamp: 10963.993723
+}
+
+ ❯ tests/integration/catalog-tenant-isolation.test.ts (0 test)
+stdout | tests/integration/catalog-composition.test.ts
+◇ injected env (4) from .env.test // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (9) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env.local // tip: ◈ secrets for agents [www.dotenvx.com]
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=127.0.0.1 database=magiccrm_dev
+◇ injected env (4) from .env.test // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (9) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+
+stderr | tests/integration/catalog-composition.test.ts
+ErrorEvent {
+  type: 'error',
+  defaultPrevented: false,
+  cancelable: false,
+  timeStamp: 10975.13349
+}
+
+ ❯ tests/integration/catalog-composition.test.ts (0 test)
+stdout | tests/integration/inquiries-ai.test.ts
+◇ injected env (4) from .env.test // tip: ⌘ enable debugging { debug: true }
+◇ injected env (9) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=127.0.0.1 database=magiccrm_dev
+◇ injected env (4) from .env.test // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (9) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+
+stderr | tests/integration/inquiries-ai.test.ts
+ErrorEvent {
+  type: 'error',
+  defaultPrevented: false,
+  cancelable: false,
+  timeStamp: 10975.810546
+}
+
+ ❯ tests/integration/inquiries-ai.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/catalog-composition.test.ts [ tests/integration/catalog-composition.test.ts ]
+ FAIL  tests/integration/catalog-resource-allocation.test.ts [ tests/integration/catalog-resource-allocation.test.ts ]
+ FAIL  tests/integration/catalog-tenant-isolation.test.ts [ tests/integration/catalog-tenant-isolation.test.ts ]
+ FAIL  tests/integration/inquiries-ai.test.ts [ tests/integration/inquiries-ai.test.ts ]
+Error: process.exit unexpectedly called with "1"
+ ❯ tests/integration/setup.ts:58:11
+     56|   console.error(error instanceof Error ? error.message : error);
+     57|   // setupFiles are not bound by hookTimeout; exit so a hung Prisma so…
+     58|   process.exit(1);
+       |           ^
+     59| }
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/wp-financial-lifecycle-e2e.test.ts > WP financial lifecycle E2E (Phase 9C) > keeps Event Sales able to approve while Administrators alone override unit prices
+Unknown Error: Received network error or non-101 status code.
+ ❯ node_modules/.pnpm/@neondatabase+serverless@1.1.0/node_modules/@neondatabase/serverless/index.mjs:1087:33
+ ❯ PrismaNeonAdapter.performIO node_modules/.pnpm/@prisma+adapter-neon@7.10.0/node_modules/@prisma/adapter-neon/dist/index.mjs:531:22
+ ❯ PrismaNeonAdapter.queryRaw node_modules/.pnpm/@prisma+adapter-neon@7.10.0/node_modules/@prisma/adapter-neon/dist/index.mjs:492:30
+ ❯ node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client-engine-runtime/src/interpreter/query-interpreter.ts:200:27
+ ❯ e.interpretNode node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client-engine-runtime/src/interpreter/query-interpreter.ts:304:40
+ ❯ e.interpretNode node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client-engine-runtime/src/interpreter/query-interpreter.ts:149:28
+ ❯ node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client-engine-runtime/src/interpreter/query-interpreter.ts:261:27
+ ❯ e.interpretNode node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client-engine-runtime/src/interpreter/query-interpreter.ts:258:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/integration/wp-financial-lifecycle-e2e.test.ts > WP financial lifecycle E2E (Phase 9C) > keeps Event Sales able to approve while Administrators alone override unit prices
+Unknown Error: Received network error or non-101 status code.
+ ❯ node_modules/.pnpm/@neondatabase+serverless@1.1.0/node_modules/@neondatabase/serverless/index.mjs:1087:33
+ ❯ PrismaNeonAdapter.performIO node_modules/.pnpm/@prisma+adapter-neon@7.10.0/node_modules/@prisma/adapter-neon/dist/index.mjs:531:22
+ ❯ PrismaNeonAdapter.executeRaw node_modules/.pnpm/@prisma+adapter-neon@7.10.0/node_modules/@prisma/adapter-neon/dist/index.mjs:520:13
+ ❯ node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client-engine-runtime/src/interpreter/query-interpreter.ts:180:19
+ ❯ e.run node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client-engine-runtime/src/interpreter/query-interpreter.ts:115:39
+ ❯ execute node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client/src/runtime/core/engines/client/LocalExecutor.ts:81:11
+ ❯ yr.request node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client/src/runtime/core/engines/client/ClientEngine.ts:510:21
+ ❯ Object.singleLoader node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client/src/runtime/RequestHandler.ts:113:25
+ ❯ vn.request node_modules/.pnpm/@prisma+client@7.10.0_prisma@7.10.0_@types+react-dom@19.2.5_@types+react@19.2.18__@type_cce07eb90da4be2a30a38e203f56ad16/node_modules/@prisma/client/src/runtime/RequestHandler.ts:150:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+
+ Test Files  5 failed | 48 passed (53)
+      Tests  1 failed | 267 passed (268)
+   Start at  12:15:21
+   Duration  1502.87s (transform 2.51s, setup 30.26s, import 9.78s, tests 1408.71s, environment 7ms)
+
+[ELIFECYCLE] Command failed with exit code 1.

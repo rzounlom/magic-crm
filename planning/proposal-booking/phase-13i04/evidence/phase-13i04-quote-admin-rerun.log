@@ -1,0 +1,32 @@
+
+Running 1 test using 1 worker
+
+(node:15307) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin (4.1m)
+
+
+  1) [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 
+
+    Test timeout of 240000ms exceeded.
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 

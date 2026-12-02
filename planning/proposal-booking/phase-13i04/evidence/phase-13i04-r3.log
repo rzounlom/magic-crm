@@ -1,0 +1,15 @@
+◇ injected env (4) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":10,"totalMs":1,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":10,"totalMs":0,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":10,"totalMs":0,"selectedStart":"14:00"}
+{
+  "ok": true,
+  "outPath": "playwright/.fixtures/staff-inquiry.json",
+  "organizationSlug": "magiccrm-test-center-b",
+  "inquiryId": "ljkgzjv8q0t1thfnl1m8ucr8",
+  "planCount": 3,
+  "selectedPlanId": "mun15o8zu1iy49qruh6eifyt",
+  "inquiryPath": "/app/inquiries/ljkgzjv8q0t1thfnl1m8ucr8",
+  "exportHint": "export PLAYWRIGHT_STAFF_INQUIRY_FIXTURE=\"$PWD/playwright/.fixtures/staff-inquiry.json\""
+}

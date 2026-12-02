@@ -1,0 +1,153 @@
+
+Running 135 tests using 1 worker
+
+(node:25338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    1 [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin (18.9s)
+(node:25489) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    2 [quote-event-sales] › tests/e2e/quote-event-sales.acceptance.spec.ts:29:7 › Event Sales quote acceptance › locked unit dollars, qty save, override FORBIDDEN, delivery gated @quote @quote-event-sales (44.1s)
+(node:25771) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    3 [quote-front-desk] › tests/e2e/quote-front-desk.acceptance.spec.ts:26:9 › Front Desk restricted inquiry access › direct inquiry URL cannot bypass permissions @quote @quote-front-desk @quote-restricted (4.2s)
+(node:25806) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    4 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:29:9 › employee booking detail + schedule block navigation › Administrator: open booking detail and return to list @phase-12o @employee-bookings-nav (2.1s)
+  -    5 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:56:9 › employee booking detail + schedule block navigation › Front Desk: booking detail readable without create/cancel escalation @phase-12o @employee-bookings-nav
+  ✓    6 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:78:9 › employee booking detail + schedule block navigation › Administrator: schedule block opens detail dialog with HOLD/Booked distinction @phase-12o @employee-bookings-nav (4.2s)
+  -    7 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:153:9 › employee booking detail + schedule block navigation › Front Desk: schedule deep-link cannot open create dialog @phase-12o @employee-bookings-nav
+  ✓    8 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 375px @phase-12o @employee-bookings-nav (2.6s)
+  ✓    9 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav (2.4s)
+  ✓   10 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 1440px @phase-12o @employee-bookings-nav (2.3s)
+  -   11 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:23:9 › employee bookings/schedule security acceptance › Front Desk: /app/bookings/new is denied server-side (not only hidden CTA) @phase-12m @employee-bookings-security
+  -   12 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:45:9 › employee bookings/schedule security acceptance › Event Sales: /app/bookings/new loads create surface when permitted @phase-12m @employee-bookings-security
+  ✓   13 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:64:9 › employee bookings/schedule security acceptance › Administrator: invalid schedule deep-links fail safe without writes @phase-12m @employee-bookings-security (2.7s)
+  -   14 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:97:9 › employee bookings/schedule security acceptance › Front Desk: schedule deep-link cannot escalate to create @phase-12m @employee-bookings-security
+  ✓   15 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:115:9 › employee bookings/schedule security acceptance › HOLD legend conveys meaning without relying on color alone @phase-12m @employee-bookings-security (2.1s)
+  ✓   16 [employee-admin] › tests/e2e/employee-bookings-schedule-security.spec.ts:134:9 › employee bookings/schedule security acceptance › Administrator booking filters remain keyboard reachable @phase-12m @employee-bookings-security (1.6s)
+  ✓   17 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:26:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings (4.5s)
+  -   18 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:83:7 › employee bookings + master schedule UX › Event Sales: bookings + schedule reachable with create controls @phase-12l @employee-bookings
+  -   19 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:104:7 › employee bookings + master schedule UX › Front Desk: bookings + schedule view without create CTAs @phase-12l @employee-bookings
+  ✓   20 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:125:7 › employee bookings + master schedule UX › Home → Bookings → Schedule continuity (Administrator) @phase-12l @employee-bookings (2.6s)
+  ✓   21 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings (2.6s)
+  ✓   22 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 430px @phase-12l @employee-bookings (2.5s)
+  ✓   23 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 768px @phase-12l @employee-bookings (2.5s)
+  ✓   24 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings (2.6s)
+  ✓   25 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1440px @phase-12l @employee-bookings (2.7s)
+  ✓   26 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1920px @phase-12l @employee-bookings (2.5s)
+  ✓   27 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:180:7 › employee bookings + master schedule UX › schedule filters are keyboard-reachable @phase-12l @employee-bookings (2.2s)
+  ✓   28 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:32:7 › employee home → queue workflows › attention tiles deep-link to matching queue focus sections @phase-12j @employee-home (3.0s)
+  ✓   29 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:68:7 › employee home → queue workflows › Active and Archived inquiry views are reachable @phase-12j @employee-home (2.7s)
+  ✓   30 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:94:7 › employee home → queue workflows › queue card opens inquiry and back returns to queue @phase-12j @employee-home (4.2s)
+  -   31 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:133:9 › employee home — Event Sales attention access › Event Sales sees dashboard attention when inquiries are permitted @phase-12j @employee-home
+  ✓   32 [employee-admin] › tests/e2e/employee-home-queue.spec.ts:148:9 › employee fixtures org guard › WP and LA fixtures stay on synthetic Test Center B @phase-12j @employee-home (1ms)
+  ✓   33 [employee-admin] › tests/e2e/employee-live-agent.spec.ts:20:7 › Live Agent inquiry employee workflow › READY TO BOOK wording, distinct HOLD vs confirm readiness (read-only) @phase-12j @employee-la (2.8s)
+  ✓   34 [employee-admin] › tests/e2e/employee-live-agent.spec.ts:61:7 › Live Agent inquiry employee workflow › queue surfaces LA follow-up section when Active list is open @phase-12j @employee-la (3.2s)
+  ✓   35 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — administrator › sidebar shows only permitted destinations @phase-12j @employee-nav (1.7s)
+  ✓   36 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — administrator › permitted routes load without server error @phase-12j @employee-nav (6.5s)
+  -   37 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — administrator › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  ✓   38 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — administrator › home dashboard chrome is present @phase-12j @employee-nav (1.7s)
+  -   39 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — event_sales › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -   40 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — event_sales › permitted routes load without server error @phase-12j @employee-nav
+  -   41 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — event_sales › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -   42 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav
+  -   43 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — front_desk › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -   44 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — front_desk › permitted routes load without server error @phase-12j @employee-nav
+  -   45 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — front_desk › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -   46 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — front_desk › home dashboard chrome is present @phase-12j @employee-nav
+  ✓   47 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 375px @phase-12j @employee-responsive (2.2s)
+  ✓   48 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 430px @phase-12j @employee-responsive (2.4s)
+  ✓   49 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 768px @phase-12j @employee-responsive (2.2s)
+  ✓   50 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 1024px @phase-12j @employee-responsive (2.3s)
+  ✓   51 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 1440px @phase-12j @employee-responsive (2.4s)
+  ✓   52 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:31:11 › employee responsive + accessibility smoke › no unintended horizontal overflow at 1920px @phase-12j @employee-responsive (2.3s)
+  ✓   53 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:43:9 › employee responsive + accessibility smoke › mobile More sheet opens, closes, and restores focus @phase-12j @employee-responsive (1.6s)
+  ✓   54 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:57:9 › employee responsive + accessibility smoke › inquiry queue cards use 10px gap (gap-2.5) @phase-12j @employee-responsive (3.3s)
+  ✓   55 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:71:9 › employee responsive + accessibility smoke › inquiry tabs are keyboard-focusable with usable labels @phase-12j @employee-responsive (3.1s)
+  ✓   56 [employee-admin] › tests/e2e/employee-responsive-a11y.spec.ts:100:9 › employee responsive + accessibility smoke › console has no reproducible hydration mismatch on /app @phase-12j @employee-responsive (3.8s)
+  ✓   57 [employee-admin] › tests/e2e/employee-wp-workflow.spec.ts:24:7 › WordPress inquiry employee workflow › staff-review wording, tabs, and draft survival (no false READY TO BOOK) @phase-12j @employee-wp (5.1s)
+(node:26517) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   58 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:29:9 › employee booking detail + schedule block navigation › Administrator: open booking detail and return to list @phase-12o @employee-bookings-nav
+  -   59 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:56:9 › employee booking detail + schedule block navigation › Front Desk: booking detail readable without create/cancel escalation @phase-12o @employee-bookings-nav
+  -   60 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:78:9 › employee booking detail + schedule block navigation › Administrator: schedule block opens detail dialog with HOLD/Booked distinction @phase-12o @employee-bookings-nav
+  -   61 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:153:9 › employee booking detail + schedule block navigation › Front Desk: schedule deep-link cannot open create dialog @phase-12o @employee-bookings-nav
+  -   62 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 375px @phase-12o @employee-bookings-nav
+  -   63 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav
+  -   64 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 1440px @phase-12o @employee-bookings-nav
+  -   65 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:23:9 › employee bookings/schedule security acceptance › Front Desk: /app/bookings/new is denied server-side (not only hidden CTA) @phase-12m @employee-bookings-security
+  ✓   66 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:45:9 › employee bookings/schedule security acceptance › Event Sales: /app/bookings/new loads create surface when permitted @phase-12m @employee-bookings-security (2.1s)
+  -   67 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:64:9 › employee bookings/schedule security acceptance › Administrator: invalid schedule deep-links fail safe without writes @phase-12m @employee-bookings-security
+  -   68 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:97:9 › employee bookings/schedule security acceptance › Front Desk: schedule deep-link cannot escalate to create @phase-12m @employee-bookings-security
+  -   69 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:115:9 › employee bookings/schedule security acceptance › HOLD legend conveys meaning without relying on color alone @phase-12m @employee-bookings-security
+  -   70 [employee-event-sales] › tests/e2e/employee-bookings-schedule-security.spec.ts:134:9 › employee bookings/schedule security acceptance › Administrator booking filters remain keyboard reachable @phase-12m @employee-bookings-security
+  -   71 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:26:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings
+  ✓   72 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:83:7 › employee bookings + master schedule UX › Event Sales: bookings + schedule reachable with create controls @phase-12l @employee-bookings (2.9s)
+  -   73 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:104:7 › employee bookings + master schedule UX › Front Desk: bookings + schedule view without create CTAs @phase-12l @employee-bookings
+  -   74 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:125:7 › employee bookings + master schedule UX › Home → Bookings → Schedule continuity (Administrator) @phase-12l @employee-bookings
+  -   75 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings
+  -   76 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 430px @phase-12l @employee-bookings
+  -   77 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 768px @phase-12l @employee-bookings
+  -   78 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings
+  -   79 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1440px @phase-12l @employee-bookings
+  -   80 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1920px @phase-12l @employee-bookings
+  -   81 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:180:7 › employee bookings + master schedule UX › schedule filters are keyboard-reachable @phase-12l @employee-bookings
+  -   82 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:32:7 › employee home → queue workflows › attention tiles deep-link to matching queue focus sections @phase-12j @employee-home
+  -   83 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:68:7 › employee home → queue workflows › Active and Archived inquiry views are reachable @phase-12j @employee-home
+  -   84 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:94:7 › employee home → queue workflows › queue card opens inquiry and back returns to queue @phase-12j @employee-home
+  ✓   85 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:133:9 › employee home — Event Sales attention access › Event Sales sees dashboard attention when inquiries are permitted @phase-12j @employee-home (1.5s)
+  ✓   86 [employee-event-sales] › tests/e2e/employee-home-queue.spec.ts:148:9 › employee fixtures org guard › WP and LA fixtures stay on synthetic Test Center B @phase-12j @employee-home (1ms)
+  -   87 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — administrator › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -   88 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — administrator › permitted routes load without server error @phase-12j @employee-nav
+  -   89 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — administrator › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -   90 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — administrator › home dashboard chrome is present @phase-12j @employee-nav
+  ✓   91 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — event_sales › sidebar shows only permitted destinations @phase-12j @employee-nav (1.8s)
+  ✓   92 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — event_sales › permitted routes load without server error @phase-12j @employee-nav (4.2s)
+  ✓   93 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — event_sales › denied direct URLs cannot bypass permissions @phase-12j @employee-nav (3.0s)
+  ✓   94 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav (1.7s)
+  -   95 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — front_desk › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -   96 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — front_desk › permitted routes load without server error @phase-12j @employee-nav
+  -   97 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — front_desk › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -   98 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — front_desk › home dashboard chrome is present @phase-12j @employee-nav
+  ✓   99 [employee-event-sales] › tests/e2e/employee-wp-workflow.spec.ts:24:7 › WordPress inquiry employee workflow › staff-review wording, tabs, and draft survival (no false READY TO BOOK) @phase-12j @employee-wp (5.2s)
+(node:26791) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  100 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:29:9 › employee booking detail + schedule block navigation › Administrator: open booking detail and return to list @phase-12o @employee-bookings-nav
+  ✓  101 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:56:9 › employee booking detail + schedule block navigation › Front Desk: booking detail readable without create/cancel escalation @phase-12o @employee-bookings-nav (1.9s)
+  -  102 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:78:9 › employee booking detail + schedule block navigation › Administrator: schedule block opens detail dialog with HOLD/Booked distinction @phase-12o @employee-bookings-nav
+  ✓  103 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:153:9 › employee booking detail + schedule block navigation › Front Desk: schedule deep-link cannot open create dialog @phase-12o @employee-bookings-nav (1.8s)
+  -  104 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 375px @phase-12o @employee-bookings-nav
+  -  105 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav
+  -  106 [employee-front-desk] › tests/e2e/employee-booking-schedule-nav.spec.ts:171:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 1440px @phase-12o @employee-bookings-nav
+  ✓  107 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:23:9 › employee bookings/schedule security acceptance › Front Desk: /app/bookings/new is denied server-side (not only hidden CTA) @phase-12m @employee-bookings-security (1.5s)
+  -  108 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:45:9 › employee bookings/schedule security acceptance › Event Sales: /app/bookings/new loads create surface when permitted @phase-12m @employee-bookings-security
+  -  109 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:64:9 › employee bookings/schedule security acceptance › Administrator: invalid schedule deep-links fail safe without writes @phase-12m @employee-bookings-security
+  ✓  110 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:97:9 › employee bookings/schedule security acceptance › Front Desk: schedule deep-link cannot escalate to create @phase-12m @employee-bookings-security (1.8s)
+  -  111 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:115:9 › employee bookings/schedule security acceptance › HOLD legend conveys meaning without relying on color alone @phase-12m @employee-bookings-security
+  -  112 [employee-front-desk] › tests/e2e/employee-bookings-schedule-security.spec.ts:134:9 › employee bookings/schedule security acceptance › Administrator booking filters remain keyboard reachable @phase-12m @employee-bookings-security
+  -  113 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:26:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings
+  -  114 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:83:7 › employee bookings + master schedule UX › Event Sales: bookings + schedule reachable with create controls @phase-12l @employee-bookings
+  ✓  115 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:104:7 › employee bookings + master schedule UX › Front Desk: bookings + schedule view without create CTAs @phase-12l @employee-bookings (2.2s)
+  -  116 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:125:7 › employee bookings + master schedule UX › Home → Bookings → Schedule continuity (Administrator) @phase-12l @employee-bookings
+  -  117 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings
+  -  118 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 430px @phase-12l @employee-bookings
+  -  119 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 768px @phase-12l @employee-bookings
+  -  120 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings
+  -  121 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1440px @phase-12l @employee-bookings
+  -  122 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1920px @phase-12l @employee-bookings
+  -  123 [employee-front-desk] › tests/e2e/employee-bookings-schedule.spec.ts:180:7 › employee bookings + master schedule UX › schedule filters are keyboard-reachable @phase-12l @employee-bookings
+  -  124 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — administrator › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -  125 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — administrator › permitted routes load without server error @phase-12j @employee-nav
+  -  126 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — administrator › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -  127 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — administrator › home dashboard chrome is present @phase-12j @employee-nav
+  -  128 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — event_sales › sidebar shows only permitted destinations @phase-12j @employee-nav
+  -  129 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — event_sales › permitted routes load without server error @phase-12j @employee-nav
+  -  130 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — event_sales › denied direct URLs cannot bypass permissions @phase-12j @employee-nav
+  -  131 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav
+  ✓  132 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:39:9 › employee nav — front_desk › sidebar shows only permitted destinations @phase-12j @employee-nav (1.7s)
+  ✓  133 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:55:9 › employee nav — front_desk › permitted routes load without server error @phase-12j @employee-nav (2.6s)
+  ✓  134 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:67:9 › employee nav — front_desk › denied direct URLs cannot bypass permissions @phase-12j @employee-nav (3.8s)
+  ✓  135 [employee-front-desk] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — front_desk › home dashboard chrome is present @phase-12j @employee-nav (1.6s)
+
+  77 skipped
+  58 passed (3.9m)

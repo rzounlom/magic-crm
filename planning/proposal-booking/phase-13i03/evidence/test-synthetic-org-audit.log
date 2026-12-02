@@ -1,0 +1,55 @@
+                       slug                       |                   name                   | id_prefix 
+--------------------------------------------------+------------------------------------------+-----------
+ generations-crm-test-1788129640704833684         | generations-crm-test-1788129640704833684 | mdutc2nk
+ generations-adventureplex-372263a6-2cf5-4e88-933 | Generations Adventureplex                | xo0r9mfb
+(2 rows)
+
+                      migration_name                      
+----------------------------------------------------------
+ 20260830200000_tenant_foundation
+ 20260830220000_user_profile_default_location_same_tenant
+ 20260830221500_user_profile_default_location_restrict
+ 20260830223000_user_profile_org_membership
+ 20260831051500_security_groups_and_audit
+ 20260831060000_user_profile_identity_display
+ 20260902070000_team_invitations_and_onboarding
+ 20260906140000_ai_intake_sales_agent
+ 20260909120000_personal_event_planner
+ 20260909140000_finite_resource_schedule
+ 20260909160000_resource_management_schedule
+ 20260909180000_live_agent_workspace
+ 20260909200000_confirmed_bookings
+ 20260916120000_booking_catalog
+ 20260916180000_phase_3b_holds_booking
+ 20260920120000_composite_resource_requirements
+ 20260920140000_pending_bookings
+ 20260922120000_booking_cancel_inquiry_archive
+ 20260926180000_product_scheduling_behavior
+ 20260926200000_inquiry_notification_seen
+ 20260926210000_inquiry_intake_preferences
+ 20260927150000_attraction_interests
+ 20261010120000_product_experience_grants
+ 20261010140000_package_intake_declarations
+ 20261010160000_pricing_promotions_weekend_days
+ 20261010180000_tax_engine_foundation
+ 20261010190000_operating_hours_guardrails
+ 20261010200000_operating_hours_staff_exceptions
+ 20261017180000_scenario_lab_foundation
+ 20261017200000_scenario_lab_run_lifecycle
+ 20261110140000_inquiry_acknowledgment_idempotency
+ 20261110160000_organization_customer_facing_name
+ 20261201120000_proposal_domain_foundation
+ 20261201180000_proposal_ops_foundation
+ 20261201190000_proposal_itinerary_line_fk_setnull
+ 20261201200000_proposal_delivery_comms
+ 20261201210000_proposal_checkout_booking
+ 20261202010000_organization_capability_settings
+(38 rows)
+
+                       slug                       | proposal_sets 
+--------------------------------------------------+---------------
+ catalog-price-tenant-e441f4bc-82b6-4e96-bc55-fab |             1
+ tenant-alpha-events-7eadcb3a-fb0a-4560-99da-6ac7 |             1
+ tenant-beta-venue-27b3a24b-91c6-4e8d-bf3d-dfb5e1 |             1
+(3 rows)
+

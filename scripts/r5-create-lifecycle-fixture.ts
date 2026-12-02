@@ -11,14 +11,16 @@ import { config } from "dotenv";
 
 import { createMemoryRateLimiter } from "@/lib/ai/rate-limiter";
 import { createPrismaClient } from "@/lib/db/create-client";
+
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
 import { parseRuntimeEnv } from "@/lib/env/validation";
 import {
   getPublicEventPlanByToken,
+  listSelectablePublicAttractions,
   selectPublicEventPlan,
 } from "@/server/services/event-plan-service";
 import { createPublicInquiry } from "@/server/services/inquiry-service";
 
-const DEV_HOST_FRAGMENT = "ep-bold-art-avjy5nt4";
 const DEFAULT_SLUG = "magiccrm-test-center-b";
 const FIXTURE_DIR = path.join("playwright", ".fixtures");
 
@@ -98,10 +100,10 @@ async function main() {
     throw new Error("Refused: MAGICCRM_DATABASE_ROLE=test.");
   }
   const env = parseRuntimeEnv(process.env);
-  const host = new URL(env.DATABASE_URL).hostname;
-  if (!host.includes(DEV_HOST_FRAGMENT)) {
-    throw new Error(`Refused: unexpected database host "${host}".`);
-  }
+  assertDevelopmentFixtureDatabase({
+    DATABASE_URL: env.DATABASE_URL,
+    DIRECT_URL: process.env.DIRECT_URL,
+  });
 
   const slug = (process.env.PLAYWRIGHT_STAFF_ORG_SLUG ?? process.env.PLAYWRIGHT_PUBLIC_ORG_SLUG ?? DEFAULT_SLUG).trim();
   const database = createPrismaClient(env.DATABASE_URL);
@@ -115,17 +117,26 @@ async function main() {
       throw new Error(`Organization "${slug}" not found. Run r5-prepare-test-venue first.`);
     }
 
-    const attractions = await database.salesKnowledgeItem.findMany({
-      where: {
-        organizationId: organization.id,
-        active: true,
-        name: { startsWith: "R5 " },
-      },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-    });
-    if (attractions.length < 2) {
-      throw new Error("R5 attractions missing. Run: corepack pnpm test:e2e:staff:r5-venue");
+    // Prefer catalog attraction-interest / product IDs once booking catalog is imported.
+    // Fall back to R5 sales-knowledge attractions only when the public selector still uses knowledge.
+    const selectable = await listSelectablePublicAttractions(database, organization.id);
+    let attractionIds = selectable.slice(0, 2).map((row) => row.id);
+    if (attractionIds.length < 2) {
+      const knowledgeAttractions = await database.salesKnowledgeItem.findMany({
+        where: {
+          organizationId: organization.id,
+          active: true,
+          name: { startsWith: "R5 " },
+        },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      });
+      attractionIds = knowledgeAttractions.map((row) => row.id);
+    }
+    if (attractionIds.length < 2) {
+      throw new Error(
+        "Selectable attractions missing. Run r5-prepare-test-venue and/or tenant:import-booking-catalog.",
+      );
     }
 
     // Separate days so HOLD and confirm paths never contend for the same inventory window.
@@ -133,14 +144,14 @@ async function main() {
     const hold = await createOne(
       database,
       organization,
-      attractions.map((a) => a.id),
+      attractionIds,
       "hold",
       lifecycleEventDate(daySalt),
     );
     const confirm = await createOne(
       database,
       organization,
-      attractions.map((a) => a.id),
+      attractionIds,
       "confirm",
       lifecycleEventDate(daySalt + 2),
     );
@@ -153,7 +164,7 @@ async function main() {
       `${JSON.stringify(
         {
           createdAt: new Date().toISOString(),
-          databaseHost: host,
+          databaseHost: new URL(env.DATABASE_URL).hostname,
           organizationSlug: organization.slug,
           organizationName: organization.name,
           inquiryId: hold.inquiryId,
@@ -177,7 +188,7 @@ async function main() {
       `${JSON.stringify(
         {
           createdAt: new Date().toISOString(),
-          databaseHost: host,
+          databaseHost: new URL(env.DATABASE_URL).hostname,
           organizationSlug: organization.slug,
           hold,
           confirm,

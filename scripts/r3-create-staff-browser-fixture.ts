@@ -15,6 +15,8 @@ import { config } from "dotenv";
 
 import { createMemoryRateLimiter } from "@/lib/ai/rate-limiter";
 import { createPrismaClient } from "@/lib/db/create-client";
+
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
 import { parseRuntimeEnv } from "@/lib/env/validation";
 import {
   getPublicEventPlanByToken,
@@ -22,7 +24,6 @@ import {
 } from "@/server/services/event-plan-service";
 import { createPublicInquiry } from "@/server/services/inquiry-service";
 
-const DEV_HOST_FRAGMENT = "ep-bold-art-avjy5nt4";
 const DEFAULT_SLUG = "magiccrm-test-center-b";
 const FIXTURE_DIR = path.join("playwright", ".fixtures");
 
@@ -35,10 +36,10 @@ async function main() {
   }
 
   const env = parseRuntimeEnv(process.env);
-  const host = new URL(env.DATABASE_URL).hostname;
-  if (!host.includes(DEV_HOST_FRAGMENT)) {
-    throw new Error(`Refused: unexpected database host "${host}". Expected Neon DEV (${DEV_HOST_FRAGMENT}).`);
-  }
+  assertDevelopmentFixtureDatabase({
+    DATABASE_URL: env.DATABASE_URL,
+    DIRECT_URL: process.env.DIRECT_URL,
+  });
 
   const slug = (process.env.PLAYWRIGHT_STAFF_ORG_SLUG ?? process.env.PLAYWRIGHT_PUBLIC_ORG_SLUG ?? DEFAULT_SLUG).trim();
   const database = createPrismaClient(env.DATABASE_URL);
@@ -131,7 +132,7 @@ async function main() {
     const outPath = path.join(FIXTURE_DIR, "staff-inquiry.json");
     const payload = {
       createdAt: new Date().toISOString(),
-      databaseHost: host,
+      databaseHost: new URL(env.DATABASE_URL).hostname,
       organizationSlug: organization.slug,
       organizationName: organization.name,
       inquiryId: created.inquiryId,

@@ -11,6 +11,8 @@ import { Prisma } from "../src/generated/prisma/client";
 import { createPrismaClient } from "../src/lib/db/create-client";
 import { PROPOSAL_REVISION_STATUSES } from "../src/types/proposal";
 
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
+
 async function main() {
   const [organizationId, inquiryId] = process.argv.slice(2);
   if (!organizationId || !inquiryId) {
@@ -20,6 +22,10 @@ async function main() {
   if (!databaseUrl) {
     throw new Error("DATABASE_URL is required");
   }
+  assertDevelopmentFixtureDatabase({
+    DATABASE_URL: databaseUrl,
+    DIRECT_URL: process.env.DIRECT_URL,
+  });
   const db = createPrismaClient(databaseUrl);
   try {
     const set = await db.proposalSet.findFirst({

@@ -1,0 +1,12 @@
+◇ injected env (5) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+{
+  "ok": true,
+  "createdAt": "2026-12-02T17:56:35.855Z",
+  "organizationId": "fj3dnrys1y488tg00av6f8sx",
+  "organizationSlug": "magiccrm-test-center-b",
+  "inquiryId": "wdbso6cwqu8ogg9c0vrj47tu",
+  "inquiryPath": "/app/inquiries/wdbso6cwqu8ogg9c0vrj47tu",
+  "privateCalculationStatus": "ready",
+  "note": "Dedicated quote-admin fixture. Do not share with proposal or shared WP inquiry suites."
+}

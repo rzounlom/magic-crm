@@ -1,0 +1,10 @@
+page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app/inquiries/by68e9yf4layyxk629dvlmav
+Call log:
+  - navigating to "http://localhost:3000/app/inquiries/by68e9yf4layyxk629dvlmav", waiting until "domcontentloaded"
+
+    at main (/Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/scripts/_tmp-probe-quote.ts:18:16) {
+  log: [
+    '  - navigating to "http://localhost:3000/app/inquiries/by68e9yf4layyxk629dvlmav", waiting until "domcontentloaded"'
+  ],
+  name: 'Error'
+}

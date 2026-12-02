@@ -10,6 +10,7 @@ import {
   ensureTestCenterB,
   expectNoServerErrorChrome,
   expectPermissionDenied,
+  expectUniquePageMarker,
   gotoAppHome,
   roleFromProjectName,
 } from "./helpers/employee-shell";
@@ -80,7 +81,7 @@ for (const role of ROLES) {
     test("home dashboard chrome is present", async ({ page }) => {
       await ensureTestCenterB(page);
       await gotoAppHome(page);
-      await expect(page.locator("[data-employee-dashboard]")).toBeVisible();
+      await expectUniquePageMarker(page, "[data-employee-dashboard]");
       await expect(page.locator("[data-employee-context]").first()).toBeVisible();
     });
   });

@@ -1,0 +1,2 @@
+$ tsx --tsconfig tsconfig.json scripts/e2e-ensure-proposal-checkout-inquiry.ts
+{"ok":true,"createdAt":"2026-12-02T17:58:04.583Z","organizationId":"fj3dnrys1y488tg00av6f8sx","organizationSlug":"magiccrm-test-center-b","inquiryId":"mu8yivz25lb50h2c47eevnhs","inquiryPath":"/app/inquiries/mu8yivz25lb50h2c47eevnhs","eventDate":"2027-04-13","laneProductName":"E2E Checkout Lane","enhancementProductName":"E2E Large Pizza","note":"Fresh per-run proposal-checkout fixture on the synthetic org."}

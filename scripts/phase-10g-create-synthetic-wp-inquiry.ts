@@ -12,10 +12,11 @@ import { createPrismaClient } from "@/lib/db/create-client";
 import { parseRuntimeEnv } from "@/lib/env/validation";
 import { createPublicWpEventInquiry } from "@/server/services/inquiry-service";
 
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
+
 config();
 config({ path: ".env.local", override: true });
 
-const DEV_HOST = "ep-bold-art-avjy5nt4";
 const SYNTHETIC_SLUG = "magiccrm-test-center-b";
 const GENERATIONS_ID = "mdutc2nkvpafezukeem8942v";
 const OUT = path.join("playwright", ".fixtures", "phase-10g-wp-inquiry.json");
@@ -31,10 +32,10 @@ async function main() {
     throw new Error("Refused: MAGICCRM_DATABASE_ROLE=test.");
   }
   const env = parseRuntimeEnv(process.env);
-  const host = new URL(env.DATABASE_URL).hostname;
-  if (!host.includes(DEV_HOST)) {
-    throw new Error(`Refused: unexpected host ${host}`);
-  }
+  assertDevelopmentFixtureDatabase({
+    DATABASE_URL: env.DATABASE_URL,
+    DIRECT_URL: process.env.DIRECT_URL,
+  });
   const db = createPrismaClient(env.DATABASE_URL);
   try {
     const org = await db.organization.findFirst({

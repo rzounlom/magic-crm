@@ -5,6 +5,7 @@ import {
   documentHasHorizontalOverflow,
   ensureTestCenterB,
   expectNoServerErrorChrome,
+  expectUniquePageMarker,
   roleFromProjectName,
 } from "./helpers/employee-shell";
 
@@ -35,7 +36,7 @@ test.describe(
       await page.setViewportSize({ width: 1440, height: 900 });
       await ensureTestCenterB(page);
       await page.goto("/app/bookings", { waitUntil: "domcontentloaded" });
-      await expect(page.locator("[data-bookings-list]")).toBeVisible();
+      await expectUniquePageMarker(page, "[data-bookings-list]");
 
       const row = page.locator("[data-booking-row]").first();
       test.skip((await row.count()) === 0, "No synthetic bookings in list");
@@ -49,7 +50,7 @@ test.describe(
       await expect(page.getByRole("link", { name: /Back to bookings/i })).toBeVisible();
       await page.getByRole("link", { name: /Back to bookings/i }).click();
       await page.waitForURL(/\/app\/bookings/);
-      await expect(page.locator("[data-bookings-list]")).toBeVisible();
+      await expectUniquePageMarker(page, "[data-bookings-list]");
     });
 
     test("Front Desk: booking detail readable without create/cancel escalation", async ({
@@ -109,8 +110,8 @@ test.describe(
       await viewSchedule.click();
       await page.waitForURL(/\/app\/schedule/);
 
-      await expect(page.locator("[data-master-schedule-board]")).toBeVisible();
-      await expect(page.getByText(/HOLD — temporary, not confirmed/i)).toBeVisible();
+      await expectUniquePageMarker(page, "[data-master-schedule-board]");
+      await expect(page.getByText(/HOLD — temporary, not confirmed/i).first()).toBeVisible();
       await expect(page.getByRole("heading", { name: "Pending confirmation" })).toBeVisible();
       await expect(page.getByText(/do not occupy the schedule until confirmed/i)).toBeVisible();
       await expect(page.getByText(/\bunpaid\b/i)).toHaveCount(0);
@@ -161,7 +162,7 @@ test.describe(
       await page.goto("/app/schedule?focus=booked&builder=inq_not_allowed", {
         waitUntil: "domcontentloaded",
       });
-      await expect(page.locator("[data-master-schedule-board]")).toBeVisible();
+      await expectUniquePageMarker(page, "[data-master-schedule-board]");
       await expect(page.getByRole("button", { name: /Create Event/i })).toHaveCount(0);
       await expect(page.locator("[data-create-event-dialog]")).toHaveCount(0);
     });
@@ -178,7 +179,9 @@ test.describe(
         await ensureTestCenterB(page);
         await page.goto("/app/schedule", { waitUntil: "domcontentloaded" });
         expect(await documentHasHorizontalOverflow(page)).toBe(false);
-        await expect(page.getByText(/do not occupy the schedule until confirmed/i)).toBeVisible();
+        await expect(
+          page.getByText(/do not occupy the schedule until confirmed/i).first(),
+        ).toBeVisible();
 
         await page.goto("/app/bookings", { waitUntil: "domcontentloaded" });
         expect(await documentHasHorizontalOverflow(page)).toBe(false);

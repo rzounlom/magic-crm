@@ -19,7 +19,8 @@ import { resourceTypeSlugFromName } from "@/server/resources/naming";
 import { OPERATING_HOURS_VERIFICATION_STATUSES } from "@/types/operating-hours";
 import { RESOURCE_QUANTITY_RULES, RESOURCE_SCHEDULING_MODES } from "@/types/resource-schedule";
 
-const DEV_HOST_FRAGMENT = "ep-bold-art-avjy5nt4";
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
+
 const DEFAULT_SLUG = "magiccrm-test-center-b";
 const FIXTURE_DIR = path.join("playwright", ".fixtures");
 const SYNTHETIC_HOURS_NOTE =
@@ -29,15 +30,8 @@ config();
 config({ path: ".env.local", override: true });
 
 async function main() {
-  if (process.env.MAGICCRM_DATABASE_ROLE === "test") {
-    throw new Error("Refused: MAGICCRM_DATABASE_ROLE=test. R5 venue prep targets the local DEV app database.");
-  }
-
   const env = parseRuntimeEnv(process.env);
-  const host = new URL(env.DATABASE_URL).hostname;
-  if (!host.includes(DEV_HOST_FRAGMENT)) {
-    throw new Error(`Refused: unexpected database host "${host}". Expected Neon DEV (${DEV_HOST_FRAGMENT}).`);
-  }
+  assertDevelopmentFixtureDatabase(env);
 
   const slug = (process.env.PLAYWRIGHT_STAFF_ORG_SLUG ?? process.env.PLAYWRIGHT_PUBLIC_ORG_SLUG ?? DEFAULT_SLUG).trim();
   if (!slug.includes("test") && !slug.includes("magiccrm-test")) {
@@ -229,7 +223,7 @@ async function main() {
     const outPath = path.join(FIXTURE_DIR, "r5-venue.json");
     const payload = {
       createdAt: new Date().toISOString(),
-      databaseHost: host,
+      databaseHost: new URL(env.DATABASE_URL).hostname,
       organizationSlug: organization.slug,
       organizationId: organization.id,
       locationId: location.id,

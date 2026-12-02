@@ -1,0 +1,15 @@
+◇ injected env (4) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":8,"totalMs":0,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":8,"totalMs":0,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":8,"totalMs":0,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":5,"totalMs":1,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":5,"totalMs":1,"selectedStart":"14:00"}
+{"scope":"magiccrm.availability","event":"nearby_search","phase":"proposal_itinerary","candidatesEvaluated":1,"horizonMinutes":240,"queryPhaseMs":5,"totalMs":0,"selectedStart":"14:00"}
+{
+  "ok": true,
+  "staffPath": "playwright/.fixtures/staff-inquiry.json",
+  "lifecyclePath": "playwright/.fixtures/r5-lifecycle.json",
+  "holdPath": "/app/inquiries/y32sbsouh2qpc8ivaxd2be9z",
+  "confirmPath": "/app/inquiries/guevxjoe3mx8y73tlgntv50b"
+}
