@@ -1,0 +1,106 @@
+
+Running 21 tests using 1 worker
+
+(node:7648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [setup-clerk] › tests/e2e/clerk.setup.ts:13:6 › clerk testing token + sign-in health (428ms)
+(node:7654) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate administrator (5.3s)
+  ✓   3 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate event_sales (4.9s)
+  ✓   4 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate front_desk (4.8s)
+(node:7776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   5 [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin (3.1m)
+(node:8977) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   6 [quote-event-sales] › tests/e2e/quote-event-sales.acceptance.spec.ts:29:7 › Event Sales quote acceptance › locked unit dollars, qty save, override FORBIDDEN, delivery gated @quote @quote-event-sales (2.1m)
+(node:9793) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 [employee-admin] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav (2.7s)
+  ✓   8 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:26:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings (5.4s)
+  ✓   9 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings (4.0s)
+  ✓  10 [employee-admin] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings (3.8s)
+  ✓  11 [employee-admin] › tests/e2e/employee-live-agent.spec.ts:20:7 › Live Agent inquiry employee workflow › READY TO BOOK wording, distinct HOLD vs confirm readiness (read-only) @phase-12j @employee-la (3.7s)
+  ✓  12 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — administrator › home dashboard chrome is present @phase-12j @employee-nav (1.8s)
+  -  13 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav
+  -  14 [employee-admin] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — front_desk › home dashboard chrome is present @phase-12j @employee-nav
+(node:9941) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  15 [employee-event-sales] › tests/e2e/employee-booking-schedule-nav.spec.ts:170:11 › employee booking detail + schedule block navigation › inquiry + schedule copy remains usable at 768px @phase-12o @employee-bookings-nav
+  -  16 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:26:7 › employee bookings + master schedule UX › Administrator: bookings list hierarchy, filters, and schedule HOLD/Booked separation @phase-12l @employee-bookings
+  -  17 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 375px @phase-12l @employee-bookings
+  -  18 [employee-event-sales] › tests/e2e/employee-bookings-schedule.spec.ts:150:9 › employee bookings + master schedule UX › no unintended document overflow on bookings/schedule at 1024px @phase-12l @employee-bookings
+  -  19 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — administrator › home dashboard chrome is present @phase-12j @employee-nav
+  ✓  20 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — event_sales › home dashboard chrome is present @phase-12j @employee-nav (2.0s)
+  -  21 [employee-event-sales] › tests/e2e/employee-nav.by-role.spec.ts:81:9 › employee nav — front_desk › home dashboard chrome is present @phase-12j @employee-nav
+
+
+  1) [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 
+
+    Test timeout of 180000ms exceeded.
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [quote-event-sales] › tests/e2e/quote-event-sales.acceptance.spec.ts:29:7 › Event Sales quote acceptance › locked unit dollars, qty save, override FORBIDDEN, delivery gated @quote @quote-event-sales 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /Approve internal quote|Approve quote \(delivery gated\)|Approve and send quote/i }).first()
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /Approve internal quote|Approve quote \(delivery gated\)|Approve and send quote/i }).first() with timeout 20000ms
+      - waiting for getByRole('button', { name: /Approve internal quote|Approve quote \(delivery gated\)|Approve and send quote/i }).first()
+
+
+      109 |     const alreadyApproved = (await page.locator("[data-wp-quote-approval]").count()) > 0;
+      110 |     if (!alreadyApproved) {
+    > 111 |       await expect(approve.first()).toBeVisible({ timeout: 20_000 });
+          |                                     ^
+      112 |       const approveLabel = (await approve.first().innerText()).trim();
+      113 |       // Delivery must stay gated — never the live "Approve and send" path while canDeliver=false.
+      114 |       expect(approveLabel).toMatch(/Approve internal quote|delivery gated/i);
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/quote-event-sales.acceptance.spec.ts:111:37
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/quote-event-sales.acceptan-3a7f2-de-FORBIDDEN-delivery-gated-quote-event-sales/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 
+    [quote-event-sales] › tests/e2e/quote-event-sales.acceptance.spec.ts:29:7 › Event Sales quote acceptance › locked unit dollars, qty save, override FORBIDDEN, delivery gated @quote @quote-event-sales 
+  8 skipped
+  11 passed (6.0m)

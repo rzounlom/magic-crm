@@ -8,6 +8,7 @@ import {
   resolveE2EWpInquiry,
 } from "./helpers/e2e-auth";
 import {
+  ensureStaffQuoteDraft,
   openStaffQuoteEditor,
   readClerkIdentity,
   switchToTestCenterB,
@@ -26,6 +27,7 @@ test.describe("Event Sales quote acceptance", { tag: ["@quote", "@quote-event-sa
   test.use({ storageState: auth.ok ? auth.storageStatePath : undefined });
 
   test("locked unit dollars, qty save, override FORBIDDEN, delivery gated", async ({ page }) => {
+    test.setTimeout(180_000);
     if (!identities.ok || !inquiry.ok) throw new Error("Fixture resolution failed.");
     const expected = identityForRole(identities.fixture, "event_sales");
     if (!expected) throw new Error("Missing Event Sales identity.");
@@ -45,7 +47,8 @@ test.describe("Event Sales quote acceptance", { tag: ["@quote", "@quote-event-sa
     expect(identity.clerkUserId).toBe(expected.clerkUserId);
 
     await switchToTestCenterB(page, baseURL);
-    await openStaffQuoteEditor(page, baseURL, inquiry.fixture.inquiryPath);
+    // Shared WP inquiry may not yet have a staff draft after DEV re-seed — create once.
+    await ensureStaffQuoteDraft(page, baseURL, inquiry.fixture.inquiryPath);
 
     const body = await page.locator("body").innerText();
     expect(body).toMatch(/Event inquiry — staff review required/i);
@@ -68,7 +71,7 @@ test.describe("Event Sales quote acceptance", { tag: ["@quote", "@quote-event-sa
 
     const beforeQty = Number(await qty.inputValue());
     const nextQty = beforeQty >= 2 ? beforeQty - 1 : beforeQty + 1;
-    const beforeStore = readStoredUnitCents({
+    const beforeStore = await readStoredUnitCents({
       organizationId: inquiry.fixture.organizationId,
       inquiryId: inquiry.fixture.inquiryId,
     });
@@ -76,7 +79,7 @@ test.describe("Event Sales quote acceptance", { tag: ["@quote", "@quote-event-sa
     await qty.fill(String(nextQty));
     await page.locator("input[name='editReason']").fill("E2E Event Sales authorized qty edit");
     await page.getByRole("button", { name: /Save staff edits/i }).click({ timeout: 15_000 });
-    const afterStore = waitForStoredQuantity({
+    const afterStore = await waitForStoredQuantity({
       organizationId: inquiry.fixture.organizationId,
       inquiryId: inquiry.fixture.inquiryId,
       quantity: nextQty,
@@ -91,7 +94,7 @@ test.describe("Event Sales quote acceptance", { tag: ["@quote", "@quote-event-sa
       unitDisplay,
     );
 
-    const override = probeEventSalesOverride({
+    const override = await probeEventSalesOverride({
       organizationId: inquiry.fixture.organizationId,
       inquiryId: inquiry.fixture.inquiryId,
       clerkUserId: expected.clerkUserId,

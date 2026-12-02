@@ -9,6 +9,8 @@ import { loadSalesKnowledgeDatasetFromDirectory } from "@/server/sales-knowledge
 import { importSalesKnowledgeItems } from "@/server/services/sales-knowledge-import-service";
 import { syncResourceCatalogFromKnowledge } from "@/server/resources/sync-from-knowledge";
 
+import { assertDevelopmentFixtureDatabase } from "./lib/guard-dev-database";
+
 if (process.env.MAGICCRM_DATABASE_ROLE === "test") {
   throw new Error("Do not import development sales knowledge into the test database.");
 }
@@ -55,6 +57,10 @@ async function main() {
 
   const dataset = loadSalesKnowledgeDatasetFromDirectory();
   const env = parseRuntimeEnv(process.env);
+  assertDevelopmentFixtureDatabase({
+    DATABASE_URL: env.DATABASE_URL,
+    DIRECT_URL: process.env.DIRECT_URL,
+  });
   const database = createPrismaClient(env.DATABASE_URL);
   try {
     const organization = await database.organization.findFirst({

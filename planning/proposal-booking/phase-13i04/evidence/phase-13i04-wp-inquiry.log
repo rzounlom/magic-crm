@@ -1,0 +1,12 @@
+◇ injected env (4) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+{
+  "ok": true,
+  "createdAt": "2026-12-02T21:56:40.235Z",
+  "organizationId": "fj3dnrys1y488tg00av6f8sx",
+  "organizationSlug": "magiccrm-test-center-b",
+  "inquiryId": "m6uz6zbzzfl6gpev3fqa52ch",
+  "inquiryPath": "/app/inquiries/m6uz6zbzzfl6gpev3fqa52ch",
+  "privateCalculationStatus": "ready",
+  "note": "Synthetic WP inquiry on magiccrm-test-center-b only. Do not use Generations."
+}

@@ -1,0 +1,11 @@
+◇ injected env (4) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+{
+  "ok": true,
+  "outPath": "playwright/.fixtures/r5-venue.json",
+  "organizationSlug": "magiccrm-test-center-b",
+  "locationId": "ft3b3lheyxr5lc6t35b2uxiu",
+  "timeZone": "America/Chicago",
+  "hoursNote": "R5 synthetic QA operating hours — NOT real-world venue hours. Disposable TEST/DEV only.",
+  "attractionCount": 3
+}

@@ -59,12 +59,20 @@ export async function openStaffQuoteEditor(page: Page, baseURL: string, inquiryP
         await staffTab.click();
         await page.waitForTimeout(400);
       }
-      await page
-        .locator(
-          "[data-wp-staff-quote-draft], button:has-text('Create staff quote draft'), [data-wp-quote-approval]",
-        )
-        .first()
-        .waitFor({ timeout: 25_000 });
+      const draftChrome = page.locator(
+        "[data-wp-staff-quote-draft], button:has-text('Create staff quote draft'), [data-wp-quote-approval]",
+      );
+      await draftChrome.first().waitFor({ timeout: 25_000 });
+      // Soft-nav / RSC refresh under next dev can leave duplicate quote panels; one hard reload clears it.
+      if ((await page.locator("[data-wp-staff-quote-draft]").count()) > 1) {
+        await page.reload({ waitUntil: "domcontentloaded", timeout: 45_000 });
+        const tabAgain = page.getByRole("tab", { name: /Staff quote/i });
+        if (await tabAgain.count()) {
+          await tabAgain.click();
+          await page.waitForTimeout(400);
+        }
+        await draftChrome.first().waitFor({ timeout: 25_000 });
+      }
       return;
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));

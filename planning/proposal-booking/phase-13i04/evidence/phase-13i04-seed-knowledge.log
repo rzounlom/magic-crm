@@ -1,0 +1,26 @@
+$ tsx --tsconfig tsconfig.json scripts/seed-dev-sales-knowledge.ts -- --slug magiccrm-test-center-b --confirm IMPORT
+◇ injected env (4) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+Import development sales knowledge?
+  Organization: MagicCRM Test Center B
+  Slug: magiccrm-test-center-b
+  Records: 41
+  Verification items skipped: 7
+Sales knowledge import complete.
+  Organization: MagicCRM Test Center B
+  Slug: magiccrm-test-center-b
+  Created: 41
+  Updated: 0
+  Unchanged: 0
+  Skipped verification items: 7
+  By type:
+    ATTRACTION: 10
+    PACKAGE: 15
+    ADD_ON: 5
+    FOOD_BEVERAGE: 0
+    POLICY: 7
+    FAQ: 4
+Resource type sync from knowledge complete.
+  Resource type upserts: 12
+  Knowledge requirement upserts: 12
+  Numbered lane/room inventory was not created — counts are not published.

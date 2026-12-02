@@ -5,6 +5,7 @@ import {
   documentHasHorizontalOverflow,
   ensureTestCenterB,
   expectNoServerErrorChrome,
+  expectUniquePageMarker,
   roleFromProjectName,
 } from "./helpers/employee-shell";
 
@@ -37,7 +38,7 @@ test.describe("employee bookings + master schedule UX", { tag: ["@phase-12l", "@
     await page.goto("/app/bookings", { waitUntil: "domcontentloaded" });
     await expectNoServerErrorChrome(page);
     await expect(page.getByRole("heading", { name: /^Bookings$/i })).toBeVisible();
-    await expect(page.locator("[data-bookings-list]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-bookings-list]");
     const filters = page.getByRole("navigation", { name: /Booking filters/i });
     await expect(filters.getByRole("link", { name: /Upcoming/i })).toBeVisible();
     await expect(filters.getByRole("link", { name: /Pending confirmation/i })).toBeVisible();
@@ -58,9 +59,9 @@ test.describe("employee bookings + master schedule UX", { tag: ["@phase-12l", "@
 
     await expectNoServerErrorChrome(page);
     await expect(page.getByRole("heading", { name: /Master Schedule/i })).toBeVisible();
-    await expect(page.locator("[data-master-schedule-board]")).toBeVisible();
-    await expect(page.getByText(/HOLD — temporary, not confirmed/i)).toBeVisible();
-    await expect(page.getByText(/Booked — confirmed occupancy/i)).toBeVisible();
+    await expectUniquePageMarker(page, "[data-master-schedule-board]");
+    await expect(page.getByText(/HOLD — temporary, not confirmed/i).first()).toBeVisible();
+    await expect(page.getByText(/Booked — confirmed occupancy/i).first()).toBeVisible();
     await expect(page.getByText(/occupied today \(holds \+ booked\)/i).first()).toBeVisible();
 
     const holdsFilter = page.getByRole("button", { name: /^Holds$/i });
@@ -91,13 +92,13 @@ test.describe("employee bookings + master schedule UX", { tag: ["@phase-12l", "@
 
     await page.goto("/app/bookings", { waitUntil: "domcontentloaded" });
     await expectNoServerErrorChrome(page);
-    await expect(page.locator("[data-bookings-list]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-bookings-list]");
     await expect(page.getByRole("link", { name: /New Booking/i })).toBeVisible();
 
     await page.goto("/app/schedule", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-master-schedule-board]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-master-schedule-board]");
     await expect(page.getByRole("button", { name: /Create Event/i })).toBeVisible();
-    await expect(page.getByText(/HOLD — temporary, not confirmed/i)).toBeVisible();
+    await expect(page.getByText(/HOLD — temporary, not confirmed/i).first()).toBeVisible();
   });
 
   test("Front Desk: bookings + schedule view without create CTAs", async ({ page }, testInfo) => {
@@ -112,13 +113,13 @@ test.describe("employee bookings + master schedule UX", { tag: ["@phase-12l", "@
 
     await page.goto("/app/bookings", { waitUntil: "domcontentloaded" });
     await expectNoServerErrorChrome(page);
-    await expect(page.locator("[data-bookings-list]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-bookings-list]");
     await expect(page.getByRole("link", { name: /New Booking/i })).toHaveCount(0);
 
     await page.goto("/app/schedule", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-master-schedule-board]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-master-schedule-board]");
     await expect(page.getByRole("button", { name: /Create Event/i })).toHaveCount(0);
-    await expect(page.getByText(/HOLD — temporary, not confirmed/i)).toBeVisible();
+    await expect(page.getByText(/HOLD — temporary, not confirmed/i).first()).toBeVisible();
   });
 
   test("Home → Bookings → Schedule continuity (Administrator)", async ({ page }, testInfo) => {
@@ -131,14 +132,14 @@ test.describe("employee bookings + master schedule UX", { tag: ["@phase-12l", "@
     await page.setViewportSize({ width: 1440, height: 900 });
     await ensureTestCenterB(page);
 
-    await expect(page.locator("[data-employee-dashboard]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-employee-dashboard]");
     await page.getByRole("link", { name: /^Bookings$/i }).first().click();
     await page.waitForURL(/\/app\/bookings/);
-    await expect(page.locator("[data-bookings-list]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-bookings-list]");
 
     await page.getByRole("link", { name: /^Schedule$/i }).first().click();
     await page.waitForURL(/\/app\/schedule/);
-    await expect(page.locator("[data-master-schedule-board]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-master-schedule-board]");
 
     await page.getByRole("link", { name: /^Inquiries$/i }).first().click();
     await page.waitForURL(/\/app\/inquiries/);
@@ -165,13 +166,13 @@ test.describe("employee bookings + master schedule UX", { tag: ["@phase-12l", "@
       expect(await documentHasHorizontalOverflow(page)).toBe(false);
 
       if (vp.width >= 768) {
-        const timeline = page.locator("[data-schedule-timeline]");
+        const timeline = page.locator("main.employee-shell-main [data-schedule-timeline]");
         if ((await timeline.count()) > 0) {
-          await expect(timeline).toBeVisible();
+          await expect(timeline.first()).toBeVisible();
         }
       } else {
         // Mobile uses list when events exist; empty day still shows EmptyState without overflow.
-        await expect(page.locator("[data-master-schedule-board]")).toBeVisible();
+        await expectUniquePageMarker(page, "[data-master-schedule-board]");
       }
     });
   }

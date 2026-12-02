@@ -1,0 +1,5 @@
+◇ injected env (4) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+TypeError: (0 , import_load_tenant_pricing.loadWpTenantPricingForOrganization) is not a function
+    at main (/Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/scripts/_tmp-probe-pricing.ts:13:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)

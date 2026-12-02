@@ -1,0 +1,95 @@
+◇ injected env (4) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+org fj3dnrys1y488tg00av6f8sx
+pack {
+  ok: true,
+  tenantConfig: {
+    organizationId: 'fj3dnrys1y488tg00av6f8sx',
+    rulesVersion: '2026-11-02',
+    pricingRevision: '889a29ae88d4:approved_plugin_baseline',
+    pricingSource: 'approved_plugin_baseline',
+    catalog: {
+      bowling: [Object],
+      axe: [Object],
+      laser: [Object],
+      golf: [Object],
+      climb: 500,
+      pitcher: 800,
+      drink_card: 800,
+      food: [Object],
+      rooms: [Object],
+      mezzanine: [Object],
+      facility: [Object]
+    },
+    packages: [],
+    attractionKeyMap: {}
+  },
+  packPath: null,
+  origin: 'approved_plugin_baseline_registry'
+}
+phase-10g-wp-inquiry.json {
+  calc: {
+    status: 'ready',
+    summary: '1 date(s): main “2 hours bowling” at $95.00; 3 alternative(s); 3 staff warning(s). Pricing source: approved Event Planner catalog (final live-price revalidation pending) (revision 889a29ae88d4:approved_plugin_baseline).',
+    snapshot: {
+      dates: [Array],
+      valid: true,
+      status: 'Proposed internal recommendation — availability and eligibility require staff confirmation',
+      inquiry: [Object],
+      calculated_at: '2026-12-02T21:56:40.159Z',
+      rules_version: '2026-11-02',
+      engine_version: '3.5.0',
+      pricing_source: 'approved_plugin_baseline',
+      organization_id: 'fj3dnrys1y488tg00av6f8sx',
+      pricing_revision: '889a29ae88d4:approved_plugin_baseline',
+      snapshot_version: 1
+    },
+    missingKeys: [],
+    errorMessage: null,
+    rulesVersion: '2026-11-02',
+    engineVersion: '3.5.0',
+    pricingSource: 'approved_plugin_baseline',
+    organizationId: 'fj3dnrys1y488tg00av6f8sx',
+    pricingRevision: '889a29ae88d4:approved_plugin_baseline'
+  },
+  policy: {
+    canPreview: true,
+    canApprove: true,
+    canDeliver: false,
+    code: 'approved_plugin_baseline_pending_operational_verification',
+    message: 'You can prepare and internally approve a staff quote. Customer email delivery stays unavailable until live venue prices are verified.'
+  }
+}
+phase-13f-quote-admin-inquiry.json {
+  calc: {
+    status: 'ready',
+    summary: '1 date(s): main “2 hours bowling” at $102.00; 3 alternative(s); 3 staff warning(s). Pricing source: approved Event Planner catalog (final live-price revalidation pending) (revision 889a29ae88d4:approved_plugin_baseline).',
+    snapshot: {
+      dates: [Array],
+      valid: true,
+      status: 'Proposed internal recommendation — availability and eligibility require staff confirmation',
+      inquiry: [Object],
+      calculated_at: '2026-12-02T21:57:12.033Z',
+      rules_version: '2026-11-02',
+      engine_version: '3.5.0',
+      pricing_source: 'approved_plugin_baseline',
+      organization_id: 'fj3dnrys1y488tg00av6f8sx',
+      pricing_revision: '889a29ae88d4:approved_plugin_baseline',
+      snapshot_version: 1
+    },
+    missingKeys: [],
+    errorMessage: null,
+    rulesVersion: '2026-11-02',
+    engineVersion: '3.5.0',
+    pricingSource: 'approved_plugin_baseline',
+    organizationId: 'fj3dnrys1y488tg00av6f8sx',
+    pricingRevision: '889a29ae88d4:approved_plugin_baseline'
+  },
+  policy: {
+    canPreview: true,
+    canApprove: true,
+    canDeliver: false,
+    code: 'approved_plugin_baseline_pending_operational_verification',
+    message: 'You can prepare and internally approve a staff quote. Customer email delivery stays unavailable until live venue prices are verified.'
+  }
+}

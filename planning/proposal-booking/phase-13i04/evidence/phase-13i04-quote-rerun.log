@@ -1,0 +1,39 @@
+
+Running 3 tests using 1 worker
+
+(node:12505) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin (3.1m)
+(node:13756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [quote-event-sales] › tests/e2e/quote-event-sales.acceptance.spec.ts:29:7 › Event Sales quote acceptance › locked unit dollars, qty save, override FORBIDDEN, delivery gated @quote @quote-event-sales (1.8m)
+(node:14463) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 [quote-front-desk] › tests/e2e/quote-front-desk.acceptance.spec.ts:26:9 › Front Desk restricted inquiry access › direct inquiry URL cannot bypass permissions @quote @quote-front-desk @quote-restricted (4.6s)
+
+
+  1) [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 
+
+    Test timeout of 180000ms exceeded.
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/quote-admin.acceptance-Adm-80d30-ection-override-edit-reason-quote-admin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [quote-admin] › tests/e2e/quote-admin.acceptance.spec.ts:36:7 › Administrator quote acceptance › dollar save/reload, invalid rejection, override + edit reason @quote @quote-admin 
+  2 passed (5.1m)

@@ -10,5 +10,9 @@
     "Organization IDs listed here receive the built-in plugin catalog as approved_plugin_baseline.",
     "This is not a live WordPress database export."
   ],
-  "organizationIds": ["mdutc2nkvpafezukeem8942v"]
+  "organizationIds": [
+    "mdutc2nkvpafezukeem8942v",
+    "huqlb9wiygqegwo8fy53f8dw",
+    "fj3dnrys1y488tg00av6f8sx"
+  ]
 }

@@ -1,0 +1,18 @@
+{
+  "role": "admin",
+  "inquiryId": "rcei9zwyp2cdculta68lofr4",
+  "draftInputs": 2,
+  "createBtn": 1,
+  "approveBtns": [],
+  "saveBtns": 1,
+  "bodyHasUnit": true
+}
+{
+  "role": "sales",
+  "inquiryId": "my681jgy6k6nq0br10ws7mw9",
+  "draftInputs": 2,
+  "createBtn": 1,
+  "approveBtns": [],
+  "saveBtns": 1,
+  "bodyHasUnit": true
+}

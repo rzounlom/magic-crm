@@ -111,12 +111,14 @@ async function main() {
     const locationCount = await db.location.count({ where: { organizationId: org.id } });
     console.info(
       JSON.stringify({
-        organizationIdPrefix: org.id.slice(0, 6),
+        organizationId: org.id,
         slug: org.slug,
         locations: locationCount,
         capabilitySettings: await db.organizationCapabilitySettings.count({
           where: { organizationId: org.id },
         }),
+        note:
+          "Register this organizationId in approved-plugin-baseline-orgs.json for WP staff quote approval (approved_plugin_baseline). Do not branch on slug at runtime.",
       }),
     );
   } finally {

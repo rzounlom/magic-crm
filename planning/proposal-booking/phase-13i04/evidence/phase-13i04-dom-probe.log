@@ -1,0 +1,5 @@
+chip MagicCRM Test Center B Main Floor
+{"path":"/app","dashboard":{"n":1,"visible":1},"bookings":{"n":0,"visible":0},"schedule":{"n":0,"visible":0},"timeline":{"n":0,"visible":0},"occupyText":0,"mainCount":1,"shellCount":1}
+{"path":"/app/bookings","dashboard":{"n":0,"visible":0},"bookings":{"n":1,"visible":1},"schedule":{"n":0,"visible":0},"timeline":{"n":0,"visible":0},"occupyText":0,"mainCount":1,"shellCount":1}
+{"path":"/app/schedule","dashboard":{"n":0,"visible":0},"bookings":{"n":0,"visible":0},"schedule":{"n":1,"visible":1},"timeline":{"n":1,"visible":1},"occupyText":1,"mainCount":1,"shellCount":1}
+softnav bookings {"bookings":{"n":1,"visible":1},"dashboard":{"n":0,"visible":0}}

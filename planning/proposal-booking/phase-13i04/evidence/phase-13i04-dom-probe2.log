@@ -1,0 +1,9 @@
+initial chip MagicCRM Test Center B Main Floor
+after ensure { dashboard: 1, main: 1 }
+bookings immediate { list: 1, main: 1 }
+bookings +3s { list: 1 }
+iter 0 1
+iter 1 1
+iter 2 1
+iter 3 1
+iter 4 1
