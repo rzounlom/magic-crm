@@ -3,6 +3,7 @@
 **Date:** 2026-12-02  
 **PR:** [#43](https://github.com/rzounlom/magic-crm/pull/43) (`phase-13i03-database-isolation` → `phase-13i0-production-preflight`)  
 **Prior tip / RC:** `3e72b16` / `76339e3`  
+**Tested remediation candidate:** `dae7167` (quote/employee chain + gates)  
 **Scope:** Remediate eight quote/employee browser failures; verify local PG persistence; requalify release candidate. No Phase 14. No Production mutate/merge/deploy.
 
 ## Verdict summary
@@ -33,7 +34,10 @@ Local lifecycle: `LOCAL-DATABASE-LIFECYCLE-GUIDE.md` (`pnpm db:local:*`).
 
 ## Release candidate identity
 
-Final tested product remediation lands in the commit(s) pushed to PR #43 after this report. Documentation-only follow-ups, if any, will be called out in the PR timeline.
+- Product remediation + docs commit: **`dae7167`**
+- Quote/employee E2E and unit/typecheck/lint/safety were run against the working tree that became `dae7167`.
+- Production build verified with clean `NODE_ENV` after commit (`evidence/build.log`).
+- Any subsequent docs-only SHA will be noted as documentation-only.
 
 ## Boundaries honored
 
