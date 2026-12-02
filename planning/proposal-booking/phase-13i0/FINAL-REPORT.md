@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-02
 **Branch:** `phase-13i0-production-preflight`, stacked on `phase-13h1-release-blocker-remediation` (PR [#41](https://github.com/rzounlom/magic-crm/pull/41), head `f2368af`)
-**PR:** see §9
+**PR:** [#42](https://github.com/rzounlom/magic-crm/pull/42)
 **Production:** **not connected, not read, not written, not deployed.** No authorized Production credentials exist in the agent environment. **Scenario Lab:** not connected. **No migration run, no merge, no push to `main`.** Phase 13I-1 was not started.
 
 Documents in this folder:
@@ -129,7 +129,7 @@ No product defects.
 ## 9. Branch and PR
 
 - Branch `phase-13i0-production-preflight` → base `phase-13h1-release-blocker-remediation`.
-- PR: _added after creation_.
+- PR: [#42](https://github.com/rzounlom/magic-crm/pull/42) (base `phase-13h1-release-blocker-remediation`, OPEN, not merged).
 - PRs #33–#41 remain OPEN. Nothing was merged.
 
 **STOP.** Phase 13I-0 is complete pending owner action on §7. Phase 13I-1 (deployment execution) has not been started.
