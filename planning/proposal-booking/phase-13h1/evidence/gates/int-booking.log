@@ -1,0 +1,7 @@
+$ node scripts/run-integration-tests.mjs tests/integration/booking-confirmation.test.ts tests/integration/booking-transaction-safety.test.ts tests/integration/pending-bookings.test.ts tests/integration/phase-3b-holds.test.ts tests/integration/staff-hold-operations.test.ts tests/integration/staff-confirmation-operations.test.ts tests/integration/master-schedule-board.test.ts tests/integration/tenant-isolation.test.ts
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=ep-bold-art-avjy5nt4-pooler.c-11.us-east-1.aws.neon.tech database=neondb
+ RUN  v4.1.11 /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm
+ Test Files  8 passed (8)
+      Tests  48 passed (48)
+   Start at  23:45:41
+   Duration  256.01s (transform 1.17s, setup 7.02s, import 2.23s, tests 245.22s, environment 1ms)
