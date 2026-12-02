@@ -1,0 +1,22 @@
+{
+  "length": 11,
+  "starts_with_postgres": false,
+  "starts_with_prisma": false,
+  "has_at": false,
+  "scheme": "[SENSITIVE]",
+  "hostname": null,
+  "port": null,
+  "path": null,
+  "query_keys": [],
+  "query_param_names": [],
+  "hostname_contains_bold_art": false,
+  "hostname_contains_sparkling": false,
+  "hostname_contains_lucky": false,
+  "hostname_is_neon": false,
+  "hostname_is_vercel": false,
+  "hostname_is_supabase": false,
+  "hostname_tld_suffix": "",
+  "hostname_first_label": null,
+  "username_present": false,
+  "username_looks_like_role": false
+}

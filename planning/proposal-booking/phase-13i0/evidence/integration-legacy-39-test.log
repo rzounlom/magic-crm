@@ -1,0 +1,14 @@
+$ node scripts/run-integration-tests.mjs tests/integration/attraction-interests.test.ts tests/integration/booking-cancel-inquiry-archive.test.ts tests/integration/booking-catalog.test.ts tests/integration/catalog-composition.test.ts tests/integration/catalog-import-safety.test.ts tests/integration/catalog-resource-allocation.test.ts tests/integration/catalog-sync-admin.test.ts tests/integration/catalog-tenant-isolation.test.ts tests/integration/composite-resource-requirements.test.ts tests/integration/experience-grants.test.ts tests/integration/inquiries-ai.test.ts tests/integration/inquiry-acknowledgment.test.ts tests/integration/inquiry-historical-queue.test.ts tests/integration/inquiry-notifications.test.ts tests/integration/live-agent-workspace.test.ts tests/integration/location-timezone-scheduling.test.ts tests/integration/operating-hours-admin.test.ts tests/integration/operating-hours-guards.test.ts tests/integration/overnight-occupancy.test.ts tests/integration/pricing-promotions.test.ts tests/integration/public-inquiry-write-boundary.test.ts tests/integration/r7-stale-availability-conflict.test.ts tests/integration/resource-management.test.ts tests/integration/resource-schedule.test.ts tests/integration/sales-knowledge-import.test.ts tests/integration/schedule-native-booking.test.ts tests/integration/security-groups.test.ts tests/integration/segment-scheduling.test.ts tests/integration/staff-booking-journey.test.ts tests/integration/tax-engine.test.ts tests/integration/team-invitations.test.ts tests/integration/user-identity.test.ts tests/integration/wp-financial-lifecycle-e2e.test.ts tests/integration/wp-inventory-readiness.test.ts tests/integration/wp-public-inquiry-scenarios.test.ts tests/integration/wp-public-inquiry-thank-you.test.ts tests/integration/wp-staff-quote-delivery.test.ts tests/integration/wp-staff-quote-draft.test.ts tests/integration/wp-staff-workflow.test.ts
+◇ injected env (4) from .env.test // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (7) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=ep-bold-art-avjy5nt4-pooler.c-11.us-east-1.aws.neon.tech database=neondb
+
+ RUN  v4.1.11 /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm
+
+
+ Test Files  39 passed (39)
+      Tests  175 passed (175)
+   Start at  10:20:22
+   Duration  843.16s (transform 1.92s, setup 24.98s, import 8.01s, tests 802.17s, environment 5ms)
+

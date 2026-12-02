@@ -12,6 +12,8 @@ import {
   createBlankProposal,
   ensureProposalCatalogSeeded,
   ensureProposalCommsInquiry,
+  expectProposalWorkspaceDark,
+  isProposalWorkspaceExpectedOff,
   openProposalWorkspace,
   readProposalDelivery,
   type ProposalCommsInquiryFixture,
@@ -75,6 +77,24 @@ test.describe("Proposal delivery & customer communications", { tag: ["@proposal-
       const identity = await readClerkIdentity(page);
       expect(identity.clerkUserId).toBe(expected.clerkUserId);
       await switchToTestCenterB(page, baseURL);
+    });
+
+    if (isProposalWorkspaceExpectedOff()) {
+      await test.step("dark build: no workspace, preview 404, no proposal communications", async () => {
+        await expectProposalWorkspaceDark(page, baseURL, {
+          inquiryPath: inquiry.inquiryPath,
+          inquiryId: inquiry.inquiryId,
+        });
+        const dark = readProposalDelivery(inquiry);
+        expect(dark.manifests).toHaveLength(0);
+        expect(dark.events).toHaveLength(0);
+        expect(dark.requests).toHaveLength(0);
+        expect(dark.reservationCount).toBe(0);
+      });
+      return;
+    }
+
+    await test.step("open proposal workspace", async () => {
       ensureProposalCatalogSeeded();
       await openProposalWorkspace(page, baseURL, inquiry.inquiryPath);
     });

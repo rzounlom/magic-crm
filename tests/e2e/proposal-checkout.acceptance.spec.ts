@@ -10,7 +10,10 @@ import {
   approveSelectedAlternative,
   createBlankProposal,
   ensureProposalCatalogSeeded,
+  expectProposalWorkspaceDark,
+  isProposalWorkspaceExpectedOff,
   openProposalWorkspace,
+  PROPOSAL_WORKSPACE_OFF_SKIP,
 } from "./helpers/proposal-acceptance";
 import {
   addCatalogItemByName,
@@ -86,13 +89,29 @@ test.describe("Proposal checkout & booking", { tag: ["@proposal-checkout"] }, ()
     const expected = identityForRole(identities.fixture, "administrator");
     if (!expected) throw new Error("Missing Administrator identity.");
 
-    const { panel, mode } = await buildApprovedAlternative(page, result.fixture, expected.clerkUserId);
-    test.skip(mode === "synthetic", "Server has synthetic flags (next dev); the happy-path test covers it.");
+    if (isProposalWorkspaceExpectedOff()) {
+      // Dark build: no workspace means no approval, delivery panel or checkout offer at all.
+      await page.goto(`${baseURL}/app`, { waitUntil: "domcontentloaded" });
+      if (page.url().includes("sign-in")) {
+        throw new Error("Administrator storage expired — re-run pnpm test:e2e:auth");
+      }
+      const identity = await readClerkIdentity(page);
+      expect(identity.clerkUserId).toBe(expected.clerkUserId);
+      await expectProposalWorkspaceDark(page, baseURL, {
+        inquiryPath: result.fixture.inquiryPath,
+        inquiryId: result.fixture.inquiryId,
+      });
+      await expect(page.getByRole("button", { name: /^Deliver \(synthetic\)$/i })).toHaveCount(0);
+      detectedMode = "blocked";
+    } else {
+      const { panel, mode } = await buildApprovedAlternative(page, result.fixture, expected.clerkUserId);
+      test.skip(mode === "synthetic", "Server has synthetic flags (next dev); the happy-path test covers it.");
 
-    const eligibility = panel.locator("[data-delivery-eligibility]");
-    await expect(eligibility).toContainText(/Delivery is blocked/i);
-    await expect(eligibility).toContainText(/never available in Production|not enabled in this environment/i);
-    await expect(panel.getByRole("button", { name: /^Deliver \(synthetic\)$/i })).toHaveCount(0);
+      const eligibility = panel.locator("[data-delivery-eligibility]");
+      await expect(eligibility).toContainText(/Delivery is blocked/i);
+      await expect(eligibility).toContainText(/never available in Production|not enabled in this environment/i);
+      await expect(panel.getByRole("button", { name: /^Deliver \(synthetic\)$/i })).toHaveCount(0);
+    }
 
     // No issued link can exist, and an arbitrary token or checkout URL resolves to the generic page.
     const fake = `${baseURL}/proposal/${"x".repeat(43)}`;
@@ -118,6 +137,7 @@ test.describe("Proposal checkout & booking", { tag: ["@proposal-checkout"] }, ()
     browser,
   }) => {
     test.setTimeout(600_000);
+    test.skip(isProposalWorkspaceExpectedOff(), PROPOSAL_WORKSPACE_OFF_SKIP);
     test.skip(detectedMode === "blocked", "Synthetic checkout is fail-closed on this server (production build); blocked path verified above.");
     const result = ensureProposalCheckoutInquiry();
     test.skip(!result.ok, result.ok ? "" : result.reason);

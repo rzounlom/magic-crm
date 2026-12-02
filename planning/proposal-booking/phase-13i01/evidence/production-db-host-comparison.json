@@ -1,0 +1,84 @@
+{
+  "DATABASE_URL": {
+    "present": true,
+    "endpoint_id": null,
+    "has_pooler": false,
+    "is_neon": false,
+    "db_name_from_url": null,
+    "user_from_url": null
+  },
+  "DIRECT_URL": {
+    "present": false
+  },
+  "MCRM_DATABASE_URL": {
+    "present": true,
+    "endpoint_id": "ep-bold-art-avjy5nt4-pooler",
+    "has_pooler": true,
+    "is_neon": true,
+    "db_name_from_url": "neondb",
+    "user_from_url": "neondb_owner"
+  },
+  "MCRM_DATABASE_URL_UNPOOLED": {
+    "present": true,
+    "endpoint_id": "ep-bold-art-avjy5nt4",
+    "has_pooler": false,
+    "is_neon": true,
+    "db_name_from_url": "neondb",
+    "user_from_url": "neondb_owner"
+  },
+  "MCRM_POSTGRES_URL": {
+    "present": true,
+    "endpoint_id": "ep-bold-art-avjy5nt4-pooler",
+    "has_pooler": true,
+    "is_neon": true,
+    "db_name_from_url": "neondb",
+    "user_from_url": "neondb_owner"
+  },
+  "MCRM_POSTGRES_URL_NON_POOLING": {
+    "present": true,
+    "endpoint_id": "ep-bold-art-avjy5nt4",
+    "has_pooler": false,
+    "is_neon": true,
+    "db_name_from_url": "neondb",
+    "user_from_url": "neondb_owner"
+  },
+  "MCRM_POSTGRES_PRISMA_URL": {
+    "present": true,
+    "endpoint_id": "ep-bold-art-avjy5nt4-pooler",
+    "has_pooler": true,
+    "is_neon": true,
+    "db_name_from_url": "neondb",
+    "user_from_url": "neondb_owner"
+  },
+  "MCRM_PGHOST": {
+    "present": true,
+    "endpoint_id": "ep-bold-art-avjy5nt4-pooler",
+    "has_pooler": true,
+    "is_neon": true,
+    "db_name_from_url": null,
+    "user_from_url": null
+  },
+  "MCRM_PGHOST_UNPOOLED": {
+    "present": true,
+    "endpoint_id": "ep-bold-art-avjy5nt4",
+    "has_pooler": false,
+    "is_neon": true,
+    "db_name_from_url": null,
+    "user_from_url": null
+  },
+  "MCRM_POSTGRES_HOST": {
+    "present": true,
+    "endpoint_id": "ep-bold-art-avjy5nt4-pooler",
+    "has_pooler": true,
+    "is_neon": true,
+    "db_name_from_url": null,
+    "user_from_url": null
+  },
+  "local_env_endpoint_ids": [
+    "ep-bold-art-avjy5nt4",
+    "ep-bold-art-avjy5nt4-pooler"
+  ],
+  "DATABASE_URL_equals_local_DEV_endpoint": false,
+  "neon_project_id": "cool-lab-28657038",
+  "missing_DIRECT_URL": true
+}

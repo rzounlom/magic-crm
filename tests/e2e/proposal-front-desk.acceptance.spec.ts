@@ -6,6 +6,7 @@ import {
   resolveE2ERoleAuth,
   resolveE2EWpInquiry,
 } from "./helpers/e2e-auth";
+import { isProposalWorkspaceExpectedOff } from "./helpers/proposal-acceptance";
 import { switchToTestCenterB } from "./helpers/quote-acceptance";
 
 const auth = resolveE2ERoleAuth("front_desk");
@@ -37,7 +38,12 @@ test.describe("Front Desk proposal restrictions", { tag: ["@proposals", "@propos
     });
 
     const proposalsTab = page.getByRole("tab", { name: /^Proposals$/i });
-    if (await proposalsTab.count()) {
+    if (isProposalWorkspaceExpectedOff()) {
+      // Front Desk may be refused the inquiry by RBAC; wait for the rendered page either way.
+      await expect(page.getByRole("heading", { level: 1, name: /^Inquiry/i })).toBeVisible({ timeout: 30_000 });
+      await expect(proposalsTab).toHaveCount(0);
+      await expect(page.locator("[data-proposal-workspace]")).toHaveCount(0);
+    } else if (await proposalsTab.count()) {
       await proposalsTab.click();
       await expect(page.getByText(/do not have permission to build proposals/i)).toBeVisible();
       await expect(page.getByRole("button", { name: /^New proposal$/i })).toHaveCount(0);

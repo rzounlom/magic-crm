@@ -13,8 +13,11 @@ import {
   createBlankProposal,
   ensureProposalCatalogSeeded,
   ensureProposalCommsInquiry,
+  expectProposalWorkspaceDark,
+  isProposalWorkspaceExpectedOff,
   openProposalWorkspace,
   prepareProposalWorkspace,
+  PROPOSAL_WORKSPACE_OFF_SKIP,
   readProposalDelivery,
   readProposalSnapshot,
 } from "./helpers/proposal-acceptance";
@@ -40,7 +43,44 @@ test.describe("Customer proposal presentation", { tag: ["@customer-proposals"] }
 
   test.use({ storageState: auth.ok ? auth.storageStatePath : undefined });
 
+  test("dark build: no Proposals tab and the internal preview returns 404", async ({ page }) => {
+    test.skip(!isProposalWorkspaceExpectedOff(), "Runs only with E2E_EXPECT_PROPOSAL_WORKSPACE=off.");
+    test.setTimeout(150_000);
+    const baseURL = assertLocalhostBaseUrl(
+      process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
+    );
+    if (!identities.ok || !inquiry.ok) throw new Error("Fixture resolution failed.");
+    const expected = identityForRole(identities.fixture, "administrator");
+    if (!expected) throw new Error("Missing Administrator identity.");
+
+    await page.goto(`${baseURL}/app`, { waitUntil: "domcontentloaded" });
+    if (page.url().includes("sign-in")) {
+      throw new Error("Administrator storage expired — re-run pnpm test:e2e:auth");
+    }
+    const identity = await readClerkIdentity(page);
+    expect(identity.clerkUserId).toBe(expected.clerkUserId);
+
+    await expectProposalWorkspaceDark(page, baseURL, {
+      inquiryPath: inquiry.fixture.inquiryPath,
+      inquiryId: inquiry.fixture.inquiryId,
+    });
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    const mobile = await page.goto(`${baseURL}/proposal-preview/${inquiry.fixture.inquiryId}`, {
+      waitUntil: "domcontentloaded",
+    });
+    expect(mobile?.status()).toBe(404);
+    await expect(page.locator("[data-customer-proposal-experience]")).toHaveCount(0);
+
+    const synthetic = await page.goto(
+      `${baseURL}/synthetic/proposal-experience/does-not-matter`,
+      { waitUntil: "domcontentloaded" },
+    );
+    expect(synthetic?.status()).toBe(404);
+  });
+
   test("internal multi-alternative preview and full customer page", async ({ page }) => {
+    test.skip(isProposalWorkspaceExpectedOff(), PROPOSAL_WORKSPACE_OFF_SKIP);
     test.setTimeout(180_000);
     const baseURL = assertLocalhostBaseUrl(
       process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
@@ -115,6 +155,7 @@ test.describe("Customer proposal presentation", { tag: ["@customer-proposals"] }
   });
 
   test("mobile customer experience remains usable", async ({ page }) => {
+    test.skip(isProposalWorkspaceExpectedOff(), PROPOSAL_WORKSPACE_OFF_SKIP);
     test.setTimeout(120_000);
     const baseURL = assertLocalhostBaseUrl(
       process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
@@ -173,6 +214,18 @@ test.describe("Customer proposal links (Phase 13F)", { tag: ["@customer-proposal
       const fixture = ensureProposalCommsInquiry();
       test.skip(!fixture.ok, fixture.ok ? "" : fixture.reason);
       if (!fixture.ok) return;
+      if (isProposalWorkspaceExpectedOff()) {
+        // Dark build: nothing can be issued, so no manifest, request or HOLD may exist.
+        await expectProposalWorkspaceDark(page, baseURL, {
+          inquiryPath: fixture.fixture.inquiryPath,
+          inquiryId: fixture.fixture.inquiryId,
+        });
+        const dark = readProposalDelivery(fixture.fixture);
+        expect(dark.manifests).toHaveLength(0);
+        expect(dark.requests).toHaveLength(0);
+        expect(dark.reservationCount).toBe(0);
+        return;
+      }
       ensureProposalCatalogSeeded();
       await openProposalWorkspace(page, baseURL, fixture.fixture.inquiryPath);
       await createBlankProposal(page, "Customer Link A");

@@ -1,0 +1,54 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+> Fetched deployment "magic-6io0ck39j-rzounloms-projects.vercel.app" in rzounloms-projects [569ms]
+
+  General
+
+    id		dpl_D9zhHBbVSVjzzPsVkRaYYoS5uzwf
+    name	magic-crm
+    target	production
+    status	● Ready
+    url		https://magic-6io0ck39j-rzounloms-projects.vercel.app
+    created	Sun Nov 22 2026 20:40:43 GMT-0500 (Eastern Standard Time) [10d ago]
+
+
+  Build Machine
+
+    requested build machine basic
+    actual assigned cores   2 vCPU (actual assignment)
+    memory                  8192 MiB
+    selection type          fixed
+    selection source        plan-default
+
+
+  Build Cache
+
+    size       509.35 MiB / 5 GiB limit
+    file count ~44,012 (approx., paths selected for packing)
+
+
+  Duration
+
+    build duration	37s
+    post-build duration	41s
+    billable duration	2m
+    CPU Minutes Usage	4 minutes (2m x 2vCPU)
+
+
+  Aliases
+
+    ╶ https://magic-crm-eta.vercel.app
+    ╶ https://magic-crm-rzounloms-projects.vercel.app
+    ╶ https://magic-crm-git-main-rzounloms-projects.vercel.app
+    
+
+  Builds
+
+    ┌ .        [0ms]
+    ├── λ index (4.24MB) [iad1]
+    ├── λ _global-error (4.24MB) [iad1]
+    ├── λ _global-error.rsc (4.24MB) [iad1]
+    ├── λ _global-error.segments/__PAGE__.segment.rsc (4.24MB) [iad1]
+    ├── λ _global-error.segments/_full.segment.rsc (4.24MB) [iad1]
+    └── 68 output items hidden
+    
+

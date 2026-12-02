@@ -1,0 +1,390 @@
+{
+  "identity": {
+    "endpoint": "ep-bold-art-avjy5nt4",
+    "database": "neondb",
+    "role": "neondb_owner",
+    "serverVersion": "18.7 (3190d2f)",
+    "transactionReadOnly": "on"
+  },
+  "tablesPresent": [
+    "bookings",
+    "inquiries",
+    "organization_capability_settings",
+    "proposal_checkout_attempts",
+    "proposal_customer_requests",
+    "proposal_delivery_manifests",
+    "proposal_inbound_messages",
+    "proposal_itinerary_entries",
+    "proposal_line_items",
+    "proposal_optional_enhancements",
+    "proposal_options",
+    "proposal_payment_events",
+    "proposal_revisions",
+    "proposal_sets",
+    "resource_reservations"
+  ],
+  "migrations": [
+    {
+      "name": "20260830200000_tenant_foundation",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-08-30 22:06:13.251393+00",
+      "finishedAt": "2026-08-30 22:06:13.935649+00"
+    },
+    {
+      "name": "20260830220000_user_profile_default_location_same_tenant",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-08-30 22:06:14.005879+00",
+      "finishedAt": "2026-08-30 22:06:14.186584+00"
+    },
+    {
+      "name": "20260830221500_user_profile_default_location_restrict",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-08-30 22:11:36.426077+00",
+      "finishedAt": "2026-08-30 22:11:36.631768+00"
+    },
+    {
+      "name": "20260830223000_user_profile_org_membership",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-08-30 22:33:03.857687+00",
+      "finishedAt": "2026-08-30 22:33:04.180435+00"
+    },
+    {
+      "name": "20260831051500_security_groups_and_audit",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-08-31 09:26:57.250352+00",
+      "finishedAt": "2026-08-31 09:26:58.405789+00"
+    },
+    {
+      "name": "20260831060000_user_profile_identity_display",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-08-31 09:55:32.158852+00",
+      "finishedAt": "2026-08-31 09:55:32.331541+00"
+    },
+    {
+      "name": "20260902070000_team_invitations_and_onboarding",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-02 10:25:06.76711+00",
+      "finishedAt": "2026-09-02 10:25:07.474134+00"
+    },
+    {
+      "name": "20260906140000_ai_intake_sales_agent",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-06 14:02:47.437725+00",
+      "finishedAt": "2026-09-06 14:02:48.879399+00"
+    },
+    {
+      "name": "20260909120000_personal_event_planner",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-09 11:09:51.669153+00",
+      "finishedAt": "2026-09-09 11:09:52.191192+00"
+    },
+    {
+      "name": "20260909140000_finite_resource_schedule",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-09 11:51:31.705836+00",
+      "finishedAt": "2026-09-09 11:51:32.215555+00"
+    },
+    {
+      "name": "20260909160000_resource_management_schedule",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-09 12:25:51.282884+00",
+      "finishedAt": "2026-09-09 12:25:51.500383+00"
+    },
+    {
+      "name": "20260909180000_live_agent_workspace",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-09 16:32:32.016652+00",
+      "finishedAt": "2026-09-09 16:32:32.394236+00"
+    },
+    {
+      "name": "20260909200000_confirmed_bookings",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-09 17:04:49.409637+00",
+      "finishedAt": "2026-09-09 17:04:50.488839+00"
+    },
+    {
+      "name": "20260916120000_booking_catalog",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-16 10:52:51.697855+00",
+      "finishedAt": "2026-09-16 10:52:53.248183+00"
+    },
+    {
+      "name": "20260916180000_phase_3b_holds_booking",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-16 11:15:37.747918+00",
+      "finishedAt": "2026-09-16 11:15:38.405651+00"
+    },
+    {
+      "name": "20260920120000_composite_resource_requirements",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-20 10:19:13.475767+00",
+      "finishedAt": "2026-09-20 10:19:13.812028+00"
+    },
+    {
+      "name": "20260920140000_pending_bookings",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-20 11:19:44.346424+00",
+      "finishedAt": "2026-09-20 11:19:44.912806+00"
+    },
+    {
+      "name": "20260922120000_booking_cancel_inquiry_archive",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-22 10:04:48.117517+00",
+      "finishedAt": "2026-09-22 10:04:48.606512+00"
+    },
+    {
+      "name": "20260926180000_product_scheduling_behavior",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-26 17:16:42.949335+00",
+      "finishedAt": "2026-09-26 17:16:43.335881+00"
+    },
+    {
+      "name": "20260926200000_inquiry_notification_seen",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-26 19:32:42.935936+00",
+      "finishedAt": "2026-09-26 19:32:44.010221+00"
+    },
+    {
+      "name": "20260926210000_inquiry_intake_preferences",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-27 00:46:21.508555+00",
+      "finishedAt": "2026-09-27 00:46:22.40183+00"
+    },
+    {
+      "name": "20260927150000_attraction_interests",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-09-27 15:10:01.82897+00",
+      "finishedAt": "2026-09-27 15:10:06.594223+00"
+    },
+    {
+      "name": "20261010120000_product_experience_grants",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-10-10 17:17:47.340088+00",
+      "finishedAt": "2026-10-10 17:17:48.657302+00"
+    },
+    {
+      "name": "20261010140000_package_intake_declarations",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-10-10 17:51:10.397972+00",
+      "finishedAt": "2026-10-10 17:51:11.459595+00"
+    },
+    {
+      "name": "20261010160000_pricing_promotions_weekend_days",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-10-10 18:17:44.809986+00",
+      "finishedAt": "2026-10-10 18:17:46.419528+00"
+    },
+    {
+      "name": "20261010180000_tax_engine_foundation",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-10-10 19:13:21.861345+00",
+      "finishedAt": "2026-10-10 19:13:25.477896+00"
+    },
+    {
+      "name": "20261010190000_operating_hours_guardrails",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-10-10 21:32:24.345914+00",
+      "finishedAt": "2026-10-10 21:32:28.216202+00"
+    },
+    {
+      "name": "20261010200000_operating_hours_staff_exceptions",
+      "finished": false,
+      "rolledBack": true,
+      "startedAt": "2026-10-10 21:50:59.656613+00",
+      "finishedAt": null
+    },
+    {
+      "name": "20261010200000_operating_hours_staff_exceptions",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-10-10 21:51:57.360882+00",
+      "finishedAt": "2026-10-10 21:51:58.839126+00"
+    },
+    {
+      "name": "20261017180000_scenario_lab_foundation",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-10-17 19:47:40.694244+00",
+      "finishedAt": "2026-10-17 19:47:41.376195+00"
+    },
+    {
+      "name": "20261017200000_scenario_lab_run_lifecycle",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-10-17 19:58:09.754341+00",
+      "finishedAt": "2026-10-17 19:58:10.407009+00"
+    },
+    {
+      "name": "20261110140000_inquiry_acknowledgment_idempotency",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-11-10 17:45:04.629168+00",
+      "finishedAt": "2026-11-10 17:45:04.834625+00"
+    },
+    {
+      "name": "20261110160000_organization_customer_facing_name",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-11-10 21:39:12.430859+00",
+      "finishedAt": "2026-11-10 21:39:12.656519+00"
+    },
+    {
+      "name": "20261201120000_proposal_domain_foundation",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-12-01 12:23:32.474037+00",
+      "finishedAt": "2026-12-01 12:23:32.474037+00"
+    },
+    {
+      "name": "20261201180000_proposal_ops_foundation",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-12-01 17:26:44.414155+00",
+      "finishedAt": "2026-12-01 17:26:44.71197+00"
+    },
+    {
+      "name": "20261201190000_proposal_itinerary_line_fk_setnull",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-12-01 17:33:43.255393+00",
+      "finishedAt": "2026-12-01 17:33:43.486624+00"
+    },
+    {
+      "name": "20261201200000_proposal_delivery_comms",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-12-01 20:17:28.242335+00",
+      "finishedAt": "2026-12-01 20:17:28.57626+00"
+    },
+    {
+      "name": "20261201210000_proposal_checkout_booking",
+      "finished": false,
+      "rolledBack": true,
+      "startedAt": "2026-12-02 00:43:25.967368+00",
+      "finishedAt": null
+    },
+    {
+      "name": "20261201210000_proposal_checkout_booking",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-12-02 00:43:44.476511+00",
+      "finishedAt": "2026-12-02 00:43:44.821154+00"
+    },
+    {
+      "name": "20261202010000_organization_capability_settings",
+      "finished": true,
+      "rolledBack": false,
+      "startedAt": "2026-12-02 03:52:12.147159+00",
+      "finishedAt": "2026-12-02 03:52:12.475616+00"
+    }
+  ],
+  "totals": {
+    "organizations": 3,
+    "organizationsSyntheticSlug": 1,
+    "organizationsGenerations": 1,
+    "inquiries": 225,
+    "bookings": 38,
+    "resourceReservations": 155,
+    "resourceReservationsHold": 81,
+    "proposalSets": 49,
+    "proposalDeliveryManifests": 34,
+    "proposalCheckoutAttempts": 28,
+    "proposalPaymentEvents": 28,
+    "organizationCapabilitySettings": 0
+  },
+  "synthetic": {
+    "organizationIdPresent": true,
+    "organizationIdPrefix": "huqlb9",
+    "inquiries": 165,
+    "bookings": 30,
+    "resourceReservations": 111,
+    "resourceReservationsHold": 66,
+    "proposalSets": 49,
+    "proposalDeliveryManifests": 34,
+    "proposalCheckoutAttempts": 28,
+    "proposalPaymentEvents": 28,
+    "e2eLaneProducts": 1,
+    "e2ePizzaProducts": 1
+  },
+  "generations": {
+    "inquiries": 58,
+    "bookings": 7,
+    "proposalSets": 0,
+    "proposalDeliveryManifests": 0,
+    "proposalCheckoutAttempts": 0,
+    "capabilitySettings": 0
+  },
+  "requiredColumns": [
+    {
+      "table": "organization_capability_settings",
+      "column": "customerProposalAccess"
+    },
+    {
+      "table": "organization_capability_settings",
+      "column": "customerProposalDelivery"
+    },
+    {
+      "table": "organization_capability_settings",
+      "column": "employeeProposalWorkspace"
+    },
+    {
+      "table": "organization_capability_settings",
+      "column": "organizationId"
+    },
+    {
+      "table": "organization_capability_settings",
+      "column": "updatedAt"
+    },
+    {
+      "table": "proposal_checkout_attempts",
+      "column": "id"
+    },
+    {
+      "table": "proposal_checkout_attempts",
+      "column": "organizationId"
+    },
+    {
+      "table": "proposal_checkout_attempts",
+      "column": "status"
+    },
+    {
+      "table": "proposal_sets",
+      "column": "id"
+    },
+    {
+      "table": "proposal_sets",
+      "column": "inquiryId"
+    },
+    {
+      "table": "proposal_sets",
+      "column": "organizationId"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "DATABASE_URL": {
+    "target": [
+      "production"
+    ],
+    "type": "sensitive",
+    "api_decrypt": "empty_value_returned",
+    "note": "Host not independently readable via CLI/API decrypt in this session"
+  },
+  "MCRM_DATABASE_URL_UNPOOLED": {
+    "target": [
+      "production",
+      "preview"
+    ],
+    "endpoint_id": "ep-bold-art-avjy5nt4",
+    "database": "neondb",
+    "user": "neondb_owner",
+    "has_pooler": false
+  },
+  "MCRM_PGHOST_UNPOOLED": {
+    "endpoint_id": "ep-bold-art-avjy5nt4"
+  },
+  "MCRM_NEON_PROJECT_ID": {
+    "value_safe": "cool-lab-28657038"
+  },
+  "MCRM_PGDATABASE": {
+    "value_safe": "neondb"
+  },
+  "DIRECT_URL": {
+    "present_on_vercel": false
+  }
+}

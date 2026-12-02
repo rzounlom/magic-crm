@@ -1,0 +1,29 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+> Found Project rzounloms-projects/magic-crm [581ms]
+
+  General
+
+    ID				prj_6NPevGBn1Ke49ij3DRVInpV2ebO8
+    Name			magic-crm
+    Owner			rzounlom's projects
+    Created At			30 August 2026 17:45:14 [94d ago]
+    Root Directory		.
+    Node.js Version		24.x
+
+  Framework Settings
+
+    Framework Preset		Next.js
+    Build Command		`npm run build` or `next build`
+    Output Directory		Next.js default
+    Install Command		`yarn install`, `pnpm install`, `npm install`, or `bun install`
+
+  Git
+
+    Git Repository		rzounlom/magic-crm (GitHub)
+    Production Branch		main
+
+  Sandbox
+
+    Region			iad1
+    Failover Regions		None
+

@@ -1,0 +1,16 @@
+
+Running 5 tests using 1 worker
+
+(node:51078) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [setup-clerk] › tests/e2e/clerk.setup.ts:13:6 › clerk testing token + sign-in health (522ms)
+(node:51097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate administrator (8.3s)
+  ✓  3 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate event_sales (8.1s)
+  ✓  4 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate front_desk (6.5s)
+(node:51229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 [proposal-front-desk] › tests/e2e/proposal-front-desk.acceptance.spec.ts:23:7 › Front Desk proposal restrictions › does not expose proposal builder editing on inquiry @proposals @proposal-front-desk (11.5s)
+
+  5 passed (37.4s)

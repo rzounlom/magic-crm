@@ -1,0 +1,30 @@
+{
+  "id": "dpl_D9zhHBbVSVjzzPsVkRaYYoS5uzwf",
+  "url": "magic-6io0ck39j-rzounloms-projects.vercel.app",
+  "readyState": "READY",
+  "target": "production",
+  "createdAt": 1795398043362,
+  "buildingAt": 1795398049354,
+  "source": "git",
+  "gitSource": {
+    "ref": "main",
+    "repoId": 1351766885,
+    "sha": "14c97e76fd64ebb1126cef4c32003e94598d200d",
+    "type": "github",
+    "prId": null
+  },
+  "meta": {
+    "githubCommitSha": "14c97e76fd64ebb1126cef4c32003e94598d200d",
+    "githubCommitRef": "main",
+    "githubCommitMessage": "Document Phase 12O Production Ready release status.\n\nCo-authored-by: Cursor <cursoragent@cursor.com>",
+    "githubCommitAuthorName": "rzounlom",
+    "githubRepo": "magic-crm",
+    "githubOrg": "rzounlom"
+  },
+  "projectSettings": {
+    "framework": "nextjs",
+    "buildCommand": null,
+    "installCommand": null,
+    "outputDirectory": null
+  }
+}
