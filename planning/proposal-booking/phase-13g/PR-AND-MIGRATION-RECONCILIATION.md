@@ -12,7 +12,7 @@ Working notes for the stacked proposal branches. The consolidated version — in
 | #36 | 13D | 13C |
 | #37 | 13E | 13D |
 | #38 | 13F delivery | 13E |
-| (unopened) | 13G checkout, branch `phase-13g-proposal-checkout-booking` | 13F |
+| #39 | 13G checkout, branch `phase-13g-proposal-checkout-booking` | 13F |
 
 Retarget each PR to `main` only after its base merges. 13G must not merge before 13F.
 

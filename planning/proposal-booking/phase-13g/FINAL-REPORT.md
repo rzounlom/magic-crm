@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01  
 **Branch:** `phase-13g-proposal-checkout-booking` (stacks on Phase 13F)  
-**PR:** _filled in at PR creation_ — base `phase-13f-proposal-delivery-comms` (PR [#38](https://github.com/rzounlom/magic-crm/pull/38))  
+**PR:** [#39](https://github.com/rzounlom/magic-crm/pull/39) (open) — base `phase-13f-proposal-delivery-comms` (PR [#38](https://github.com/rzounlom/magic-crm/pull/38))  
 **Nature:** Synthetic checkout and booking. **No** merge, Production deploy, Production data writes, live payment provider, live email, Production HOLDs, or Production bookings.
 
 ---
@@ -90,7 +90,7 @@ See [`ADR-001-proposal-checkout-booking.md`](./ADR-001-proposal-checkout-booking
 | [#36](https://github.com/rzounlom/magic-crm/pull/36) | 13D ops | `phase-13d-proposal-ops-foundation` | `phase-13c-…` (#35) |
 | [#37](https://github.com/rzounlom/magic-crm/pull/37) | 13E customer presentation | `phase-13e-customer-proposal-experience` | `phase-13d-…` (#36) |
 | [#38](https://github.com/rzounlom/magic-crm/pull/38) | 13F delivery & comms | `phase-13f-proposal-delivery-comms` | `phase-13e-…` (#37) |
-| _13G PR_ | 13G checkout & booking | `phase-13g-proposal-checkout-booking` | `phase-13f-…` (#38) |
+| [#39](https://github.com/rzounlom/magic-crm/pull/39) | 13G checkout & booking | `phase-13g-proposal-checkout-booking` | `phase-13f-…` (#38) |
 
 #33 and #34 both target `main` (13A is docs-only and independent); from #35 onward each PR stacks on the previous one. All are open; none merged or deployed. Merge order: #33 and #34 (either order), then #35 → #38 → 13G, retargeting each to `main` only after its base merges. **13G must not merge before 13F.**
 
@@ -276,4 +276,4 @@ Status key: **Implemented** = real code path exercised end to end. **Synthetic-o
 
 ## PR status
 
-_Filled in at PR creation._
+[#39](https://github.com/rzounlom/magic-crm/pull/39) — `phase-13g-proposal-checkout-booking` → `phase-13f-proposal-delivery-comms`, **open**. Not merged, not deployed. Retarget to `main` only after #38 merges.
