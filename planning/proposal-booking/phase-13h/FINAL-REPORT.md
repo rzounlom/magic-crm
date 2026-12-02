@@ -1,7 +1,7 @@
 # Phase 13H — Consolidated acceptance, security, reliability and release readiness
 
 **Date:** 2026-12-01  
-**Branch:** `phase-13h-acceptance-release-readiness` (stacked on `phase-13g-proposal-checkout-booking`, PR [#39](https://github.com/rzounlom/magic-crm/pull/39))  
+**Branch:** `phase-13h-acceptance-release-readiness` (stacked on `phase-13g-proposal-checkout-booking`, PR [#39](https://github.com/rzounlom/magic-crm/pull/39)); this phase is PR [#40](https://github.com/rzounlom/magic-crm/pull/40), OPEN  
 **Nature:** acceptance and focused remediation. **No** merge, deploy, Production migration, Production write, live payment, live email, Vercel Preview synthetic run, or Scenario Lab access.
 
 **STOP — Phase 13H ends here.** Phase 13I has not been started. Awaiting owner review and explicit release authorization.
@@ -57,7 +57,7 @@ Read from GitHub (`gh pr list`) and local Git on 2026-12-01. `main` and `origin/
 | [#37](https://github.com/rzounlom/magic-crm/pull/37) | 13E customer | `phase-13e-customer-proposal-experience` | `phase-13d-…` | `d49d1e5` | `14c97e7` | OPEN |
 | [#38](https://github.com/rzounlom/magic-crm/pull/38) | 13F delivery | `phase-13f-proposal-delivery-comms` | `phase-13e-…` | `e7fbe54` | `14c97e7` | OPEN |
 | [#39](https://github.com/rzounlom/magic-crm/pull/39) | 13G checkout | `phase-13g-proposal-checkout-booking` | `phase-13f-…` | `7cad9f6` | `14c97e7` | OPEN |
-| 13H (this PR) | 13H acceptance | `phase-13h-acceptance-release-readiness` | `phase-13g-…` | see PR | `14c97e7` | OPEN |
+| [#40](https://github.com/rzounlom/magic-crm/pull/40) | 13H acceptance | `phase-13h-acceptance-release-readiness` | `phase-13g-…` | see PR | `14c97e7` | OPEN |
 
 - **Resolved inconsistency:** #33 and #34 **both** target `main`. However, `ca7d19e` (13A) is an ancestor of `f97e860` (13B): the history is strictly linear `13A → 13B → … → 13G → 13H`. So #34's diff against `main` already includes 13A's documentation (P3-7). This is harmless with the single release-PR strategy.
 - Every head is an ancestor of the next (verified with `git merge-base --is-ancestor`). The 13G head contains all 13A–13G implementation and documentation: 14 commits, 258 files, +29,208 / −80 against `main`.
