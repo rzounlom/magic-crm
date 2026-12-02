@@ -32,7 +32,7 @@ import {
 } from "../tests/e2e/helpers/proposal-delivery";
 import { switchToTestCenterB } from "../tests/e2e/helpers/quote-acceptance";
 
-const OUT = path.join("docs", "design", "phase-13g-screenshots");
+const OUT = process.env.SCREENSHOT_OUT_DIR ?? path.join("docs", "design", "phase-13g-screenshots");
 const written: string[] = [];
 
 async function shot(target: Page | Locator, name: string, fullPage = false) {

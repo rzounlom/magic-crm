@@ -21,6 +21,7 @@ import {
   previewProposalDeliveryEmailAction,
   resolveProposalRequestAction,
   respondToProposalRequestAction,
+  retryProposalCheckoutConfirmationAction,
   revokeProposalDeliveryAction,
   type ProposalDeliveryStateResult,
 } from "@/server/actions/proposal-delivery";
@@ -473,6 +474,9 @@ export function ProposalDeliveryPanel({ inquiryId, proposalSetId, revisionKey }:
           }).then((result) => Boolean(result?.ok))
         }
         onResolve={(request) => void runAction(resolveProposalRequestAction, { requestId: request.id })}
+        onRetryCheckout={(checkoutAttemptId) =>
+          void runAction(retryProposalCheckoutConfirmationAction, { checkoutAttemptId })
+        }
       />
 
       <ConfirmDialog
@@ -535,11 +539,13 @@ function ProposalCommunicationTimeline({
   busy,
   onRespond,
   onResolve,
+  onRetryCheckout,
 }: {
   communications: LoadedState["communications"];
   busy: boolean;
   onRespond: (request: ProposalCustomerRequestView, message: string, markResolved: boolean) => Promise<boolean>;
   onResolve: (request: ProposalCustomerRequestView) => void;
+  onRetryCheckout: (checkoutAttemptId: string) => void;
 }) {
   const [replyFor, setReplyFor] = useState<string | null>(null);
   const [reply, setReply] = useState("");
@@ -580,6 +586,20 @@ function ProposalCommunicationTimeline({
               <a className="text-primary underline" href={`/app/bookings/${attempt.bookingId}`}>
                 View booking
               </a>
+            </>
+          ) : null}
+          {attempt.status === "PAYMENT_VERIFIED" ? (
+            <>
+              {" "}
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                data-checkout-retry={attempt.id}
+                onClick={() => onRetryCheckout(attempt.id)}
+              >
+                Retry booking confirmation
+              </Button>
             </>
           ) : null}
         </p>
