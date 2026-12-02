@@ -1,0 +1,13 @@
+{
+  "name": "magic-crm",
+  "framework": "nextjs",
+  "nodeVersion": "24.x",
+  "buildCommand": null,
+  "installCommand": null,
+  "outputDirectory": null,
+  "rootDirectory": null,
+  "commandForIgnoringBuildStep": "if [ \"$VERCEL_GIT_COMMIT_REF\" = \"scenario-lab-deploy\" ]; then exit 0; else exit 1; fi",
+  "autoExposeSystemEnvs": true,
+  "live": false,
+  "link": "github"
+}

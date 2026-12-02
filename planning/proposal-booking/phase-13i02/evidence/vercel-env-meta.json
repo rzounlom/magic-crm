@@ -1,0 +1,245 @@
+[
+  {
+    "key": "OPENAI_SALES_MODEL",
+    "type": "encrypted",
+    "target": [
+      "production"
+    ],
+    "gitBranch": null,
+    "updated": 1788709001805
+  },
+  {
+    "key": "OPENAI_API_KEY",
+    "type": "sensitive",
+    "target": [
+      "production"
+    ],
+    "gitBranch": null,
+    "updated": 1788708958404
+  },
+  {
+    "key": "NEXT_PUBLIC_APP_URL",
+    "type": "encrypted",
+    "target": [
+      "production"
+    ],
+    "gitBranch": null,
+    "updated": 1788166700662
+  },
+  {
+    "key": "APP_URL",
+    "type": "encrypted",
+    "target": [
+      "production"
+    ],
+    "gitBranch": null,
+    "updated": 1788166623820
+  },
+  {
+    "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "type": "encrypted",
+    "target": [
+      "production"
+    ],
+    "gitBranch": null,
+    "updated": 1788166507942
+  },
+  {
+    "key": "CLERK_SECRET_KEY",
+    "type": "sensitive",
+    "target": [
+      "production"
+    ],
+    "gitBranch": null,
+    "updated": 1788166479951
+  },
+  {
+    "key": "DATABASE_URL",
+    "type": "sensitive",
+    "target": [
+      "production"
+    ],
+    "gitBranch": null,
+    "updated": 1788166423469
+  },
+  {
+    "key": "MCRM_POSTGRES_URL_NO_SSL",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513023
+  },
+  {
+    "key": "MCRM_POSTGRES_USER",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513023
+  },
+  {
+    "key": "MCRM_PGUSER",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513023
+  },
+  {
+    "key": "MCRM_NEON_PROJECT_ID",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_DATABASE_URL",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_POSTGRES_PASSWORD",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_PGDATABASE",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_POSTGRES_URL_NON_POOLING",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_DATABASE_URL_UNPOOLED",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_POSTGRES_DATABASE",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_PGHOST",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_VITE_NEON_AUTH_URL",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_PGPASSWORD",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_POSTGRES_HOST",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_PGHOST_UNPOOLED",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_NEON_AUTH_BASE_URL",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_POSTGRES_URL",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  },
+  {
+    "key": "MCRM_POSTGRES_PRISMA_URL",
+    "type": "encrypted",
+    "target": [
+      "production",
+      "preview"
+    ],
+    "gitBranch": null,
+    "updated": 1788126513022
+  }
+]
