@@ -34,10 +34,10 @@ Local lifecycle: `LOCAL-DATABASE-LIFECYCLE-GUIDE.md` (`pnpm db:local:*`).
 
 ## Release candidate identity
 
-- Product remediation + docs commit: **`dae7167`**
+- Product remediation commit (E2E-tested tree): **`dae7167`**
+- Branch tip after docs/build evidence: **`d71419b`** (documentation-only follow-up; no product code change)
 - Quote/employee E2E and unit/typecheck/lint/safety were run against the working tree that became `dae7167`.
-- Production build verified with clean `NODE_ENV` after commit (`evidence/build.log`).
-- Any subsequent docs-only SHA will be noted as documentation-only.
+- Production build verified with clean `NODE_ENV` (`evidence/build.log`).
 
 ## Boundaries honored
 
