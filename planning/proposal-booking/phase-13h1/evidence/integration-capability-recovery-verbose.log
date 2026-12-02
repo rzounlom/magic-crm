@@ -1,0 +1,323 @@
+$ node scripts/run-integration-tests.mjs tests/integration/proposal/proposal-checkout.test.ts --reporter=verbose -t 'capability exposure|checkout recovery'
+◇ injected env (4) from .env.test // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (7) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=ep-bold-art-avjy5nt4-pooler.c-11.us-east-1.aws.neon.tech database=neondb
+
+ RUN  v4.1.11 /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts
+◇ injected env (4) from .env.test // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (7) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ◈ secrets for agents [www.dotenvx.com]
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=ep-bold-art-avjy5nt4-pooler.c-11.us-east-1.aws.neon.tech database=neondb
+◇ injected env (4) from .env.test // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (7) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts
+[magiccrm] test database ping ok; running stale invitation cleanup
+◇ injected env (4) from .env.test // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (7) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts
+◇ injected env (4) from .env.test // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (7) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (4) from .env.test // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (7) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers a recorded payment event whose apply crashed when the event is redelivered
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_9418f7ce-32e7-43b5-922c-c7dfed7bc63b"}
+
+ ↓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout (postgres) > reserves, verifies a synthetic payment, and confirms one booking through the booking engine
+ ↓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout (postgres) > rejects unsigned, tampered, and cross-tenant payment events
+ ↓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout (postgres) > lets only one of two concurrent checkouts hold the last lane
+ ↓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout (postgres) > keeps a verified payment in reconciliation when the slot is lost before confirmation
+ ↓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout (postgres) > expires stale holds and still confirms an out-of-order success when inventory is free
+ ↓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout (postgres) > releases holds on failure and blocks checkout after revocation while preserving late payments
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers a recorded payment event whose apply crashed when the event is redelivered
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_9418f7ce-32e7-43b5-922c-c7dfed7bc63b"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers a recorded payment event whose apply crashed when the event is redelivered
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_9418f7ce-32e7-43b5-922c-c7dfed7bc63b"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers a recorded payment event whose apply crashed when the event is redelivered
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers a recorded payment event whose apply crashed when the event is redelivered
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (7) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers a recorded payment event whose apply crashed when the event is redelivered
+◇ injected env (4) from .env.test // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (7) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > applies a redelivered event that was recorded before the attempt was verified
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_a388aeb4-f6ff-4717-9cfa-85297775b27f"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > applies a redelivered event that was recorded before the attempt was verified
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_a388aeb4-f6ff-4717-9cfa-85297775b27f"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers a recorded payment event whose apply crashed when the event is redelivered 12885ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > applies a redelivered event that was recorded before the attempt was verified
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_a388aeb4-f6ff-4717-9cfa-85297775b27f"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > applies a redelivered event that was recorded before the attempt was verified
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > applies a redelivered event that was recorded before the attempt was verified
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (7) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > applies a redelivered event that was recorded before the attempt was verified
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (7) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > keeps HOLDs when cancel or a late failure loses the race to a verified payment, then staff recovery confirms once
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_b53ab03e-f73a-4dc3-bbf7-6bd50923d6b4"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > keeps HOLDs when cancel or a late failure loses the race to a verified payment, then staff recovery confirms once
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_b53ab03e-f73a-4dc3-bbf7-6bd50923d6b4"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > applies a redelivered event that was recorded before the attempt was verified 11341ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > keeps HOLDs when cancel or a late failure loses the race to a verified payment, then staff recovery confirms once
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_b53ab03e-f73a-4dc3-bbf7-6bd50923d6b4"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > keeps HOLDs when cancel or a late failure loses the race to a verified payment, then staff recovery confirms once
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > keeps HOLDs when cancel or a late failure loses the race to a verified payment, then staff recovery confirms once
+◇ injected env (4) from .env.test // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (7) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > keeps HOLDs when cancel or a late failure loses the race to a verified payment, then staff recovery confirms once
+◇ injected env (4) from .env.test // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (7) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers an aged verified payment when the customer reopens the proposal
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_1b09839c-b97d-492f-87b0-67165693eb23"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers an aged verified payment when the customer reopens the proposal
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_1b09839c-b97d-492f-87b0-67165693eb23"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > keeps HOLDs when cancel or a late failure loses the race to a verified payment, then staff recovery confirms once 15271ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers an aged verified payment when the customer reopens the proposal
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_1b09839c-b97d-492f-87b0-67165693eb23"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers an aged verified payment when the customer reopens the proposal
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers an aged verified payment when the customer reopens the proposal
+◇ injected env (4) from .env.test // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (7) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers an aged verified payment when the customer reopens the proposal
+◇ injected env (4) from .env.test // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (7) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > answers concurrent starts with different idempotency keys without a server error
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_7f06689e-9481-4707-acd4-dad3beb79fb1"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > answers concurrent starts with different idempotency keys without a server error
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_7f06689e-9481-4707-acd4-dad3beb79fb1"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > recovers an aged verified payment when the customer reopens the proposal 12537ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > answers concurrent starts with different idempotency keys without a server error
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_7f06689e-9481-4707-acd4-dad3beb79fb1"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > answers concurrent starts with different idempotency keys without a server error
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > answers concurrent starts with different idempotency keys without a server error
+◇ injected env (4) from .env.test // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (7) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > answers concurrent starts with different idempotency keys without a server error
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (7) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_075dfb2f-ca1f-4d8a-99bf-6d40e5ca288f"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_075dfb2f-ca1f-4d8a-99bf-6d40e5ca288f"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > answers concurrent starts with different idempotency keys without a server error 8417ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_075dfb2f-ca1f-4d8a-99bf-6d40e5ca288f"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+◇ injected env (4) from .env.test // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (7) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_ce328afe-d51a-42bd-ae5f-e18b9095a4ba"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_ce328afe-d51a-42bd-ae5f-e18b9095a4ba"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_ce328afe-d51a-42bd-ae5f-e18b9095a4ba"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+◇ injected env (4) from .env.test // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (7) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants
+◇ injected env (4) from .env.test // tip: ⌘ enable debugging { debug: true }
+◇ injected env (7) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > defaults every capability off: employee workspace, delivery, and Home attention fail closed after RBAC
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_ba257f10-c7f9-4005-8995-01e0e7108a4a"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > defaults every capability off: employee workspace, delivery, and Home attention fail closed after RBAC
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_ba257f10-c7f9-4005-8995-01e0e7108a4a"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal checkout recovery (postgres) > isolates checkout attempts, payment events, recovery, and Home counts across two synthetic tenants 17874ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > defaults every capability off: employee workspace, delivery, and Home attention fail closed after RBAC
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_ba257f10-c7f9-4005-8995-01e0e7108a4a"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > defaults every capability off: employee workspace, delivery, and Home attention fail closed after RBAC
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > defaults every capability off: employee workspace, delivery, and Home attention fail closed after RBAC
+◇ injected env (4) from .env.test // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (7) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > defaults every capability off: employee workspace, delivery, and Home attention fail closed after RBAC
+◇ injected env (4) from .env.test // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (7) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_965018a8-15b3-4d71-b7d7-79e20d3e60fe"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_965018a8-15b3-4d71-b7d7-79e20d3e60fe"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > defaults every capability off: employee workspace, delivery, and Home attention fail closed after RBAC 3364ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_965018a8-15b3-4d71-b7d7-79e20d3e60fe"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+◇ injected env (4) from .env.test // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (7) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_412fc1b3-7796-4623-bcc4-68cdd057dc7d"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_412fc1b3-7796-4623-bcc4-68cdd057dc7d"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_412fc1b3-7796-4623-bcc4-68cdd057dc7d"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+◇ injected env (4) from .env.test // tip: ⌘ enable debugging { debug: true }
+◇ injected env (7) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+◇ injected env (4) from .env.test // tip: ⌘ enable debugging { debug: true }
+◇ injected env (7) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity
+◇ injected env (4) from .env.test // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (7) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_c5af8250-7cc1-4e28-8b65-3c478a0a174a"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_c5af8250-7cc1-4e28-8b65-3c478a0a174a"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > isolates capabilities per tenant and forces delivery off under Production identity 5416ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_c5af8250-7cc1-4e28-8b65-3c478a0a174a"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled
+◇ injected env (4) from .env.test // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (7) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (7) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled
+◇ injected env (4) from .env.test // tip: ⌘ enable debugging { debug: true }
+◇ injected env (7) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments
+{"scope":"magiccrm.tenant","event":"organization_provisioning_started","clerkOrganizationId":"clerk_org_checkout_f242eb87-c6bc-4719-8730-58dcc9f214d7"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments
+{"scope":"magiccrm.tenant","event":"organization_provisioned","clerkOrganizationId":"clerk_org_checkout_f242eb87-c6bc-4719-8730-58dcc9f214d7"}
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled 7014ms
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments
+{"scope":"magiccrm.tenant","event":"user_profile_provisioned","clerkOrganizationId":"clerk_org_checkout_f242eb87-c6bc-4719-8730-58dcc9f214d7"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments
+{"scope":"magiccrm.tenant","event":"administrator_bootstrapped","outcome":"administrator_bootstrapped"}
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments
+◇ injected env (4) from .env.test // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (7) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments
+◇ injected env (4) from .env.test // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (7) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments
+◇ injected env (4) from .env.test // tip: ⌘ override existing { override: true }
+◇ injected env (7) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+
+ ✓ tests/integration/proposal/proposal-checkout.test.ts > proposal capability exposure (postgres) > blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments 12281ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed | 6 skipped (16)
+   Start at  23:01:06
+   Duration  108.68s (transform 1.13s, setup 932ms, import 1.14s, tests 106.41s, environment 0ms)
+
+exit 0

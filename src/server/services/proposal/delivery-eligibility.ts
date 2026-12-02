@@ -17,11 +17,16 @@ import {
 import { ProposalError } from "@/server/errors";
 import { hasPermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import {
+  isProposalCapabilityEnabled,
+  requireProposalWorkspace,
+} from "@/server/services/proposal/capability-resolver";
 import { checkSyntheticDeliveryEnvironment } from "@/server/services/proposal/customer-presentation";
 import { readTaxPricingIncomplete } from "@/server/services/proposal/proposal-service";
 import { isValidInvitationEmail } from "@/server/team/invitation-email";
 import { PERMISSIONS } from "@/types/permissions";
 import { PROPOSAL_PRICING_SOURCES } from "@/types/proposal";
+import { PROPOSAL_CAPABILITIES } from "@/types/proposal-capabilities";
 
 type Db = PrismaClient;
 
@@ -42,6 +47,7 @@ export const DELIVERY_ELIGIBILITY_CODES = {
   SYNTHETIC_DISABLED: "SYNTHETIC_DISABLED",
   ORGANIZATION_NOT_IN_SYNTHETIC_SCOPE: "ORGANIZATION_NOT_IN_SYNTHETIC_SCOPE",
   TRANSPORT_NOT_SYNTHETIC: "TRANSPORT_NOT_SYNTHETIC",
+  CAPABILITY_DISABLED: "CAPABILITY_DISABLED",
 } as const;
 
 export type DeliveryEligibilityCode =
@@ -74,6 +80,8 @@ export type DeliveryEligibilityInput = {
   permissions: { canManage: boolean; canSend: boolean };
   recipientEmail: string | null;
   alternatives: DeliveryEligibilityAlternativeInput[];
+  /** Resolved CUSTOMER_PROPOSAL_DELIVERY capability. Anything but `true` blocks every path. */
+  deliveryCapabilityEnabled?: boolean;
   env?: NodeJS.Dict<string>;
 };
 
@@ -134,6 +142,13 @@ export function evaluateProposalDeliveryEligibility(
   const all: DeliveryPath[] = ["prepare", "synthetic", "external"];
   const deliveries: DeliveryPath[] = ["synthetic", "external"];
 
+  if (input.deliveryCapabilityEnabled !== true) {
+    reasons.push({
+      code: DELIVERY_ELIGIBILITY_CODES.CAPABILITY_DISABLED,
+      message: "Customer proposal delivery is not enabled for this organization.",
+      blocks: all,
+    });
+  }
   if (!input.permissions.canManage) {
     reasons.push({
       code: DELIVERY_ELIGIBILITY_CODES.MISSING_MANAGE_PERMISSION,
@@ -277,6 +292,13 @@ export async function loadProposalDeliveryEligibility(
   if (!canManage && !canView) {
     throw new ProposalError("FORBIDDEN");
   }
+  await requireProposalWorkspace(database, ctx.organizationId, { env: input.env });
+  const deliveryCapabilityEnabled = await isProposalCapabilityEnabled(
+    database,
+    ctx.organizationId,
+    PROPOSAL_CAPABILITIES.CUSTOMER_PROPOSAL_DELIVERY,
+    { env: input.env },
+  );
 
   const set = await database.proposalSet.findFirst({
     where: { organizationId: ctx.organizationId, id: input.proposalSetId },
@@ -345,6 +367,7 @@ export async function loadProposalDeliveryEligibility(
       permissions: { canManage, canSend },
       recipientEmail: set.inquiry.customerEmail,
       alternatives: candidates,
+      deliveryCapabilityEnabled,
       env: input.env,
     }),
     recipientEmail: set.inquiry.customerEmail,

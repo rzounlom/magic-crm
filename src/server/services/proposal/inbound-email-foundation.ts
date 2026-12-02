@@ -13,12 +13,18 @@ import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { z } from "zod";
 
 import { recordAuditEvent } from "@/server/services/audit";
-import { isProductionRuntimeIdentity } from "@/server/services/proposal/customer-presentation";
+import { isProposalCapabilityEnabled } from "@/server/services/proposal/capability-resolver";
+import { isProductionRuntimeIdentity } from "@/server/services/proposal/runtime-identity";
 import { PROPOSAL_INBOUND_CORRELATION_STATUSES, type ProposalInboundCorrelationStatus } from "@/types/proposal";
+import { PROPOSAL_CAPABILITIES } from "@/types/proposal-capabilities";
 
 type InboundDb = Pick<
   PrismaClient,
-  "organization" | "proposalDeliveryManifest" | "proposalInboundMessage" | "auditLog"
+  | "organization"
+  | "proposalDeliveryManifest"
+  | "proposalInboundMessage"
+  | "auditLog"
+  | "organizationCapabilitySettings"
 >;
 
 export const INBOUND_SIGNATURE_HEADER = "x-magiccrm-inbound-signature";
@@ -51,6 +57,7 @@ export type AcceptInboundResult =
       reason:
         | "NOT_CONFIGURED"
         | "PRODUCTION_FORBIDDEN"
+        | "CAPABILITY_DISABLED"
         | "INVALID_SIGNATURE"
         | "INVALID_PAYLOAD"
         | "UNKNOWN_ORGANIZATION";
@@ -158,6 +165,16 @@ export async function acceptSyntheticInboundEmail(
     if (!organization) {
       return { status: "rejected", reason: "UNKNOWN_ORGANIZATION" };
     }
+  }
+  if (
+    !(await isProposalCapabilityEnabled(
+      database,
+      organizationId,
+      PROPOSAL_CAPABILITIES.CUSTOMER_PROPOSAL_ACCESS,
+      { env },
+    ))
+  ) {
+    return { status: "rejected", reason: "CAPABILITY_DISABLED" };
   }
 
   const fromAddress = extractAddress(payload.from);

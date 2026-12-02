@@ -1,0 +1,31 @@
+Loaded Prisma config from .tmp-13h1-rehearsal/prisma.hash-branch.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "magiccrm_hash", schema "public" at "localhost:54329"
+
+36 migrations found in prisma/migrations
+
+Applying migration `20261201120000_proposal_domain_foundation`
+Applying migration `20261201180000_proposal_ops_foundation`
+Applying migration `20261201190000_proposal_itinerary_line_fk_setnull`
+Applying migration `20261201200000_proposal_delivery_comms`
+Applying migration `20261201210000_proposal_checkout_booking`
+Applying migration `20261202010000_organization_capability_settings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261201120000_proposal_domain_foundation/
+    └─ migration.sql
+  └─ 20261201180000_proposal_ops_foundation/
+    └─ migration.sql
+  └─ 20261201190000_proposal_itinerary_line_fk_setnull/
+    └─ migration.sql
+  └─ 20261201200000_proposal_delivery_comms/
+    └─ migration.sql
+  └─ 20261201210000_proposal_checkout_booking/
+    └─ migration.sql
+  └─ 20261202010000_organization_capability_settings/
+    └─ migration.sql
+
+All migrations have been successfully applied.

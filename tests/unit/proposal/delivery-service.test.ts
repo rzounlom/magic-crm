@@ -18,7 +18,7 @@ import {
 } from "@/server/services/proposal/delivery-service";
 import { PERMISSIONS } from "@/types/permissions";
 
-import { ORG_ID, makeCtx, makeExperience, permissionTable, syntheticEnv } from "./delivery-fixtures";
+import { ORG_ID, capabilityTable, makeCtx, makeExperience, permissionTable, syntheticEnv } from "./delivery-fixtures";
 
 vi.mock("@/server/services/proposal/customer-presentation", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/server/services/proposal/customer-presentation")>();
@@ -145,6 +145,7 @@ function makeDb(options: { manifests?: Row[] } = {}) {
   const events = table();
   const audit = table();
   const db = {
+    organizationCapabilitySettings: capabilityTable(),
     securityGroupMember: permissionTable([
       PERMISSIONS.CRM_INQUIRIES_MANAGE,
       PERMISSIONS.CRM_INQUIRIES_VIEW,
@@ -196,7 +197,7 @@ describe("issueSyntheticProposalDelivery", () => {
         env: syntheticEnv({ VERCEL_ENV: "production" }),
         provider,
       }),
-    ).rejects.toMatchObject({ code: "DELIVERY_NOT_ELIGIBLE" });
+    ).rejects.toMatchObject({ code: "CAPABILITY_DISABLED" });
     expect(manifests.findFirst).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });

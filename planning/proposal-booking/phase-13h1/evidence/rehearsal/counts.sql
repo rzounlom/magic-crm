@@ -1,0 +1,12 @@
+SELECT 'organizations' AS t, count(*) FROM organizations WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'inquiries', count(*) FROM inquiries WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'bookings', count(*) FROM bookings WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'resource_reservations', count(*) FROM resource_reservations WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'communication_events', count(*) FROM communication_events WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'knowledge_resource_requirements', count(*) FROM knowledge_resource_requirements WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'product_resource_requirements', count(*) FROM product_resource_requirements WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'attraction_interest_products', count(*) FROM attraction_interest_products WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'location_operating_hours_policies', count(*) FROM location_operating_hours_policies WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'location_operating_hours_exceptions', count(*) FROM location_operating_hours_exceptions WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'operating_hours_staff_exceptions', count(*) FROM operating_hours_staff_exceptions WHERE id LIKE 'rh_%'
+UNION ALL SELECT 'bookings_total_cents_sum', coalesce(sum("totalCents"), 0) FROM bookings WHERE id LIKE 'rh_%';

@@ -1,0 +1,10 @@
+Loaded Prisma config from .tmp-13h1-rehearsal/prisma.branch.config.ts.
+
+
+[*] Changed the `proposal_itinerary_entries` table
+  [*] Renamed the foreign key "proposal_itinerary_entries_line_fkey" to "proposal_itinerary_entries_organizationId_proposalLineItem_fkey"
+  [*] Renamed the foreign key "proposal_itinerary_entries_revision_fkey" to "proposal_itinerary_entries_organizationId_proposalRevision_fkey"
+  [*] Renamed index `proposal_itinerary_entries_organizationId_proposalRevisionId_so` to `proposal_itinerary_entries_organizationId_proposalRevisionI_idx`
+
+[*] Changed the `proposal_revisions` table
+  [*] Renamed the foreign key "proposal_revisions_approvedByUserProfileId_fkey" to "proposal_revisions_organizationId_approvedByUserProfileId_fkey"

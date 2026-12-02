@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+(node:94697) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [proposal-dark] › tests/e2e/proposal-capability-dark.acceptance.spec.ts:26:7 › Proposal workspace dark deploy › omits the Proposals tab and keeps Staff quote, Home, Bookings and Schedule @proposal-dark (21.7s)
+
+  1 passed (22.7s)

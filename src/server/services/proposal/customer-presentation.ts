@@ -18,12 +18,18 @@ import { ProposalError } from "@/server/errors";
 import { requirePermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
 import {
+  requireProposalCapability,
+  requireProposalWorkspace,
+} from "@/server/services/proposal/capability-resolver";
+import { isProductionRuntimeIdentity } from "@/server/services/proposal/runtime-identity";
+import {
   readSnapshotEnhancements,
   toCustomerEnhancements,
 } from "@/server/services/proposal/optional-enhancements";
 import { readTaxPricingIncomplete } from "@/server/services/proposal/proposal-service";
 import { PERMISSIONS } from "@/types/permissions";
 import { PROPOSAL_LINE_ORIGINS } from "@/types/proposal";
+import { PROPOSAL_CAPABILITIES } from "@/types/proposal-capabilities";
 
 type Db = PrismaClient;
 
@@ -83,6 +89,7 @@ export async function getCustomerProposalExperience(
   },
 ): Promise<CustomerProposalExperience> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_VIEW, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
 
   const set = await database.proposalSet.findFirst({
     where: { organizationId: ctx.organizationId, id: input.proposalSetId },
@@ -278,6 +285,8 @@ export async function prepareProposalDeliveryManifest(
   input: { proposalSetId: string },
 ): Promise<ProposalDeliveryManifest> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
+  await requireProposalCapability(database, ctx.organizationId, PROPOSAL_CAPABILITIES.CUSTOMER_PROPOSAL_DELIVERY);
 
   const set = await database.proposalSet.findFirst({
     where: { organizationId: ctx.organizationId, id: input.proposalSetId },
@@ -345,17 +354,7 @@ export async function prepareProposalDeliveryManifest(
   };
 }
 
-/**
- * Production runtime identity. Any signal of a production deployment wins, even when
- * synthetic flags are also set.
- */
-export function isProductionRuntimeIdentity(env: NodeJS.Dict<string> = process.env): boolean {
-  return (
-    env.VERCEL_ENV?.trim().toLowerCase() === "production" ||
-    env.NODE_ENV?.trim().toLowerCase() === "production" ||
-    env.MAGICCRM_RUNTIME_IDENTITY?.trim().toLowerCase() === "production"
-  );
-}
+export { isProductionRuntimeIdentity };
 
 /** Fail-closed gate for synthetic customer routes. Never open in Production. */
 export function isSyntheticProposalExperienceEnabled(

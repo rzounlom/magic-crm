@@ -4,12 +4,13 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { summarizeOpenProposalRequests } from "@/server/services/proposal/employee-response-service";
 import { PERMISSIONS, type PermissionKey } from "@/types/permissions";
 
-import { ORG_ID, makeCtx, permissionTable } from "./delivery-fixtures";
+import { ORG_ID, capabilityTable, makeCtx, permissionTable } from "./delivery-fixtures";
 
 function makeDb(keys: PermissionKey[], grouped: Array<{ inquiryId: string; count: number }>) {
   const groupBy = vi.fn(async () => grouped.map((row) => ({ inquiryId: row.inquiryId, _count: { _all: row.count } })));
   const db = {
     securityGroupMember: permissionTable(keys),
+    organizationCapabilitySettings: capabilityTable(),
     proposalCustomerRequest: { groupBy },
   };
   return { db: db as unknown as PrismaClient, groupBy };

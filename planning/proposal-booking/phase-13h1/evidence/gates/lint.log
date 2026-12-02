@@ -1,0 +1,8 @@
+$ eslint
+/Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/scripts/r9-capture-mobile-nav-evidence.mjs
+  39:11  warning  'nav' is assigned a value but never used  @typescript-eslint/no-unused-vars
+/Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tools/wp-parity/wordpress-plugin-export/local-harness/validate-against-magiccrm.mjs
+   6:10  warning  'readFileSync' is defined but never used      @typescript-eslint/no-unused-vars
+   9:10  warning  'pathToFileURL' is defined but never used     @typescript-eslint/no-unused-vars
+  11:7   warning  'require' is assigned a value but never used  @typescript-eslint/no-unused-vars
+✖ 4 problems (0 errors, 4 warnings)

@@ -21,6 +21,7 @@ import {
 } from "@/server/services/proposal";
 import { PRODUCT_KINDS, PRODUCT_PRICE_STRATEGIES } from "@/types/catalog";
 import { deleteTestOrganizations } from "../../helpers/cleanup-test-organizations";
+import { enableProposalCapabilities } from "../../helpers/proposal-capabilities";
 import { futureEventDate } from "../../helpers/future-event-date";
 import { createTestPrismaClient } from "../../helpers/test-database";
 
@@ -53,6 +54,7 @@ async function provisionTenant(name: string) {
     db,
   );
   createdOrganizationIds.push(result.organizationId);
+  await enableProposalCapabilities(db, result.organizationId);
   const organization = await db.organization.findFirstOrThrow({
     where: { id: result.organizationId },
     include: { locations: true },

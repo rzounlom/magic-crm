@@ -1,0 +1,7 @@
+Running 5 tests using 1 worker
+  ✓  1 [setup-clerk] › tests/e2e/clerk.setup.ts:13:6 › clerk testing token + sign-in health (237ms)
+  ✓  2 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate administrator (6.1s)
+  ✓  3 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate event_sales (5.7s)
+  ✓  4 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate front_desk (5.0s)
+  ✓  5 [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:32:7 › Event Sales proposal builder › multi-proposal catalog edits without custom/override powers @proposals @proposal-event-sales (39.8s)
+  5 passed (59.4s)

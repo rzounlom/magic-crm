@@ -3,6 +3,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { ProposalError } from "@/server/errors";
 import { requirePermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import { requireProposalWorkspace } from "@/server/services/proposal/capability-resolver";
 import { recordSecurityAudit } from "@/server/services/audit";
 import {
   isAvailabilityCurrent,
@@ -213,6 +214,7 @@ export async function getProposalApprovalReadiness(
   input: ApprovalReadinessInput,
 ): Promise<ProposalApprovalReadiness> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_VIEW, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const { readiness } = await evaluateReadiness(database, ctx.organizationId, input);
   return readiness;
 }
@@ -243,6 +245,7 @@ export async function getProposalOpsSummary(
   input: ApprovalReadinessInput,
 ): Promise<ProposalOpsSummary> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_VIEW, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const { readiness, tax, context } = await evaluateReadiness(database, ctx.organizationId, input);
   const { derived } = context;
   return {
@@ -290,6 +293,7 @@ export async function approveProposalRevisionInternal(
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_QUOTES_APPROVE, database);
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
 
   const { readiness, tax, context } = await evaluateReadiness(database, ctx.organizationId, input);
   const { revision, derived } = context;

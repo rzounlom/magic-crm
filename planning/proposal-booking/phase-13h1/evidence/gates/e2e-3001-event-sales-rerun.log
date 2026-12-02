@@ -1,0 +1,20 @@
+Running 5 tests using 1 worker
+  ✓  1 [setup-clerk] › tests/e2e/clerk.setup.ts:13:6 › clerk testing token + sign-in health (270ms)
+  ✓  2 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate administrator (6.6s)
+  ✓  3 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate event_sales (5.5s)
+  ✓  4 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate front_desk (5.9s)
+  ✘  5 [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:32:7 › Event Sales proposal builder › multi-proposal catalog edits without custom/override powers @proposals @proposal-event-sales (45.7s)
+  1) [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:32:7 › Event Sales proposal builder › multi-proposal catalog edits without custom/override powers @proposals @proposal-event-sales 
+    Error: browserContext.close: ENOENT: no such file or directory, open '/Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/test-results/playwright/.playwright-artifacts-2/traces/4f1b83c46d62cce330cd-a7c98357b74d2bee5c5a.network'
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/trace.zip
+    Usage:
+        pnpm exec playwright show-trace test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:32:7 › Event Sales proposal builder › multi-proposal catalog edits without custom/override powers @proposals @proposal-event-sales 
+  4 passed (1.1m)

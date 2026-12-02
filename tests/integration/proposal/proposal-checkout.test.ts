@@ -27,17 +27,21 @@ import {
   issueSyntheticProposalDelivery,
   prepareDeliveryManifest,
   processSyntheticPaymentEvent,
+  quoteProposalCheckout,
+  recoverStuckVerifiedCheckouts,
   retryConfirmProposalCheckout,
   revokeManifestAccess,
   submitProposalCustomerRequest,
   submitSyntheticPaymentOutcome,
   summarizeCheckoutReconciliation,
+  summarizeOpenProposalRequests,
 } from "@/server/services/proposal";
 import { checkoutHoldReason, STUCK_VERIFIED_CHECKOUT_AGE_MS } from "@/server/services/proposal/checkout-service";
 import { SYNTHETIC_CHECKOUT_POLICY_VERSION } from "@/modules/proposals/checkout-policy";
 import { PRODUCT_KINDS, PRODUCT_PRICE_STRATEGIES, PRODUCT_QUANTITY_RULES } from "@/types/catalog";
 import { RESOURCE_RESERVATION_SOURCES, RESOURCE_RESERVATION_STATUSES } from "@/types/resource-schedule";
 import { deleteTestOrganizations } from "../../helpers/cleanup-test-organizations";
+import { enableProposalCapabilities } from "../../helpers/proposal-capabilities";
 import { futureEventDate } from "../../helpers/future-event-date";
 import { assertTestDatabaseClient, createTestPrismaClient } from "../../helpers/test-database";
 
@@ -72,6 +76,7 @@ async function provisionTenant(name: string, laneUnits = 1) {
     db,
   );
   createdOrganizationIds.push(result.organizationId);
+  await enableProposalCapabilities(db, result.organizationId);
   await db.organization.update({ where: { id: result.organizationId }, data: { depositPercent: 25 } });
   const organization = await db.organization.findFirstOrThrow({
     where: { id: result.organizationId },
@@ -804,6 +809,219 @@ describe("proposal checkout recovery (postgres)", () => {
       expect(await summarizeCheckoutReconciliation(a.ctx, db, { now: AGED() })).toMatchObject({ count: 1, stuckVerifiedCount: 1 });
       expect((await db.proposalCheckoutAttempt.findFirstOrThrow({ where: { id: stuckA.id } })).status).toBe("PAYMENT_VERIFIED");
       expect(await db.booking.count({ where: { organizationId: { in: [a.organization.id, b.organization.id] } } })).toBe(0);
+    },
+    T,
+  );
+});
+
+async function newInquiry(tenant: Tenant) {
+  const inquiry = await createPublicInquiry(
+    db,
+    {
+      organizationSlug: tenant.organization.slug,
+      rateLimitKey: `${tenant.organization.slug}:${crypto.randomUUID()}`,
+      firstName: "Sam",
+      lastName: "Customer",
+      email: `sam.${crypto.randomUUID()}@example.com`,
+      eventType: "Private Group",
+      preferredDate: EVENT_DATE,
+      startTime: "16:00",
+      guestCount: 12,
+      guestMix: "mostly_adults",
+      desiredDurationMinutes: 120,
+      budgetBand: "1500_3000",
+      eventGoal: "Celebration",
+      diningPreference: "pizza_light",
+      spacePreference: "no_preference",
+      attractionInterestIds: [],
+      attractionMode: "recommend",
+      submissionId: `sub_${crypto.randomUUID()}`,
+    },
+    undefined,
+    limiter,
+  );
+  return inquiry.inquiryId;
+}
+
+describe("proposal capability exposure (postgres)", () => {
+  it(
+    "defaults every capability off: employee workspace, delivery, and Home attention fail closed after RBAC",
+    async () => {
+      const tenant = await provisionTenant("Capability Default Off");
+      await db.organizationCapabilitySettings.delete({ where: { organizationId: tenant.organization.id } });
+      const inquiryId = await newInquiry(tenant);
+
+      await expect(ensureProposalSetForInquiry(tenant.ctx, db, { inquiryId })).rejects.toMatchObject({
+        code: "CAPABILITY_DISABLED",
+      });
+      await expect(getProposalSet(tenant.ctx, db, { inquiryId })).rejects.toMatchObject({ code: "CAPABILITY_DISABLED" });
+      await expect(
+        prepareDeliveryManifest(tenant.ctx, db, {
+          proposalSetId: "missing-set-id",
+          optionIds: ["x"],
+          subject: "Hi",
+          introduction: null,
+          env: tenant.env,
+        }),
+      ).rejects.toMatchObject({ code: "CAPABILITY_DISABLED" });
+      expect(await summarizeOpenProposalRequests(tenant.ctx, db)).toBeNull();
+      expect(await db.proposalSet.count({ where: { organizationId: tenant.organization.id } })).toBe(0);
+
+      // RBAC runs first: a role without inquiry-manage still sees an authorization error.
+      const frontDesk = await addGroupUser(tenant, SYSTEM_GROUP_KEYS.FRONT_DESK);
+      await expect(ensureProposalSetForInquiry(frontDesk, db, { inquiryId })).rejects.toBeInstanceOf(AuthorizationError);
+
+      // The settings row created by default for a new organization would be all false too.
+      await db.organizationCapabilitySettings.create({ data: { organizationId: tenant.organization.id } });
+      const row = await db.organizationCapabilitySettings.findUniqueOrThrow({
+        where: { organizationId: tenant.organization.id },
+      });
+      expect(row).toMatchObject({
+        employeeProposalWorkspace: false,
+        customerProposalDelivery: false,
+        customerProposalAccess: false,
+        customerCheckout: false,
+        livePayment: false,
+      });
+      await expect(getProposalSet(tenant.ctx, db, { inquiryId })).rejects.toMatchObject({ code: "CAPABILITY_DISABLED" });
+    },
+    T,
+  );
+
+  it(
+    "isolates capabilities per tenant and forces delivery off under Production identity",
+    async () => {
+      const enabled = await provisionTenant("Capability Tenant On");
+      const disabled = await provisionTenant("Capability Tenant Off");
+      await enableProposalCapabilities(db, disabled.organization.id, {
+        employeeProposalWorkspace: false,
+        customerProposalDelivery: false,
+        customerProposalAccess: false,
+        customerCheckout: false,
+      });
+      const inquiryOn = await newInquiry(enabled);
+      const inquiryOff = await newInquiry(disabled);
+
+      const set = await ensureProposalSetForInquiry(enabled.ctx, db, { inquiryId: inquiryOn });
+      expect(set.organizationId).toBe(enabled.organization.id);
+      await expect(ensureProposalSetForInquiry(disabled.ctx, db, { inquiryId: inquiryOff })).rejects.toMatchObject({
+        code: "CAPABILITY_DISABLED",
+      });
+
+      // An override naming the enabled tenant does not leak to the disabled one.
+      const overrideEnv = {
+        ...disabled.env,
+        MAGICCRM_CAPABILITY_OVERRIDES: JSON.stringify({ [enabled.organization.id]: { customerProposalDelivery: true } }),
+      };
+      await expect(
+        prepareDeliveryManifest(disabled.ctx, db, {
+          proposalSetId: "missing-set-id",
+          optionIds: ["x"],
+          subject: "Hi",
+          introduction: null,
+          env: overrideEnv,
+        }),
+      ).rejects.toMatchObject({ code: "CAPABILITY_DISABLED" });
+
+      // Production identity forces delivery off even with the stored flag on.
+      await expect(
+        prepareDeliveryManifest(enabled.ctx, db, {
+          proposalSetId: set.id,
+          optionIds: ["x"],
+          subject: "Hi",
+          introduction: null,
+          env: { ...enabled.env, VERCEL_ENV: "production" },
+        }),
+      ).rejects.toMatchObject({ code: "CAPABILITY_DISABLED" });
+    },
+    T,
+  );
+
+  it(
+    "closes customer access and requests when CUSTOMER_PROPOSAL_ACCESS is disabled",
+    async () => {
+      const tenant = await provisionTenant("Capability Access Off");
+      const proposal = await issuedProposal(tenant);
+      expect((await getIssuedExperienceByAccessToken(db, proposal.token, { env: tenant.env })).status).toBe("ok");
+
+      await enableProposalCapabilities(db, tenant.organization.id, { customerProposalAccess: false });
+      expect(await getIssuedExperienceByAccessToken(db, proposal.token, { env: tenant.env })).toEqual({ status: "invalid" });
+      await expect(
+        submitProposalCustomerRequest(
+          db,
+          { token: proposal.token, kind: "QUESTION", message: "Still open?" },
+          { env: tenant.env },
+        ),
+      ).rejects.toMatchObject({ code: "ACCESS_DENIED" });
+      await expect(initiateProposalCheckout(db, startInput(tenant, proposal))).rejects.toMatchObject({
+        code: "ACCESS_DENIED",
+      });
+      expect(await db.proposalCustomerRequest.count({ where: { organizationId: tenant.organization.id } })).toBe(0);
+    },
+    T,
+  );
+
+  it(
+    "blocks new checkouts when CUSTOMER_CHECKOUT is off but still recovers and confirms verified payments",
+    async () => {
+      const tenant = await provisionTenant("Capability Checkout Off Recovery");
+      const proposal = await issuedProposal(tenant);
+      const { attempt, hold } = await verifiedButUnconfirmed(tenant, proposal);
+
+      await enableProposalCapabilities(db, tenant.organization.id, {
+        employeeProposalWorkspace: false,
+        customerCheckout: false,
+      });
+
+      await expect(initiateProposalCheckout(db, startInput(tenant, proposal))).rejects.toMatchObject({
+        code: "CAPABILITY_DISABLED",
+      });
+      await expect(
+        quoteProposalCheckout(db, {
+          token: proposal.token,
+          optionId: proposal.optionId,
+          selections: [],
+          paymentOption: "DEPOSIT",
+          env: tenant.env,
+        }),
+      ).rejects.toMatchObject({ code: "CAPABILITY_DISABLED" });
+      await expect(
+        submitSyntheticPaymentOutcome(db, {
+          token: proposal.token,
+          attemptId: attempt.id,
+          outcome: SYNTHETIC_PAYMENT_OUTCOMES.SUCCESS,
+          env: tenant.env,
+        }),
+      ).rejects.toMatchObject({ code: "CAPABILITY_DISABLED" });
+
+      const state = await getCustomerCheckoutState(db, { token: proposal.token, env: tenant.env });
+      expect(state.environment).toMatchObject({ eligible: false, code: "CAPABILITY_DISABLED" });
+      expect(state.alternatives[proposal.optionId]).toMatchObject({ eligible: false, code: "CAPABILITY_DISABLED" });
+
+      // Home still surfaces the stuck verified payment with the workspace disabled.
+      expect(await summarizeCheckoutReconciliation(tenant.ctx, db, { now: AGED() })).toMatchObject({
+        count: 1,
+        stuckVerifiedCount: 1,
+      });
+
+      const recovered = await recoverStuckVerifiedCheckouts(db, {
+        organizationId: tenant.organization.id,
+        env: tenant.env,
+        now: AGED(),
+      });
+      expect(recovered).toEqual({ attempted: 1, confirmed: 1 });
+      const retried = await retryConfirmProposalCheckout(tenant.ctx, db, { checkoutAttemptId: attempt.id, env: tenant.env });
+      expect(retried).toMatchObject({ status: "CONFIRMED", paymentStatus: "SUCCEEDED" });
+      expect(await db.booking.count({ where: { organizationId: tenant.organization.id } })).toBe(1);
+      const booked = await db.resourceReservation.findMany({
+        where: {
+          organizationId: tenant.organization.id,
+          inquiryId: proposal.inquiryId,
+          status: RESOURCE_RESERVATION_STATUSES.BOOKED,
+          releasedAt: null,
+        },
+      });
+      expect(booked.map((row) => row.id)).toEqual([hold.id]);
     },
     T,
   );

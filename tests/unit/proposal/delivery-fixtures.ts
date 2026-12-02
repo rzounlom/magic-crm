@@ -111,3 +111,19 @@ export function makeExperience(
     ...overrides,
   };
 }
+
+/** Fake `organizationCapabilitySettings` with every capability on for `organizationIds`. */
+export function capabilityTable(organizationIds: readonly string[] = [ORG_ID]) {
+  return {
+    findUnique: async ({ where }: { where: { organizationId: string } }) =>
+      organizationIds.includes(where.organizationId)
+        ? {
+            employeeProposalWorkspace: true,
+            customerProposalDelivery: true,
+            customerProposalAccess: true,
+            customerCheckout: true,
+            livePayment: false,
+          }
+        : null,
+  };
+}

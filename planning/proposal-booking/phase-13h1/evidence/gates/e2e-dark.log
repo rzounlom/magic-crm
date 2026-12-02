@@ -1,0 +1,3 @@
+Running 1 test using 1 worker
+  ✓  1 [proposal-dark] › tests/e2e/proposal-capability-dark.acceptance.spec.ts:26:7 › Proposal workspace dark deploy › omits the Proposals tab and keeps Staff quote, Home, Bookings and Schedule @proposal-dark (21.7s)
+  1 passed (22.7s)

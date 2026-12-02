@@ -1,0 +1,5 @@
+Loaded Prisma config from .tmp-13h1-rehearsal/prisma.branch.config.ts.
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "magiccrm_rehearsal", schema "public" at "localhost:54329"
+36 migrations found in prisma/migrations
+No pending migrations to apply.

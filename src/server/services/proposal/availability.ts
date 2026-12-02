@@ -4,6 +4,7 @@ import { resolveSchedulingTimeZone } from "@/lib/inquiries/tenant-datetime";
 import { ProposalError } from "@/server/errors";
 import { requirePermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import { requireProposalWorkspace } from "@/server/services/proposal/capability-resolver";
 import {
   evaluateAvailabilitySnapshot,
   loadLocationAvailabilitySnapshot,
@@ -208,6 +209,7 @@ export async function checkProposalRevisionAvailability(
   input: { revisionId: string; expectedVersion: number },
 ): Promise<ProposalAvailabilityCheck> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const context = await loadRevisionOpsContext(database, ctx.organizationId, input.revisionId);
   const { revision, derived } = context;
   if (revision.status !== PROPOSAL_REVISION_STATUSES.DRAFT) {

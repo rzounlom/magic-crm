@@ -1,0 +1,17 @@
+SELECT t, n, h FROM (
+  SELECT 'organizations' AS t, count(*) AS n, md5(string_agg(r::text, '|' ORDER BY r.id)) AS h FROM organizations r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'locations', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM locations r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'user_profiles', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM user_profiles r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'inquiries', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM inquiries r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'bookings', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM bookings r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'resources', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM resources r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'resource_reservations', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM resource_reservations r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'communication_events', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM communication_events r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'products', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM products r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'product_resource_requirements', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM product_resource_requirements r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'knowledge_resource_requirements', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM knowledge_resource_requirements r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'attraction_interest_products', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM attraction_interest_products r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'location_operating_hours_policies', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM location_operating_hours_policies r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'location_operating_hours_exceptions', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM location_operating_hours_exceptions r WHERE id LIKE 'rh_%'
+  UNION ALL SELECT 'operating_hours_staff_exceptions', count(*), md5(string_agg(r::text, '|' ORDER BY r.id)) FROM operating_hours_staff_exceptions r WHERE id LIKE 'rh_%'
+) x ORDER BY t;
