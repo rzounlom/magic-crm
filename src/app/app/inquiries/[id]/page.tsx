@@ -63,12 +63,14 @@ import { getConfirmationReadiness } from "@/server/services/confirmation-readine
 import { getHoldReadiness } from "@/server/services/hold-readiness-service";
 import { getCurrentTenantTimezone, getInquiryDetail } from "@/server/services/inquiry-service";
 import { getProposalSet } from "@/server/services/proposal";
+import { isProposalCapabilityEnabled } from "@/server/services/proposal/capability-resolver";
 import { getInquiryPlanAvailabilitySnapshot } from "@/server/services/resource-hold-service";
 import { listActiveResourceTypeCounts } from "@/server/services/resource-schedule-service";
 import { BOOKING_STATUSES } from "@/types/booking";
 import type { ConfirmationReadinessResult } from "@/types/confirmation-readiness";
 import type { HoldReadinessResult } from "@/types/hold-readiness";
 import { PERMISSIONS } from "@/types/permissions";
+import { PROPOSAL_CAPABILITIES } from "@/types/proposal-capabilities";
 import {
   PLAN_AVAILABILITY_STATUS_LABELS,
   PLAN_AVAILABILITY_STATUSES,
@@ -89,6 +91,8 @@ type InquiryDetailView =
       canApproveQuotes: boolean;
       canOverrideQuotePricing: boolean;
       canManageCustomProposalItems: boolean;
+      /** Resolved EMPLOYEE_PROPOSAL_WORKSPACE capability; false omits the Proposals tab entirely. */
+      proposalWorkspaceEnabled: boolean;
       /** Existing proposal set only. Never created on page load. */
       proposalSet: ProposalSetView | null;
       timeZone: string;
@@ -116,6 +120,7 @@ async function loadInquiryDetailView(id: string): Promise<InquiryDetailView> {
       canOverrideQuotePricing,
       canManageCustomProposalItems,
       timeZone,
+      proposalWorkspaceEnabled,
     ] = await Promise.all([
       getInquiryDetail(ctx, db, id),
       hasPermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, db),
@@ -128,6 +133,7 @@ async function loadInquiryDetailView(id: string): Promise<InquiryDetailView> {
       hasPermission(ctx, PERMISSIONS.CRM_QUOTES_PRICE_OVERRIDE, db),
       hasPermission(ctx, PERMISSIONS.CRM_PROPOSALS_CUSTOM_ITEMS_MANAGE, db),
       getCurrentTenantTimezone(ctx, db),
+      isProposalCapabilityEnabled(db, ctx.organizationId, PROPOSAL_CAPABILITIES.EMPLOYEE_PROPOSAL_WORKSPACE),
     ]);
     if (!inquiry) {
       return { kind: "missing" };
@@ -160,7 +166,7 @@ async function loadInquiryDetailView(id: string): Promise<InquiryDetailView> {
         listActiveResourceTypeCounts(db, ctx.organizationId, inquiry.locationId),
         getConfirmationReadiness(ctx, db, inquiry.id).catch(() => null),
         getHoldReadiness(ctx, db, inquiry.id).catch(() => null),
-        canManage && !usesLiveAgentSurface
+        canManage && proposalWorkspaceEnabled && !usesLiveAgentSurface
           ? getProposalSet(ctx, db, { inquiryId: inquiry.id })
               .then((set) => toProposalSetView(set))
               .catch((error: unknown) => {
@@ -192,6 +198,7 @@ async function loadInquiryDetailView(id: string): Promise<InquiryDetailView> {
       canApproveQuotes,
       canOverrideQuotePricing,
       canManageCustomProposalItems,
+      proposalWorkspaceEnabled,
       proposalSet,
       timeZone,
       resourceCheck,
@@ -235,6 +242,7 @@ export default async function InquiryDetailPage({
     canApproveQuotes,
     canOverrideQuotePricing,
     canManageCustomProposalItems,
+    proposalWorkspaceEnabled,
     proposalSet,
     timeZone,
     resourceCheck,
@@ -692,7 +700,7 @@ export default async function InquiryDetailPage({
               ) : null}
             </div>
           ),
-          proposals: canManage ? (
+          proposals: canManage && proposalWorkspaceEnabled ? (
             <ProposalWorkspace
               inquiry={{
                 inquiryId: inquiry.id,

@@ -18,7 +18,10 @@ import {
   type ProposalCustomerRequestKind,
 } from "@/types/proposal";
 
-type RequestDb = Pick<PrismaClient, "proposalDeliveryManifest" | "proposalCustomerRequest" | "auditLog">;
+type RequestDb = Pick<
+  PrismaClient,
+  "proposalDeliveryManifest" | "proposalCustomerRequest" | "auditLog" | "organizationCapabilitySettings"
+>;
 
 export const CUSTOMER_REQUEST_RATE_WINDOW_MS = 10 * 60 * 1000;
 export const CUSTOMER_REQUEST_RATE_LIMIT = 5;

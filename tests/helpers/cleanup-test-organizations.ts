@@ -40,6 +40,7 @@ const CLEANUP_TABLES_BY_ORG_ID = [
   "tax_rate_schedules",
   "location_tax_profiles",
   "organization_tax_settings",
+  "organization_capability_settings",
   "location_operating_hours_exceptions",
   "location_operating_hours_windows",
   "location_operating_hours_policies",

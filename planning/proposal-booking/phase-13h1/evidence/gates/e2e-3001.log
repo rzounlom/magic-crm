@@ -1,0 +1,46 @@
+Running 14 tests using 1 worker
+  ✓   1 [setup-clerk] › tests/e2e/clerk.setup.ts:13:6 › clerk testing token + sign-in health (2.0s)
+  ✓   2 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:43:7 › Customer proposal presentation › internal multi-alternative preview and full customer page @customer-proposals (34.9s)
+  ✓   3 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:117:7 › Customer proposal presentation › mobile customer experience remains usable @customer-proposals (8.6s)
+  ✓   4 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:141:7 › Customer proposal links (Phase 13F) › unknown and malformed links render the same generic unavailable page @customer-proposals (3.7s)
+  ✓   5 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:166:9 › Customer proposal links (Phase 13F) › issued link › multi-alternative issued link: branding boundary, request, revoked access @customer-proposals (48.7s)
+  ✓   6 [proposal-communications] › tests/e2e/proposal-communications.acceptance.spec.ts:59:7 › Proposal delivery & customer communications › prepare, preview, synthetic deliver, customer requests, revise, supersede, revoke @proposal-communications (1.4m)
+  -   7 [proposal-checkout] › tests/e2e/proposal-checkout.acceptance.spec.ts:81:7 › Proposal checkout & booking › production build: synthetic delivery and checkout fail closed @proposal-checkout
+  ✓   8 [proposal-checkout] › tests/e2e/proposal-checkout.acceptance.spec.ts:116:7 › Proposal checkout & booking › enhancements, synthetic checkout, failed then successful payment, confirmed booking @proposal-checkout (1.0m)
+  ✓   9 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate administrator (6.8s)
+  ✓  10 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate event_sales (5.5s)
+  ✓  11 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate front_desk (4.7s)
+  ✓  12 [proposal-admin] › tests/e2e/proposal-admin.acceptance.spec.ts:31:7 › Administrator proposal builder › create, catalog, custom, override, reorder, duplicate, preview @proposals @proposal-admin (47.7s)
+This feature is not enabled for your organization.
+  ✘  13 [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:32:7 › Event Sales proposal builder › multi-proposal catalog edits without custom/override powers @proposals @proposal-event-sales (34.4s)
+  ✓  14 [proposal-front-desk] › tests/e2e/proposal-front-desk.acceptance.spec.ts:22:7 › Front Desk proposal restrictions › does not expose proposal builder editing on inquiry @proposals @proposal-front-desk (5.5s)
+  1) [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:32:7 › Event Sales proposal builder › multi-proposal catalog edits without custom/override powers @proposals @proposal-event-sales 
+    Error: Command failed: corepack pnpm exec tsx --tsconfig tsconfig.json /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/scripts/e2e-probe-proposal-auth.ts huqlb9wiygqegwo8fy53f8dw grwnitr5txbm26n7jecy4uhn user_3MTqS1kMQrxubOeVSZKpcMSF6ux adhoc
+    This feature is not enabled for your organization.
+       at helpers/proposal-acceptance.ts:34
+      32 | function runTsx(scriptRel: string, args: string[]): string {
+      33 |   const script = path.join(process.cwd(), scriptRel);
+    > 34 |   return execFileSync(
+         |                      ^
+      35 |     "corepack",
+      36 |     ["pnpm", "exec", "tsx", "--tsconfig", "tsconfig.json", script, ...args],
+      37 |     {
+        at runTsx (/Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/helpers/proposal-acceptance.ts:34:22)
+        at probeProposalUnauthorized (/Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/helpers/proposal-acceptance.ts:191:15)
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/proposal-event-sales.acceptance.spec.ts:80:44
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/error-context.md
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/trace.zip
+    Usage:
+        pnpm exec playwright show-trace test-results/playwright/proposal-event-sales.accep-45cab-hout-custom-override-powers-proposal-event-sales/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:32:7 › Event Sales proposal builder › multi-proposal catalog edits without custom/override powers @proposals @proposal-event-sales 
+  1 skipped
+  12 passed (6.5m)

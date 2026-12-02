@@ -61,6 +61,7 @@ model Organization {
   attractionInterestProducts AttractionInterestProduct[]
   pricingPromotions   PricingPromotion[]
   taxSettings         OrganizationTaxSettings?
+  capabilitySettings  OrganizationCapabilitySettings?
   locationTaxProfiles LocationTaxProfile[]
   taxRateSchedules    TaxRateSchedule[]
   productTaxClassifications ProductTaxClassification[]
@@ -252,6 +253,24 @@ model OrganizationTaxSettings {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@map("organization_tax_settings")
+}
+
+/// Per-organization exposure of Phase 13 proposal surfaces. Every flag defaults false and
+/// is never backfilled true; a missing row resolves to all capabilities disabled.
+model OrganizationCapabilitySettings {
+  organizationId            String   @id
+  employeeProposalWorkspace Boolean  @default(false)
+  customerProposalDelivery  Boolean  @default(false)
+  customerProposalAccess    Boolean  @default(false)
+  customerCheckout          Boolean  @default(false)
+  /// Stored for future approval; the resolver forces it false until a live provider is approved.
+  livePayment               Boolean  @default(false)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("organization_capability_settings")
 }
 
 /// Location-scoped venue address and jurisdiction binding for tax. Never inherited across locations.

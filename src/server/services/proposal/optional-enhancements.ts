@@ -13,6 +13,7 @@ import type { CustomerOptionalEnhancement } from "@/modules/proposals/customer-c
 import { ProposalError } from "@/server/errors";
 import { requirePermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import { requireProposalWorkspace } from "@/server/services/proposal/capability-resolver";
 import { recordSecurityAudit } from "@/server/services/audit";
 import { quoteCatalogProductForRevision } from "@/server/services/proposal/proposal-service";
 import { computeProposalTax, taxCentsForTotals } from "@/server/services/proposal/tax";
@@ -110,6 +111,7 @@ export async function addOptionalEnhancement(
   } & OptionalEnhancementLimits,
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   if (typeof input.unitPriceCents === "number") {
     throw new ProposalError("FORBIDDEN", "Browser-supplied unit prices are not accepted.");
   }
@@ -215,6 +217,7 @@ export async function removeOptionalEnhancement(
   input: { enhancementId: string; expectedVersion: number },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const row = await database.proposalOptionalEnhancement.findFirst({
     where: { organizationId: ctx.organizationId, id: input.enhancementId },
   });
@@ -241,6 +244,7 @@ export async function reorderOptionalEnhancements(
   input: { revisionId: string; orderedEnhancementIds: string[]; expectedVersion: number },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const revision = await loadEditableRevision(database, ctx.organizationId, input.revisionId);
   if (revision.version !== input.expectedVersion) {
     throw new ProposalError("VERSION_CONFLICT");

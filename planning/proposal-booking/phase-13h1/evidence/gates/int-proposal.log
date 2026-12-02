@@ -1,0 +1,7 @@
+$ node scripts/run-integration-tests.mjs tests/integration/proposal
+[magiccrm] test database role=test host=ep-sparkling-bird-avsqbixx-pooler.c-11.us-east-1.aws.neon.tech database=neondb; development host=ep-bold-art-avjy5nt4-pooler.c-11.us-east-1.aws.neon.tech database=neondb
+ RUN  v4.1.11 /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm
+ Test Files  6 passed (6)
+      Tests  66 passed (66)
+   Start at  22:52:24
+   Duration  483.45s (transform 3.28s, setup 4.57s, import 4.14s, tests 473.25s, environment 1ms)

@@ -6,7 +6,7 @@ import {
   submitProposalCustomerRequest,
 } from "@/server/services/proposal/customer-request-service";
 
-import { ORG_ID, makeExperience, syntheticEnv } from "./delivery-fixtures";
+import { ORG_ID, capabilityTable, makeExperience, syntheticEnv } from "./delivery-fixtures";
 
 const TOKEN = "t".repeat(43);
 
@@ -16,6 +16,7 @@ function makeDb(options: { status?: string; recentCount?: number; existing?: { i
     throw new Error("customer requests must never touch proposal revisions");
   });
   const db = {
+    organizationCapabilitySettings: capabilityTable(),
     proposalDeliveryManifest: {
       findUnique: vi.fn(async ({ where }: { where: { accessTokenHash: string } }) =>
         where.accessTokenHash === hashPublicConversationToken(TOKEN)

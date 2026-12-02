@@ -34,6 +34,11 @@ import {
   requirePermissions,
 } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import {
+  isProposalCapabilityEnabled,
+  requireProposalCapability,
+  requireProposalWorkspace,
+} from "@/server/services/proposal/capability-resolver";
 import { recordSecurityAudit } from "@/server/services/audit";
 import {
   assertSyntheticDeliveryEnvironment,
@@ -58,6 +63,7 @@ import {
   PROPOSAL_COMMUNICATION_KINDS,
 } from "@/types/communications";
 import { PERMISSIONS } from "@/types/permissions";
+import { PROPOSAL_CAPABILITIES } from "@/types/proposal-capabilities";
 import { toEmployeeCheckoutView, type EmployeeCheckoutAttemptView } from "@/server/services/proposal/checkout-view";
 import {
   PROPOSAL_DELIVERY_MANIFEST_STATUSES,
@@ -258,6 +264,20 @@ async function loadManifest(ctx: RequestContext, database: Db, manifestId: strin
   return row;
 }
 
+async function requireDeliveryCapabilities(
+  database: Db,
+  organizationId: string,
+  env: NodeJS.Dict<string> | undefined,
+): Promise<void> {
+  await requireProposalWorkspace(database, organizationId, { env });
+  await requireProposalCapability(
+    database,
+    organizationId,
+    PROPOSAL_CAPABILITIES.CUSTOMER_PROPOSAL_DELIVERY,
+    { env },
+  );
+}
+
 // ── Prepare / preview ───────────────────────────────────────────────────────
 
 export type PrepareDeliveryManifestInput = {
@@ -276,6 +296,7 @@ export async function prepareDeliveryManifest(
   input: PrepareDeliveryManifestInput,
 ): Promise<ProposalDeliveryManifestView> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireDeliveryCapabilities(database, ctx.organizationId, input.env);
 
   const subject = sanitizeEmailSubject(input.subject);
   const introduction = input.introduction?.trim().slice(0, PROPOSAL_DELIVERY_INTRODUCTION_MAX) || null;
@@ -409,6 +430,7 @@ export async function previewDeliveryEmail(
   input: { manifestId: string; env?: NodeJS.Dict<string> },
 ): Promise<ProposalDeliveryEmailPreview> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireDeliveryCapabilities(database, ctx.organizationId, input.env);
   const row = await loadManifest(ctx, database, input.manifestId);
   const experience = parseExperienceSnapshot(row.experienceSnapshot);
   if (!experience) {
@@ -470,6 +492,7 @@ export async function issueSyntheticProposalDelivery(
     [PERMISSIONS.CRM_INQUIRIES_MANAGE, PERMISSIONS.COMMUNICATIONS_SEND],
     database,
   );
+  await requireDeliveryCapabilities(database, ctx.organizationId, env);
   assertSyntheticDeliveryEnvironment(ctx.organizationId, env);
 
   const manifest = await loadManifest(ctx, database, input.manifestId);
@@ -735,6 +758,7 @@ export async function revokeManifestAccess(
   input: { manifestId: string; now?: Date },
 ): Promise<ProposalDeliveryManifestView> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const manifest = await loadManifest(ctx, database, input.manifestId);
   if (manifest.status === PROPOSAL_DELIVERY_MANIFEST_STATUSES.REVOKED) {
     return toManifestView(manifest);
@@ -786,7 +810,7 @@ export type IssuedExperienceAccess =
  * In 13F every issued manifest is synthetic, so Production always resolves to invalid.
  */
 export async function getIssuedExperienceByAccessToken(
-  database: Pick<Db, "proposalDeliveryManifest">,
+  database: Pick<Db, "proposalDeliveryManifest" | "organizationCapabilitySettings">,
   token: string,
   options: { now?: Date; env?: NodeJS.Dict<string> } = {},
 ): Promise<IssuedExperienceAccess> {
@@ -816,6 +840,16 @@ export async function getIssuedExperienceByAccessToken(
   }
   const experience = parseExperienceSnapshot(row.experienceSnapshot);
   if (!experience || experience.context !== PROPOSAL_PRESENTATION_CONTEXTS.ISSUED_CUSTOMER) {
+    return { status: "invalid" };
+  }
+  // Indistinguishable from an unknown link so a disabled tenant leaks nothing about the token.
+  const accessEnabled = await isProposalCapabilityEnabled(
+    database,
+    row.organizationId,
+    PROPOSAL_CAPABILITIES.CUSTOMER_PROPOSAL_ACCESS,
+    { env: options.env },
+  );
+  if (!accessEnabled) {
     return { status: "invalid" };
   }
   return {
@@ -895,6 +929,7 @@ export async function listInquiryProposalCommunications(
   if (!canViewComms && !canViewInquiries) {
     throw new ProposalError("FORBIDDEN");
   }
+  await requireProposalWorkspace(database, ctx.organizationId);
   const where = { organizationId: ctx.organizationId, inquiryId: input.inquiryId };
   const [manifests, events, requests, inbound, attempts] = await Promise.all([
     database.proposalDeliveryManifest.findMany({ where, orderBy: { createdAt: "desc" }, take: 50 }),
@@ -957,6 +992,7 @@ export async function createDraftFromIssuedManifest(
   input: { manifestId: string; optionId: string },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const manifest = await loadManifest(ctx, database, input.manifestId);
   const bound = parseManifestAlternatives(manifest.alternativesSnapshot).find(
     (row) => row.optionId === input.optionId,

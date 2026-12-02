@@ -1,0 +1,7 @@
+applied_migrations | 36
+unfinished_migrations | 0
+phase13_tables | 12
+active_checkout_partial_unique_index | 1
+capability_rows_after_migration | 0
+capability_column_defaults | customerCheckout=false,customerProposalAccess=false,customerProposalDelivery=false,employeeProposalWorkspace=false,livePayment=false
+capability_fk | FOREIGN KEY ("organizationId") REFERENCES organizations(id) ON UPDATE CASCADE ON DELETE CASCADE

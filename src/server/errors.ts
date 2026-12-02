@@ -351,6 +351,7 @@ export const PROPOSAL_ERROR_CODES = [
   "CHECKOUT_NOT_FOUND",
   "CHECKOUT_STATE_INVALID",
   "PAYMENT_EVENT_INVALID",
+  "CAPABILITY_DISABLED",
 ] as const;
 
 export type ProposalErrorCode = (typeof PROPOSAL_ERROR_CODES)[number];
@@ -389,6 +390,7 @@ const PROPOSAL_USER_MESSAGES: Record<ProposalErrorCode, string> = {
   CHECKOUT_NOT_FOUND: "That checkout could not be found.",
   CHECKOUT_STATE_INVALID: "This checkout can no longer be changed.",
   PAYMENT_EVENT_INVALID: "The payment event could not be verified.",
+  CAPABILITY_DISABLED: "This feature is not enabled for your organization.",
 };
 
 export class ProposalError extends Error {

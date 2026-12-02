@@ -1,0 +1,12 @@
+organizations | 2
+inquiries | 2
+bookings | 2
+resource_reservations | 2
+communication_events | 2
+knowledge_resource_requirements | 2
+product_resource_requirements | 2
+attraction_interest_products | 2
+location_operating_hours_policies | 2
+location_operating_hours_exceptions | 2
+operating_hours_staff_exceptions | 2
+bookings_total_cents_sum | 100000

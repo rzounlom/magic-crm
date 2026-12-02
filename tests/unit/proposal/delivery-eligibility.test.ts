@@ -37,6 +37,7 @@ function codes(result: ReturnType<typeof evaluateProposalDeliveryEligibility>) {
 describe("evaluateProposalDeliveryEligibility", () => {
   it("never allows external delivery, even for verified tenant_live pricing", () => {
     const result = evaluateProposalDeliveryEligibility({
+      deliveryCapabilityEnabled: true,
       organizationId: ORG_ID,
       permissions: fullPermissions,
       recipientEmail: "pat@example.com",
@@ -50,6 +51,7 @@ describe("evaluateProposalDeliveryEligibility", () => {
 
   it("keeps approved_plugin_baseline blocked for external delivery but allows synthetic capture", () => {
     const result = evaluateProposalDeliveryEligibility({
+      deliveryCapabilityEnabled: true,
       organizationId: ORG_ID,
       permissions: fullPermissions,
       recipientEmail: "pat@example.com",
@@ -65,6 +67,7 @@ describe("evaluateProposalDeliveryEligibility", () => {
 
   it("blocks synthetic issue for organizations outside the configured synthetic scope", () => {
     const result = evaluateProposalDeliveryEligibility({
+      deliveryCapabilityEnabled: true,
       organizationId: "org_other_tenant",
       permissions: fullPermissions,
       recipientEmail: "pat@example.com",
@@ -82,6 +85,7 @@ describe("evaluateProposalDeliveryEligibility", () => {
       syntheticEnv({ MAGICCRM_RUNTIME_IDENTITY: "production" }),
     ]) {
       const result = evaluateProposalDeliveryEligibility({
+        deliveryCapabilityEnabled: true,
         organizationId: ORG_ID,
         permissions: fullPermissions,
         recipientEmail: "pat@example.com",
@@ -95,6 +99,7 @@ describe("evaluateProposalDeliveryEligibility", () => {
 
   it("blocks synthetic issue when the transport would reach a real provider", () => {
     const result = evaluateProposalDeliveryEligibility({
+      deliveryCapabilityEnabled: true,
       organizationId: ORG_ID,
       permissions: fullPermissions,
       recipientEmail: "pat@example.com",
@@ -107,6 +112,7 @@ describe("evaluateProposalDeliveryEligibility", () => {
 
   it("requires approved, current, financially complete revisions", () => {
     const result = evaluateProposalDeliveryEligibility({
+      deliveryCapabilityEnabled: true,
       organizationId: ORG_ID,
       permissions: fullPermissions,
       recipientEmail: "pat@example.com",
@@ -131,6 +137,7 @@ describe("evaluateProposalDeliveryEligibility", () => {
 
   it("requires communications.send for delivery but not for preparation", () => {
     const result = evaluateProposalDeliveryEligibility({
+      deliveryCapabilityEnabled: true,
       organizationId: ORG_ID,
       permissions: { canManage: true, canSend: false },
       recipientEmail: "pat@example.com",
@@ -143,6 +150,7 @@ describe("evaluateProposalDeliveryEligibility", () => {
 
   it("requires a valid recipient", () => {
     const result = evaluateProposalDeliveryEligibility({
+      deliveryCapabilityEnabled: true,
       organizationId: ORG_ID,
       permissions: fullPermissions,
       recipientEmail: "not-an-email",

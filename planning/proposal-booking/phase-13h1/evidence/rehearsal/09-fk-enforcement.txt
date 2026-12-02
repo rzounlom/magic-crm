@@ -1,0 +1,2 @@
+resource_reservations_cross_tenant | resource_reservations_organizationId_bookingId_fkey
+communication_events_cross_tenant | communication_events_organizationId_inquiryId_fkey

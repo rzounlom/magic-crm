@@ -73,6 +73,9 @@ next-env.d.ts
 # Local tool caches (micromamba PHP, parity exports)
 tmp/
 
+# Local migration rehearsal working files (evidence is copied to planning/)
+.tmp-13h1-rehearsal/
+
 # Live WordPress pricing exports / tenant packs (may contain venue-specific overrides)
 scripts/data/wp-parity/exports/*
 !scripts/data/wp-parity/exports/.gitkeep

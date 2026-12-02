@@ -11,6 +11,8 @@
  *
  * Fail-closed: a Production runtime identity, a disabled synthetic flag, an out-of-scope
  * organization, a non-synthetic email transport, or a missing payment secret blocks checkout.
+ * New checkouts and payment sessions also require the organization's CUSTOMER_CHECKOUT
+ * capability; verification, confirmation, and recovery of already-verified payments do not.
  */
 
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
@@ -43,6 +45,7 @@ import { PERMISSIONS } from "@/types/permissions";
 import { hasPermission, requirePermission } from "@/server/policies/require-permission";
 import { toEmployeeCheckoutView, type EmployeeCheckoutAttemptView } from "@/server/services/proposal/checkout-view";
 import type { RequestContext } from "@/server/request-context";
+import { isProposalCapabilityEnabled } from "@/server/services/proposal/capability-resolver";
 import { recordAuditEvent } from "@/server/services/audit";
 import {
   confirmPendingBooking,
@@ -89,6 +92,7 @@ import {
   type ProposalCheckoutPaymentOption,
   type ProposalCheckoutStatus,
 } from "@/types/proposal";
+import { PROPOSAL_CAPABILITIES } from "@/types/proposal-capabilities";
 import {
   RESOURCE_RESERVATION_SOURCES,
   RESOURCE_RESERVATION_STATUSES,
@@ -114,6 +118,7 @@ export const CHECKOUT_ELIGIBILITY_CODES = {
   PRICING_INCOMPLETE: "PRICING_INCOMPLETE",
   NO_SCHEDULED_RESOURCES: "NO_SCHEDULED_RESOURCES",
   NOT_APPROVED: "NOT_APPROVED",
+  CAPABILITY_DISABLED: "CAPABILITY_DISABLED",
 } as const;
 
 export type CheckoutEligibilityCode =
@@ -182,6 +187,47 @@ export function evaluateCheckoutEnvironment(
     };
   }
   return { eligible: true };
+}
+
+const CHECKOUT_CAPABILITY_DISABLED_MESSAGE = "Online booking is not available for this proposal.";
+
+/**
+ * Environment gate plus the organization's CUSTOMER_CHECKOUT capability. Use only for
+ * offering or starting new checkouts — never for recovering verified payments.
+ */
+async function evaluateCheckoutOffer(
+  database: Db,
+  organizationId: string,
+  env: NodeJS.Dict<string>,
+): Promise<CheckoutEligibility> {
+  const environment = evaluateCheckoutEnvironment(organizationId, env);
+  if (!environment.eligible) {
+    return environment;
+  }
+  const enabled = await isProposalCapabilityEnabled(
+    database,
+    organizationId,
+    PROPOSAL_CAPABILITIES.CUSTOMER_CHECKOUT,
+    { env },
+  );
+  if (!enabled) {
+    return {
+      eligible: false,
+      code: CHECKOUT_ELIGIBILITY_CODES.CAPABILITY_DISABLED,
+      message: CHECKOUT_CAPABILITY_DISABLED_MESSAGE,
+    };
+  }
+  return { eligible: true };
+}
+
+async function requireCheckoutOffer(database: Db, organizationId: string, env: NodeJS.Dict<string>) {
+  const offer = await evaluateCheckoutOffer(database, organizationId, env);
+  if (!offer.eligible) {
+    throw new ProposalError(
+      offer.code === CHECKOUT_ELIGIBILITY_CODES.CAPABILITY_DISABLED ? "CAPABILITY_DISABLED" : "CHECKOUT_NOT_ELIGIBLE",
+      offer.message,
+    );
+  }
 }
 
 /** Per-alternative gate from the immutable approved revision. */
@@ -708,10 +754,11 @@ export async function getCustomerCheckoutState(
   const access = await resolveCheckoutContext(database, input.token, input);
   const { organizationId, manifestId, inquiryId } = access.access;
   const environment = evaluateCheckoutEnvironment(organizationId, env);
+  const offer = await evaluateCheckoutOffer(database, organizationId, env);
   const alternatives: Record<string, CheckoutEligibility> = {};
   for (const alternative of access.experience.alternatives) {
-    if (!environment.eligible) {
-      alternatives[alternative.optionId] = environment;
+    if (!offer.eligible) {
+      alternatives[alternative.optionId] = offer;
       continue;
     }
     try {
@@ -746,7 +793,7 @@ export async function getCustomerCheckoutState(
     orderBy: { createdAt: "desc" },
   });
   return {
-    environment,
+    environment: offer,
     alternatives,
     fullPaymentAllowed: isFullPaymentAllowed(organizationId, env),
     holdMinutes: checkoutHoldMinutes(env),
@@ -767,10 +814,7 @@ export async function quoteProposalCheckout(
 ): Promise<CustomerCheckoutFinancials> {
   const env = input.env ?? process.env;
   const access = await resolveCheckoutContext(database, input.token, input);
-  const environment = evaluateCheckoutEnvironment(access.access.organizationId, env);
-  if (!environment.eligible) {
-    throw new ProposalError("CHECKOUT_NOT_ELIGIBLE", environment.message);
-  }
+  await requireCheckoutOffer(database, access.access.organizationId, env);
   if (!isPaymentOption(input.paymentOption)) {
     throw new ProposalError("CHECKOUT_INVALID_SELECTION");
   }
@@ -816,10 +860,7 @@ export async function initiateProposalCheckout(
   const now = input.now ?? new Date();
   const access = await resolveCheckoutContext(database, input.token, { env, now });
   const { organizationId, manifestId, inquiryId, locationId } = access.access;
-  const environment = evaluateCheckoutEnvironment(organizationId, env);
-  if (!environment.eligible) {
-    throw new ProposalError("CHECKOUT_NOT_ELIGIBLE", environment.message);
-  }
+  await requireCheckoutOffer(database, organizationId, env);
   const idempotencyKey = input.idempotencyKey.trim().slice(0, 120);
   if (idempotencyKey.length < 8) {
     throw new ProposalError("CHECKOUT_INVALID_SELECTION");
@@ -1256,10 +1297,7 @@ export async function submitSyntheticPaymentOutcome(
 ): Promise<CustomerCheckoutAttemptView> {
   const env = input.env ?? process.env;
   const { attempt } = await loadAttemptForToken(database, input);
-  const environment = evaluateCheckoutEnvironment(attempt.organizationId, env);
-  if (!environment.eligible) {
-    throw new ProposalError("CHECKOUT_NOT_ELIGIBLE", environment.message);
-  }
+  await requireCheckoutOffer(database, attempt.organizationId, env);
   if (!attempt.paymentSessionId) {
     throw new ProposalError("CHECKOUT_STATE_INVALID");
   }

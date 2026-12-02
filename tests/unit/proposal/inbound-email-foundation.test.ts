@@ -14,9 +14,18 @@ import { ORG_ID, syntheticEnv } from "./delivery-fixtures";
 const SECRET = "inbound-secret-for-tests-0001";
 const env = syntheticEnv({ MAGICCRM_INBOUND_EMAIL_SECRET: SECRET });
 
-function makeDb(options: { duplicate?: boolean } = {}) {
+function makeDb(options: { duplicate?: boolean; accessEnabled?: boolean } = {}) {
   const created: Array<Record<string, unknown>> = [];
   const db = {
+    organizationCapabilitySettings: {
+      findUnique: vi.fn(async () => ({
+        employeeProposalWorkspace: true,
+        customerProposalDelivery: true,
+        customerProposalAccess: options.accessEnabled ?? true,
+        customerCheckout: false,
+        livePayment: false,
+      })),
+    },
     organization: { findUnique: vi.fn(async () => ({ id: ORG_ID })) },
     proposalDeliveryManifest: {
       findFirst: vi.fn(async ({ where }: { where: { id: string } }) =>
@@ -54,6 +63,16 @@ describe("inbound proposal reply foundation", () => {
     expect(verifyInboundSignature(body, signInboundPayload(body, "other-secret-value-xx"), SECRET)).toBe(false);
     expect(verifyInboundSignature(body, "nothex", SECRET)).toBe(false);
     expect(verifyInboundSignature(body, null, SECRET)).toBe(false);
+  });
+
+  it("rejects signed replies when customer proposal access is disabled for the organization", async () => {
+    const { db, created } = makeDb({ accessEnabled: false });
+    const payload = signed({ providerEventId: "evt_cap", manifestId: "manifest00001", from: "pat@example.com" });
+    expect(await acceptSyntheticInboundEmail(db, payload, { env })).toEqual({
+      status: "rejected",
+      reason: "CAPABILITY_DISABLED",
+    });
+    expect(created).toHaveLength(0);
   });
 
   it("rejects unsigned, unconfigured, and production requests without persisting", async () => {

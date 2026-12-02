@@ -1,0 +1,23 @@
+Loaded Prisma config from .tmp-13h1-rehearsal/prisma.edge-branch.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "magiccrm_edge", schema "public" at "localhost:54329"
+
+36 migrations found in prisma/migrations
+
+Applying migration `20261201120000_proposal_domain_foundation`
+Error: P3018
+
+A migration failed to apply. New migrations cannot be applied before the error is recovered from. Read more about how to resolve migration issues in a production database: https://pris.ly/d/migrate-resolve
+
+Migration name: 20261201120000_proposal_domain_foundation
+
+Database error code: 42704
+
+Database error:
+ERROR: constraint "resource_reservations_org_booking_fkey" for table "resource_reservations" does not exist
+
+DbError { severity: "ERROR", parsed_severity: Some(Error), code: SqlState(E42704), message: "constraint \"resource_reservations_org_booking_fkey\" for table \"resource_reservations\" does not exist", detail: None, hint: None, position: None, where_: None, schema: None, table: None, column: None, datatype: None, constraint: None, file: Some("pg_constraint.c"), line: Some(895), routine: Some("get_relation_constraint_oid") }
+
+
+deploy exit 1

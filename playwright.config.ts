@@ -162,6 +162,16 @@ export default defineConfig({
       },
     },
     {
+      name: "proposal-dark",
+      // Production build with the proposal workspace capability off; reuses administrator storage.
+      testMatch: /proposal-capability-dark\.acceptance\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: E2E_ROLE_STORAGE.administrator,
+      },
+    },
+    {
       name: "employee-admin",
       dependencies: ["setup-auth"],
       testMatch: /employee-.*\.spec\.ts/,

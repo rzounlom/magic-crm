@@ -1,0 +1,20 @@
+# ep-bold-art-avjy5nt4.c-11.us-east-1.aws.neon.tech
+communication_events | communication_events_organizationId_bookingId_fkey | FOREIGN KEY ("organizationId", "bookingId") REFERENCES bookings("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+communication_events | communication_events_organizationId_fkey | FOREIGN KEY ("organizationId") REFERENCES organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT
+communication_events | communication_events_organizationId_inquiryId_fkey | FOREIGN KEY ("organizationId", "inquiryId") REFERENCES inquiries("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_bookingId_fkey | FOREIGN KEY ("organizationId", "bookingId") REFERENCES bookings("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_createdByUserProfileI_fkey | FOREIGN KEY ("organizationId", "createdByUserProfileId") REFERENCES user_profiles("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_fkey | FOREIGN KEY ("organizationId") REFERENCES organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_inquiryId_fkey | FOREIGN KEY ("organizationId", "inquiryId") REFERENCES inquiries("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_locationId_fkey | FOREIGN KEY ("organizationId", "locationId") REFERENCES locations("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_resourceId_fkey | FOREIGN KEY ("organizationId", "resourceId") REFERENCES resources("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+# ep-sparkling-bird-avsqbixx.c-11.us-east-1.aws.neon.tech
+communication_events | communication_events_organizationId_bookingId_fkey | FOREIGN KEY ("organizationId", "bookingId") REFERENCES bookings("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+communication_events | communication_events_organizationId_fkey | FOREIGN KEY ("organizationId") REFERENCES organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT
+communication_events | communication_events_organizationId_inquiryId_fkey | FOREIGN KEY ("organizationId", "inquiryId") REFERENCES inquiries("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_bookingId_fkey | FOREIGN KEY ("organizationId", "bookingId") REFERENCES bookings("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_createdByUserProfileI_fkey | FOREIGN KEY ("organizationId", "createdByUserProfileId") REFERENCES user_profiles("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_fkey | FOREIGN KEY ("organizationId") REFERENCES organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_inquiryId_fkey | FOREIGN KEY ("organizationId", "inquiryId") REFERENCES inquiries("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_locationId_fkey | FOREIGN KEY ("organizationId", "locationId") REFERENCES locations("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT
+resource_reservations | resource_reservations_organizationId_resourceId_fkey | FOREIGN KEY ("organizationId", "resourceId") REFERENCES resources("organizationId", id) ON UPDATE CASCADE ON DELETE RESTRICT

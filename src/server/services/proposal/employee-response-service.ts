@@ -19,6 +19,10 @@ import {
   requirePermissions,
 } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import {
+  isProposalCapabilityEnabled,
+  requireProposalWorkspace,
+} from "@/server/services/proposal/capability-resolver";
 import { recordSecurityAudit } from "@/server/services/audit";
 import { assertSyntheticDeliveryEnvironment } from "@/server/services/proposal/customer-presentation";
 import { parseExperienceSnapshot } from "@/server/services/proposal/delivery-service";
@@ -29,6 +33,7 @@ import {
   COMMUNICATION_STATUSES,
 } from "@/types/communications";
 import { PERMISSIONS } from "@/types/permissions";
+import { PROPOSAL_CAPABILITIES } from "@/types/proposal-capabilities";
 import { PROPOSAL_CUSTOMER_REQUEST_STATUSES } from "@/types/proposal";
 
 type Db = PrismaClient;
@@ -53,6 +58,15 @@ export async function summarizeOpenProposalRequests(
     hasPermission(ctx, PERMISSIONS.CRM_INQUIRIES_VIEW, database),
   ]);
   if (!canViewComms && !canViewInquiries) {
+    return null;
+  }
+  if (
+    !(await isProposalCapabilityEnabled(
+      database,
+      ctx.organizationId,
+      PROPOSAL_CAPABILITIES.EMPLOYEE_PROPOSAL_WORKSPACE,
+    ))
+  ) {
     return null;
   }
   const grouped = await database.proposalCustomerRequest.groupBy({
@@ -88,6 +102,7 @@ export async function respondToProposalCustomerRequest(
     [PERMISSIONS.CRM_INQUIRIES_MANAGE, PERMISSIONS.COMMUNICATIONS_SEND],
     database,
   );
+  await requireProposalWorkspace(database, ctx.organizationId, { env: input.env });
   assertSyntheticDeliveryEnvironment(ctx.organizationId, input.env ?? process.env);
 
   const message = input.message.trim();
@@ -228,6 +243,7 @@ export async function resolveProposalCustomerRequest(
   input: { requestId: string; now?: Date },
 ): Promise<void> {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const updated = await database.proposalCustomerRequest.updateMany({
     where: {
       organizationId: ctx.organizationId,

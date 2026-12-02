@@ -1,0 +1,39 @@
+Phase 13 migration preflight (read only)
+  target            localhost/magiccrm_edge
+  server_version    16.16 (Homebrew)
+  applied rows      30 (last: 20261110160000_organization_customer_facing_name)
+  13B applied       false
+  rename pairs      30 (pending 29, migrated 0, failing 1)
+  OK   PENDING_OK          attraction_interest_products: attraction_interest_products_organizationId_attractionInterestI -> attraction_interest_products_organizationId_attractionInte_fkey
+  OK   PENDING_OK          communication_events: communication_events_org_booking_fkey -> communication_events_organizationId_bookingId_fkey
+  OK   PENDING_OK          communication_events: communication_events_org_inquiry_fkey -> communication_events_organizationId_inquiryId_fkey
+  OK   PENDING_OK          knowledge_resource_requirements: knowledge_resource_requirements_org_item_fkey -> knowledge_resource_requirements_organizationId_salesKnowle_fkey
+  OK   PENDING_OK          knowledge_resource_requirements: knowledge_resource_requirements_org_type_fkey -> knowledge_resource_requirements_organizationId_resourceTyp_fkey
+  OK   PENDING_OK          location_operating_hours_exceptions: location_operating_hours_exceptions_organizationId_locationId_f -> location_operating_hours_exceptions_organizationId_locatio_fkey
+  OK   PENDING_OK          location_operating_hours_exceptions: location_operating_hours_exceptions_organizationId_policyId_fke -> location_operating_hours_exceptions_organizationId_policyI_fkey
+  OK   PENDING_OK          location_operating_hours_policies: location_operating_hours_policies_organizationId_locationId_fke -> location_operating_hours_policies_organizationId_locationI_fkey
+  OK   PENDING_OK          operating_hours_staff_exceptions: operating_hours_staff_exceptions_org_authorizedBy_fkey -> operating_hours_staff_exceptions_organizationId_authorized_fkey
+  OK   PENDING_OK          operating_hours_staff_exceptions: operating_hours_staff_exceptions_org_booking_fkey -> operating_hours_staff_exceptions_organizationId_bookingId_fkey
+  OK   PENDING_OK          operating_hours_staff_exceptions: operating_hours_staff_exceptions_org_inquiry_fkey -> operating_hours_staff_exceptions_organizationId_inquiryId_fkey
+  OK   PENDING_OK          operating_hours_staff_exceptions: operating_hours_staff_exceptions_org_revokedBy_fkey -> operating_hours_staff_exceptions_organizationId_revokedByU_fkey
+  OK   PENDING_OK          product_resource_requirements: product_resource_requirements_organizationId_resourceTypeId_fke -> product_resource_requirements_organizationId_resourceTypeI_fkey
+  FAIL BOTH_MISSING        resource_reservations: resource_reservations_org_booking_fkey -> resource_reservations_organizationId_bookingId_fkey
+  OK   PENDING_OK          resource_reservations: resource_reservations_org_createdBy_fkey -> resource_reservations_organizationId_createdByUserProfileI_fkey
+  OK   PENDING_OK          resource_reservations: resource_reservations_org_inquiry_fkey -> resource_reservations_organizationId_inquiryId_fkey
+  OK   PENDING_OK          resource_reservations: resource_reservations_org_location_fkey -> resource_reservations_organizationId_locationId_fkey
+  OK   PENDING_OK          resource_reservations: resource_reservations_org_resource_fkey -> resource_reservations_organizationId_resourceId_fkey
+  OK   PENDING_OK          index: attraction_interest_products_organizationId_attractionInterestI -> attraction_interest_products_organizationId_attractionInter_key
+  OK   PENDING_OK          index: knowledge_resource_requirements_org_item_type_key -> knowledge_resource_requirements_organizationId_salesKnowled_key
+  OK   PENDING_OK          index: knowledge_resource_requirements_organizationId_resourceTypeId_i -> knowledge_resource_requirements_organizationId_resourceType_idx
+  OK   PENDING_OK          index: location_operating_hours_exceptions_organizationId_locationId_l -> location_operating_hours_exceptions_organizationId_location_idx
+  OK   PENDING_OK          index: location_operating_hours_windows_organizationId_locationId_dayO -> location_operating_hours_windows_organizationId_locationId__idx
+  OK   PENDING_OK          index: operating_hours_staff_exceptions_organizationId_consumedAt_revo -> operating_hours_staff_exceptions_organizationId_consumedAt__idx
+  OK   PENDING_OK          index: operating_hours_staff_exceptions_organizationId_locationId_slot -> operating_hours_staff_exceptions_organizationId_locationId__idx
+  OK   PENDING_OK          index: product_experience_grants_organizationId_productId_experienceKe -> product_experience_grants_organizationId_productId_experien_key
+  OK   PENDING_OK          index: product_resource_requirements_organizationId_productId_resource -> product_resource_requirements_organizationId_productId_reso_key
+  OK   PENDING_OK          index: product_tax_classifications_organizationId_productId_compone_ke -> product_tax_classifications_organizationId_productId_compon_key
+  OK   PENDING_OK          index: tax_rate_schedules_organizationId_locationId_taxType_jurisdic_i -> tax_rate_schedules_organizationId_locationId_taxType_jurisd_idx
+  OK   PENDING_OK          index: team_invitation_security_groups_teamInvitationId_securityG_key -> team_invitation_security_groups_teamInvitationId_securityGr_key
+  ! [constraint] resource_reservations_org_booking_fkey → resource_reservations_organizationId_bookingId_fkey: Neither "resource_reservations_org_booking_fkey" nor "resource_reservations_organizationId_bookingId_fkey" exists on "resource_reservations". The constraint was created under a different name. List the foreign keys on "resource_reservations", then add a guarded rename to the actual name in a new reviewed migration placed before 20261201120000_proposal_domain_foundation is applied. Do not edit the applied migration.
+RESULT: BLOCKED
+preflight exit 1

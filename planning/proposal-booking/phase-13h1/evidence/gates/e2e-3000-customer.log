@@ -1,0 +1,2 @@
+Running 7 tests using 1 worker
+  ✘  1 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:43:7 › Customer proposal presentation › internal multi-alternative preview and full customer page @customer-proposals (1.9m)

@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { ProposalError } from "@/server/errors";
 import { requirePermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import { requireProposalWorkspace } from "@/server/services/proposal/capability-resolver";
 import { recordSecurityAudit } from "@/server/services/audit";
 import { staleAvailabilityData } from "@/server/services/proposal/availability";
 import { PERMISSIONS } from "@/types/permissions";
@@ -286,6 +287,7 @@ export async function addItineraryEntry(
   input: ItineraryEntryInput & { revisionId: string; expectedVersion: number },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   validateItineraryEntry(input);
   const revision = await loadDraftRevisionForItinerary(database, ctx.organizationId, input.revisionId);
   if (revision.version !== input.expectedVersion) {
@@ -353,6 +355,7 @@ export async function updateItineraryEntry(
   input: Partial<ItineraryEntryInput> & { entryId: string; expectedVersion: number },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const existing = await database.proposalItineraryEntry.findFirst({
     where: { organizationId: ctx.organizationId, id: input.entryId },
   });
@@ -443,6 +446,7 @@ export async function removeItineraryEntry(
   input: { entryId: string; expectedVersion: number },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const existing = await database.proposalItineraryEntry.findFirst({
     where: { organizationId: ctx.organizationId, id: input.entryId },
   });
@@ -483,6 +487,7 @@ export async function reorderItineraryEntries(
   input: { revisionId: string; orderedEntryIds: string[]; expectedVersion: number },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const revision = await loadDraftRevisionForItinerary(database, ctx.organizationId, input.revisionId);
   if (revision.version !== input.expectedVersion) {
     throw new ProposalError("VERSION_CONFLICT");

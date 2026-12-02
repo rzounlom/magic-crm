@@ -41,6 +41,7 @@ import {
   TAX_VERIFICATION_STATUSES,
 } from "@/types/tax";
 import { deleteTestOrganizations } from "../../helpers/cleanup-test-organizations";
+import { enableProposalCapabilities } from "../../helpers/proposal-capabilities";
 import { futureEventDate } from "../../helpers/future-event-date";
 import { createTestPrismaClient } from "../../helpers/test-database";
 
@@ -72,6 +73,7 @@ async function provisionTenant(name: string, depositPercent: number) {
     db,
   );
   createdOrganizationIds.push(result.organizationId);
+  await enableProposalCapabilities(db, result.organizationId);
   await db.organization.update({
     where: { id: result.organizationId },
     data: { depositPercent },

@@ -7,6 +7,7 @@ import {
 import { AuthorizationError, ProposalError } from "@/server/errors";
 import { hasPermission, requirePermission } from "@/server/policies/require-permission";
 import type { RequestContext } from "@/server/request-context";
+import { requireProposalWorkspace } from "@/server/services/proposal/capability-resolver";
 import { recordSecurityAudit } from "@/server/services/audit";
 import {
   approveProposalRevisionInternal,
@@ -42,6 +43,7 @@ function assertSameOrg(ctx: RequestContext, organizationId: string) {
 
 async function requireInquiryManage(ctx: RequestContext, database: Db) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_MANAGE, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
 }
 
 async function loadDraftRevision(database: Db, organizationId: string, revisionId: string) {
@@ -404,6 +406,7 @@ export async function getProposalSet(
   input: { proposalSetId: string } | { inquiryId: string },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_VIEW, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
   const set = await database.proposalSet.findFirst({
     where:
       "proposalSetId" in input
@@ -1331,6 +1334,7 @@ export async function getProposalCustomerPreview(
   input: { revisionId: string } | { proposalOptionId: string },
 ) {
   await requirePermission(ctx, PERMISSIONS.CRM_INQUIRIES_VIEW, database);
+  await requireProposalWorkspace(database, ctx.organizationId);
 
   const revision =
     "revisionId" in input
