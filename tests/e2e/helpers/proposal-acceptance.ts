@@ -202,11 +202,56 @@ export function probeProposalUnauthorized(options: {
   };
 }
 
+/**
+ * `E2E_EXPECT_PROPOSAL_WORKSPACE=off` declares that the server under test has the proposal
+ * workspace capability disabled for the E2E organization (a dark production build). Any other
+ * value expects it enabled. The expectation is explicit so that a hidden tab can never be
+ * mistaken for a passing skip.
+ */
+export function isProposalWorkspaceExpectedOff(): boolean {
+  return process.env.E2E_EXPECT_PROPOSAL_WORKSPACE === "off";
+}
+
+export const PROPOSAL_WORKSPACE_OFF_SKIP =
+  "E2E_EXPECT_PROPOSAL_WORKSPACE=off: the workspace is disabled on this server; the dark assertions in this spec cover it.";
+
+/**
+ * Disabled workspace: the inquiry renders without a Proposals tab or workspace element, and
+ * (when an inquiry id is given) the internal customer preview returns 404 without rendering.
+ */
+export async function expectProposalWorkspaceDark(
+  page: Page,
+  baseURL: string,
+  options: { inquiryPath: string; inquiryId?: string },
+) {
+  await switchToTestCenterB(page, baseURL);
+  await page.goto(`${baseURL}${options.inquiryPath}`, { waitUntil: "domcontentloaded", timeout: 45_000 });
+  const tabs = page.getByRole("tablist");
+  await expect(tabs.getByRole("tab", { name: /^Overview$/i })).toBeVisible({ timeout: 30_000 });
+  await expect(tabs.getByRole("tab", { name: /^Proposals$/i })).toHaveCount(0);
+  await expect(page.locator("[data-proposal-workspace]")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(/This page couldn.?t load|A server error occurred/i);
+
+  if (options.inquiryId) {
+    const preview = await page.goto(`${baseURL}/proposal-preview/${options.inquiryId}`, {
+      waitUntil: "domcontentloaded",
+      timeout: 45_000,
+    });
+    expect(preview?.status()).toBe(404);
+    await expect(page.locator("[data-customer-proposal-experience]")).toHaveCount(0);
+  }
+}
+
 export async function openProposalWorkspace(
   page: Page,
   baseURL: string,
   inquiryPath: string,
 ) {
+  if (isProposalWorkspaceExpectedOff()) {
+    throw new Error(
+      "openProposalWorkspace called with E2E_EXPECT_PROPOSAL_WORKSPACE=off. Use expectProposalWorkspaceDark instead.",
+    );
+  }
   let lastError: Error | null = null;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
@@ -228,7 +273,9 @@ export async function openProposalWorkspace(
       await page.waitForTimeout(1500 * attempt);
     }
   }
-  throw lastError ?? new Error("openProposalWorkspace failed");
+  throw new Error(
+    `openProposalWorkspace failed: the Proposals workspace did not open. If the server has the workspace capability disabled (dark build), run with E2E_EXPECT_PROPOSAL_WORKSPACE=off. Last error: ${lastError?.message ?? "unknown"}`,
+  );
 }
 
 export async function prepareProposalWorkspace(

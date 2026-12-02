@@ -1,0 +1,60 @@
+▲ Next.js 16.3.3 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 101ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.6s
+  Running TypeScript ...
+  Finished TypeScript in 5.2s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/5) ...
+  Generating static pages using 11 workers (1/5) 
+  Generating static pages using 11 workers (2/5) 
+  Generating static pages using 11 workers (3/5) 
+✓ Generating static pages using 11 workers (5/5) in 285ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /accept-invitation
+├ ƒ /app
+├ ƒ /app/admin/ai/knowledge
+├ ƒ /app/admin/ai/knowledge/[id]
+├ ƒ /app/admin/ai/knowledge/new
+├ ƒ /app/admin/catalog-sync
+├ ƒ /app/admin/operating-hours
+├ ƒ /app/admin/operating-hours/[locationId]
+├ ƒ /app/admin/resources
+├ ƒ /app/admin/resources/[id]
+├ ƒ /app/admin/resources/new
+├ ƒ /app/admin/security-groups
+├ ƒ /app/admin/security-groups/[id]
+├ ƒ /app/admin/security-groups/new
+├ ƒ /app/admin/team
+├ ƒ /app/admin/team/[userProfileId]
+├ ƒ /app/admin/team/invitations
+├ ƒ /app/admin/team/invite
+├ ƒ /app/bookings
+├ ƒ /app/bookings/[id]
+├ ƒ /app/bookings/new
+├ ƒ /app/inquiries
+├ ƒ /app/inquiries/[id]
+├ ƒ /app/schedule
+├ ƒ /conversation/[token]
+├ ƒ /inquire/[organizationSlug]
+├ ƒ /inquire/[organizationSlug]/thanks
+├ ƒ /plan/[token]
+├ ƒ /proposal-preview/[inquiryId]
+├ ƒ /proposal/[token]
+├ ƒ /proposal/[token]/checkout/[attemptId]
+├ ƒ /sign-in/[[...sign-in]]
+├ ƒ /sign-up/[[...sign-up]]
+└ ƒ /synthetic/proposal-experience/[proposalSetId]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

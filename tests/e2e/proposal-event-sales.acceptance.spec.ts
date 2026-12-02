@@ -12,8 +12,11 @@ import {
   addItineraryEntryViaUi,
   checkAvailabilityViaUi,
   createBlankProposal,
+  expectProposalWorkspaceDark,
+  isProposalWorkspaceExpectedOff,
   prepareProposalWorkspace,
   probeProposalUnauthorized,
+  PROPOSAL_WORKSPACE_OFF_SKIP,
   readProposalSnapshot,
 } from "./helpers/proposal-acceptance";
 import { readClerkIdentity } from "./helpers/quote-acceptance";
@@ -29,7 +32,30 @@ test.describe("Event Sales proposal builder", { tag: ["@proposals", "@proposal-e
 
   test.use({ storageState: auth.ok ? auth.storageStatePath : undefined });
 
+  test("dark build: Event Sales sees no Proposals tab and preview returns 404", async ({ page }) => {
+    test.skip(!isProposalWorkspaceExpectedOff(), "Runs only with E2E_EXPECT_PROPOSAL_WORKSPACE=off.");
+    test.setTimeout(120_000);
+    const baseURL = assertLocalhostBaseUrl(
+      process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
+    );
+    if (!identities.ok || !inquiry.ok) throw new Error("Fixture resolution failed.");
+    const expected = identityForRole(identities.fixture, "event_sales");
+    if (!expected) throw new Error("Missing Event Sales identity.");
+
+    await page.goto(`${baseURL}/app`, { waitUntil: "domcontentloaded" });
+    if (page.url().includes("sign-in")) {
+      throw new Error("Event Sales storage expired — re-run pnpm test:e2e:auth");
+    }
+    const identity = await readClerkIdentity(page);
+    expect(identity.clerkUserId).toBe(expected.clerkUserId);
+    await expectProposalWorkspaceDark(page, baseURL, {
+      inquiryPath: inquiry.fixture.inquiryPath,
+      inquiryId: inquiry.fixture.inquiryId,
+    });
+  });
+
   test("multi-proposal catalog edits without custom/override powers", async ({ page }) => {
+    test.skip(isProposalWorkspaceExpectedOff(), PROPOSAL_WORKSPACE_OFF_SKIP);
     const baseURL = assertLocalhostBaseUrl(
       process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
     );

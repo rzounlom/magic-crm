@@ -1,0 +1,134 @@
+
+Running 18 tests using 1 worker
+
+(node:49409) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [setup-clerk] › tests/e2e/clerk.setup.ts:13:6 › clerk testing token + sign-in health (213ms)
+(node:49414) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:46:7 › Customer proposal presentation › dark build: no Proposals tab and the internal preview returns 404 @customer-proposals (15.7s)
+  -   3 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:82:7 › Customer proposal presentation › internal multi-alternative preview and full customer page @customer-proposals
+  -   4 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:157:7 › Customer proposal presentation › mobile customer experience remains usable @customer-proposals
+  ✓   5 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:182:7 › Customer proposal links (Phase 13F) › unknown and malformed links render the same generic unavailable page @customer-proposals (1.9s)
+(node:49584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49599) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49599) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49653) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 [customer-proposals] › tests/e2e/customer-proposal.acceptance.spec.ts:207:9 › Customer proposal links (Phase 13F) › issued link › multi-alternative issued link: branding boundary, request, revoked access @customer-proposals (20.0s)
+(node:49669) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49677) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49687) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49687) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49783) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49789) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 [proposal-communications] › tests/e2e/proposal-communications.acceptance.spec.ts:61:7 › Proposal delivery & customer communications › prepare, preview, synthetic deliver, customer requests, revise, supersede, revoke @proposal-communications (18.0s)
+(node:49804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49817) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49822) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49913) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49919) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49919) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 [proposal-checkout] › tests/e2e/proposal-checkout.acceptance.spec.ts:84:7 › Proposal checkout & booking › production build: synthetic delivery and checkout fail closed @proposal-checkout (17.3s)
+  -   9 [proposal-checkout] › tests/e2e/proposal-checkout.acceptance.spec.ts:135:7 › Proposal checkout & booking › enhancements, synthetic checkout, failed then successful payment, confirmed booking @proposal-checkout
+(node:49932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [proposal-dark] › tests/e2e/proposal-capability-dark.acceptance.spec.ts:26:7 › Proposal workspace dark deploy › omits the Proposals tab and keeps Staff quote, Home, Bookings and Schedule @proposal-dark (18.7s)
+(node:50043) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate administrator (8.5s)
+  ✓  12 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate event_sales (7.9s)
+  ✓  13 [setup-auth] › tests/e2e/auth.setup.ts:77:8 › authenticate front_desk (6.7s)
+(node:50178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  14 [proposal-admin] › tests/e2e/proposal-admin.acceptance.spec.ts:34:7 › Administrator proposal builder › dark build: Administrator sees no Proposals tab and preview returns 404 @proposals @proposal-admin (12.2s)
+  -  15 [proposal-admin] › tests/e2e/proposal-admin.acceptance.spec.ts:56:7 › Administrator proposal builder › create, catalog, custom, override, reorder, duplicate, preview @proposals @proposal-admin
+(node:50248) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  16 [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:35:7 › Event Sales proposal builder › dark build: Event Sales sees no Proposals tab and preview returns 404 @proposals @proposal-event-sales (12.5s)
+  -  17 [proposal-event-sales] › tests/e2e/proposal-event-sales.acceptance.spec.ts:57:7 › Event Sales proposal builder › multi-proposal catalog edits without custom/override powers @proposals @proposal-event-sales
+(node:50335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  18 [proposal-front-desk] › tests/e2e/proposal-front-desk.acceptance.spec.ts:23:7 › Front Desk proposal restrictions › does not expose proposal builder editing on inquiry @proposals @proposal-front-desk (41.8s)
+
+
+  1) [proposal-front-desk] › tests/e2e/proposal-front-desk.acceptance.spec.ts:23:7 › Front Desk proposal restrictions › does not expose proposal builder editing on inquiry @proposals @proposal-front-desk 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('tablist').getByRole('tab', { name: /^Overview$/i })
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('tablist').getByRole('tab', { name: /^Overview$/i }) with timeout 30000ms
+      - waiting for getByRole('tablist').getByRole('tab', { name: /^Overview$/i })
+
+
+      40 |     const proposalsTab = page.getByRole("tab", { name: /^Proposals$/i });
+      41 |     if (isProposalWorkspaceExpectedOff()) {
+    > 42 |       await expect(page.getByRole("tablist").getByRole("tab", { name: /^Overview$/i })).toBeVisible({
+         |                                                                                         ^
+      43 |         timeout: 30_000,
+      44 |       });
+      45 |       await expect(proposalsTab).toHaveCount(0);
+        at /Users/romariczounlome/Documents/Dev/ZounMedia/projects/magic-crm/tests/e2e/proposal-front-desk.acceptance.spec.ts:42:89
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/playwright/proposal-front-desk.accept-ec14f--builder-editing-on-inquiry-proposal-front-desk/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/playwright/proposal-front-desk.accept-ec14f--builder-editing-on-inquiry-proposal-front-desk/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/playwright/proposal-front-desk.accept-ec14f--builder-editing-on-inquiry-proposal-front-desk/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/playwright/proposal-front-desk.accept-ec14f--builder-editing-on-inquiry-proposal-front-desk/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/playwright/proposal-front-desk.accept-ec14f--builder-editing-on-inquiry-proposal-front-desk/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [proposal-front-desk] › tests/e2e/proposal-front-desk.acceptance.spec.ts:23:7 › Front Desk proposal restrictions › does not expose proposal builder editing on inquiry @proposals @proposal-front-desk 
+  5 skipped
+  12 passed (3.2m)

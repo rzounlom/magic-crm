@@ -1,0 +1,3 @@
+ Test Files  181 passed (181)
+      Tests  1197 passed | 1 skipped (1198)
+   Duration  18.73s (transform 10.85s, setup 0ms, import 37.83s, tests 35.92s, environment 60.59s)
