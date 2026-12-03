@@ -246,7 +246,12 @@ test.describe("Proposal checkout & booking", { tag: ["@proposal-checkout"] }, ()
         await page.goto(`${baseURL}/app/bookings?search=${encodeURIComponent(bookingNumber)}`, {
           waitUntil: "domcontentloaded",
         });
-        const row = page.locator("[data-booking-row]").filter({ hasText: bookingNumber });
+        // Soft-nav under next dev can leave a duplicate bookings list; scope to main + first row.
+        const row = page
+          .locator("main")
+          .locator("[data-booking-row]")
+          .filter({ hasText: bookingNumber })
+          .first();
         await expect(row).toBeVisible({ timeout: 45_000 });
         await expect(row).toHaveAttribute("data-booking-status", "CONFIRMED");
         await page.goto(`${baseURL}/app/schedule?date=${fixture.eventDate}`, { waitUntil: "domcontentloaded" });

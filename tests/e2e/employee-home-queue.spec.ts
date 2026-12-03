@@ -8,6 +8,7 @@ import {
   ensureTestCenterB,
   e2eBaseURL,
   expectNoServerErrorChrome,
+  expectUniquePageMarker,
   roleFromProjectName,
 } from "./helpers/employee-shell";
 import { resolveStaffInquiryFixture } from "./helpers/staff-fixture";
@@ -31,7 +32,7 @@ test.describe("employee home → queue workflows", { tag: ["@phase-12j", "@emplo
 
   test("attention tiles deep-link to matching queue focus sections", async ({ page }) => {
     await ensureTestCenterB(page);
-    await expect(page.locator("[data-employee-dashboard]")).toBeVisible();
+    await expectUniquePageMarker(page, "[data-employee-dashboard]");
 
     const review = page.getByRole("link", { name: /Awaiting staff review/i });
     const pending = page.getByRole("link", { name: /Pending confirmation/i });
@@ -132,9 +133,9 @@ test.describe(
 
     test("Event Sales sees dashboard attention when inquiries are permitted", async ({ page }) => {
       await ensureTestCenterB(page);
-      await expect(page.locator("[data-employee-dashboard]")).toBeVisible();
+      await expectUniquePageMarker(page, "[data-employee-dashboard]");
       // Event Sales has inquiries.view — Needs attention panel may be empty or populated.
-      const body = await page.locator("body").innerText();
+      const body = await page.locator("main.employee-shell-main").innerText();
       expect(body).toMatch(/Needs attention|caught up|Today|Bookings|Inquiries/i);
       expect(page.url()).not.toContain("sign-in");
     });
